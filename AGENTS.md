@@ -1,0 +1,145 @@
+# AGENTS.md — joutio-client
+
+`@joutio/client` : **domaine client partagé** de Joutio, en TypeScript pur, consommé par
+`joutio-web` et `joutio-mobile` ; `joutio-web-console` n'en utilise que le cœur `core/catalog` (contrat, commandes,
+lecture d'une ressource). Ce que les deux apps calculaient chacune de leur côté, écrit une
+seule fois et testé. Décisions : ADR [0001](../../design/specs/decisions/0001-client-domain.md)
+(domaine), [0002](../../design/specs/decisions/0002-client-i18n.md) (textes).
+
+Lire : `../../AGENTS.md`, puis [`docs/frontend/architecture.md`](../../docs/frontend/architecture.md)
+et le contrat du BFF ([`docs/api/`](../../docs/api/README.md)).
+
+## Modules
+
+`@joutio/client` est organisé par **feature** (avenant ADR 0001 du 2026-11-22) : une feature = unité qui possède
+de la donnée serveur et des hooks ; un module = aide pure sans hook.
+
+| `@joutio/client/<sous-chemin>` | Contenu |
+|---|---|
+| `game` | partie, manches, résultat : `Game` (classe réagissant aux `GameEvent`), arène (`Arena.sceneAt`), horloge (`ClockState`), règles du duel, lectures `/api/games` et commandes (réponse, abandon), `useGameStream` (avec `resync()` ; la fin de partie ne touche aucun cache), `useGameResult(gameId)` (lu une fois) |
+| `rooms` | salles, défis compris (un défi est une salle `INVITED`) et appariement : `Room` et `Matchmaking` (classes réagissant aux `RoomEvent`/`MatchmakingEvent`), étapes de préparation, relances (`reminderState`, `invitationReminderDelay`), ressources `room` (valeur entière) et `rooms-by-player` (`RoomResponse`, réducteur `onRoomsByPlayerEvent`, `opponentIdOf`, `canCancel`), sections de l'onglet Défis (`defisSections`), lectures `useRoom(roomId)` et `useMyRooms(userId)` (la liste, puis chaque salle par son flux `room`) et ses sélections `useDefis`, `useDefisBadge`, `useIncomingRematch`, flux (`useRoomStream`, `useMatchmakingStream`, `useJoinRefusal`), commandes du catalogue (défier, salon, bot, appariement et son annulation, accepter, refuser et annuler par lot, relancer ; une création renvoie l'`id`) |
+| `authoring` | atelier : ressources `topic-team`, `topic-queue` (valeur entière), `topics-by-member` et `question-reports` (listes, réducteurs `onTopicsByMemberEvent`, `onQuestionReportsEvent`) ; lectures composées `useContributedTopics`, `useCreatedTopics`, `useWorkshopTodo`, `useWorkshop`, `useTeam`, `useReportQueue` (`userId` passé par l'app) ; questions de l'atelier en page REST (`useTopicQuestions`, `READ_ON_OPEN`, corrigée à l'acceptation, `cache/workshop.ts`) ; commandes du catalogue (créations, `edit-topic` par `topicEdit`/`applyTopicEdit`, `edit-question` par `questionPatchOf`, publication, équipe, modération, signalements de questions et de joueurs, « clore sans modifier » = une `resolve-question-report` par signalement ouvert) en patchs optimistes sur les ressources ; notification de contenu illicite en REST ; rôles, actions, brouillons, plan de modifications, signalements, plafonds, titres, schémas |
+| `profile` | profil public : règles du pseudonyme et de la date de naissance, présence, progression (XP, Elo, badges, titres), schémas pseudonyme/date de naissance, ressources `profile` (`useProfile`, valeur entière à chaque changement), `progression` (`useProgression`, `duelStatsOf`), `presence` (`usePresence`, `ONLINE|IN_GAME|OFFLINE`), `player-status` (`usePlayerStatus`, `isPremiumAt`, `isSuspendedAt`), `usePlayerRef` (profil + statut), fiche composée `usePlayerProfile(userId, lecteur)` (`composePlayer`, le bot `SYSTEM_USER_ID` réduit à son identité), lectures `/api/profiles/{id}/*` composées avec `topic`, `profile` et `player-status` (`useTitles`, `usePlayedTopics`, `useHistory`) ; l'édition est dans `me` (`useEditProfile`) |
+| `me` | compte connecté : ressources `account`, `profile-settings`, `rewards` (`useAccount`, `useProfileSettings`, `useRewards`), `useMe(userId)` qui compose `MeView` avec `profile`, `progression` et `follow-counts` (`composeMe`, Premium effectif à l'heure du runtime), changements optimistes `profileChange`/`settingsChange`/`accountChange` (`cache/me.ts`), bloqués (`PlayerBlock`, `READ_ON_OPEN`), disponibilité du pseudonyme, schémas de connexion (e-mail, OTP) et d'édition du profil, petits hooks à `select` (`useIsPremium`…), commandes `edit-profile` (`useEditProfile`, `ProfilePatch` : pseudonyme, bio, pays, bannière, avatar, titre porté), `edit-settings` (`useEditSettings`, `SettingsPatch` : langue, centres d'intérêt, entraînement auto), date de naissance, CGU, suppression ; code de suppression en REST |
+| `premium` | limites du plan (`planLimits`), sujets gelés (`isFrozen`), problèmes de limite (`QUOTA_PROBLEMS`), accroches — logique pure, aucune lecture |
+| `topics` | sujets : ressources `topic` et `topic-stats` en valeur entière (`useTopic`, `useTopicStats`), cartes composées (`cardOf`, `overlayCard`, `useTopicCards`), droits (`topicPermissions`, `useTopicPermissions` sur `topic-team` et `player-status`), catalogue paginé (fusion multi-univers ; « Mes sujets » composé de `topics-by-member`, `filterMyTopics`, `myTopicsFacets`), facettes, fiche (`useTopicOverview` : ressources, rang, progression, complétion), classements en ids et XP composés avec `profile` (fiche + complets paginés), commandes `follow-topic` / `unfollow-topic` (`followed-topics` et compteur d'abonnés sur `topic-stats` en optimiste, listes filtrées à l'acceptation) |
+| `search` | recherche globale (`useSuggestions`, terme temporisé par l'app) |
+| `social` | ressources `follow-counts` et `relation` (clé `relationKey(lecteur, cible)`, player), listes de personnes en pages d'ids dans l'ordre de suivi (`useContacts`, `READ_ON_OPEN`, ni tri ni recherche) et carte d'une ligne composée de ses ressources (`useContactCard(joueur, lecteur)`), commandes `useFollowPlayer`, `useUnfollowPlayer`, `useBlockPlayer`, `useUnblockPlayer` (`relation` et `follow-counts` en optimiste, listes et bloqués corrigés à l'acceptation) |
+| `notifications` | inbox : page REST de `NotificationResponse` (`useNotifications`, `READ_ON_OPEN`), pastille vivante `unread-notifications` (`useUnreadCount(userId)`), préférences, `readPushedNotification` (toast du flux `/topic/notifications/{userId}`), commandes (lire, tout lire, retirer, tout supprimer, préférence : pastille en optimiste, page corrigée à l'acceptation) |
+| `home` | Accueil composé (`useHome(userId)` → `HomeView`) : rails « En ce moment » (`TRENDING`) et Nouveautés (`RECENT`) en pages du catalogue `READ_ON_OPEN`, sujets suivis par `followed-topics`, « Pour toi » par `GET /api/topics/recommended` (intérêts de `profile-settings`, suivis exclus, `pickForYou`) ; cartes tenues par `topic` et `topic-stats` |
+| `onboarding` | recommandations de sujets (`GET /api/topics/recommended`, 3 par univers), commande de complétion |
+| `core` | transverse : `JoutioClientProvider` et `useJoutio` (runtime : `http`, `realtime`, `clock`), `HttpClient` (`get`/`post`/`put`/`patch`/`delete` avec `{ body, query, signal }`), `AbortSignalLike`, `segment()` — les apps implémentent le client HTTP (`lib/api`) et le transport |
+| `core/types` | contrats communs du BFF : `ApiError` (RFC 7807), `PageResponse`, `Language` |
+| `core/query` | politique du cache (`createJoutioQueryClient`, `shouldRetry`, `READ_ON_OPEN`), clés typées (`typed`), pagination (`pageQuery`, `nextPage`, `keepPreviousWhen`, `MAX_PAGES`), `useCommand` (appel REST hors catalogue : code de suppression, contenu illicite, connexion) |
+| `core/realtime` | transport (`RealtimeTransport`, fourni au provider), `useEventStream` (agrégat : catch-up REST + dédup par séquence, historique relu sur un trou de séquence et à la reconnexion, `resync()` à la demande, délai de grâce d'un agrégat neuf `NEW_AGGREGATE_GRACE`), `useSubscription` (éphémère : parse + handler + resynchronisation) |
+| `core/catalog` | catalogue du BFF ([ADR 0002](../../docs/backend/decisions/0002-vues-servies-bff-passerelle.md)) : `contract.ts` (généré par `npm run contract`, ne pas éditer), types tirés du contrat (`QueryName`, `QueryPayload`, `QueryEventOf`, `CommandName`, `CommandBody`, `BffErrorType`), `catalogResource(nom)` (ressource unitaire en valeur entière), `catalogQuery(nom, réducteur)` (liste à événements), `catalogCommand(nom)` et `catalogCreation(nom)` (réponse `Created`, `id` toujours présent), `CommandBody` (champs nullables du contrat facultatifs, à toute profondeur), `sendJoutioCommand`, `useJoutioQuery(requête, clé)` (valeur lue une fois puis tenue par ses événements, `GET /api/queries/<requête>/{clé}` et `/topic/queries/<requête>/{clé}` ; `null` si absente ou supprimée), `useJoutioQueries(requête, clés, { initial })` (les éléments d'une liste, un abonnement par clé) et `useJoutioCommand(commande, { optimistic, accepted })`, `useJoutioSend(valeur → sending(commande, corps), options)`, `useJoutioCommands(commande, id → corps, { optimistic })` (`POST /api/commands/<nom>`, patchs `optimistic(requête, clé, changement)`, report `accepted` sur une page REST affichée, `PartialFailure` en lot) |
+| `core/geo` | pays ISO 3166-1 alpha-2 : liste, noms FR/EN embarqués, tri, recherche sans accents, drapeaux |
+| `core/share` | liens universels `go.joutio.com` : construction et analyse |
+| `core/i18n` | textes FR/EN des deux apps (`fr.ts` fait foi, `en.ts` typé), `translate`, `formatNumber`, `formatDate`, `dayLabel`, `pluralOf`, `tierKey`, `categoryKey`, `avatarLabel` (dictionnaire de l'éditeur d'avatar, `avatar/`). Préfixes : aucun (commun), `mobile.`, `ds.` |
+
+Dans chaque feature :
+
+- `index.ts` : surface publique ;
+- `types.ts` : **tout** le vocabulaire de types — états du domaine, commandes, DTOs du BFF du domaine, ré-exports ;
+- `domain/` : modèles purs, sans I/O ni React. Un modèle qui réagit à des événements est une **classe** (`Game`,
+  `Room`…) avec `static empty(…)` et une méthode par événement (`onGameEvent`, `onRoomEvent`…) ; les événements
+  vivent dans `domain/<f>-event.ts` ; les règles et helpers purs dans des fichiers par sujet (`round.ts`,
+  `room-view.ts`, `preparation.ts`…) ; pas de `utils/`, pas de fourre-tout ;
+- `services/<f>-query.service.ts` : lectures REST (`getX`), `services/<f>-command.service.ts` : les rares appels
+  d'écriture hors `useJoutioCommand` (REST hors catalogue, suite de commandes). Un service ne contient que des fonctions
+  d'endpoints pures — **aucun type exporté** — et n'est pas exporté par l'`index.ts` ;
+- `query/catalog.ts` : les ressources et commandes du catalogue de la feature ;
+- `query/keys.ts` : **toutes** les clés de la feature, typées (`typed<T>()`), hiérarchiques (entité → portée → id →
+  objet de filtres), et les clés de mutation ; `query/queries.ts` : les `queryOptions`/`infiniteQueryOptions` ;
+- `hooks/use-<f>.ts` : lectures (`useQuery` sur les options, `select` pour les projections) ;
+  `hooks/use-<f>-mutations.ts` : un hook par commande (`useJoutioCommand`, `useJoutioSend`, `useJoutioCommands`) ;
+  les flux d'événements sont des hooks dédiés (`use-game-stream.ts`, `use-room-stream.ts`) ;
+- `cache/` : changements optimistes sur les ressources et corrections des pages REST à l'acceptation, sans inverse ;
+- `schema/<f>.schema.ts` : schémas Zod (messages = clés `i18n`), seulement où il y a des formulaires ;
+- `tests/` : tous les tests de la feature.
+
+**Propriété des DTOs** : un DTO du BFF appartient à la feature de son domaine (fiches `docs/api/`) — ex.
+`UserRefView` → `profile`, `TopicCardView` → `topics`, `RoomResponse` → `rooms`. Les autres features
+l'importent en `import type` depuis son `types.ts`, jamais de re-définition.
+
+L'entrée racine réexporte tout, sauf `i18n` (sous-chemin `@joutio/client/core/i18n` seulement).
+
+## Règles
+
+- **Aucune plateforme** (ADR 0001, avenant 2026-11-22) : `react` (hooks uniquement) et `@tanstack/react-query`
+  (peer) sont autorisés ; pas de `react-native`, `expo`, `vite`, ni `window`, `document`, `fetch`, `localStorage`,
+  `navigator`, `WebSocket`. ESLint l'interdit. `lib: ["ES2023"]` sans DOM ; tests des modules purs en
+  environnement `node`, tests de hooks en jsdom (`// @vitest-environment jsdom`) + `@testing-library/react`.
+- Fonctions pures et types. Pas d'I/O ni d'horloge implicite : l'instant courant est un paramètre (`now`).
+- **L'app ne touche jamais au cache** (avenant ADR 0001 du 2026-11-24) : `JoutioClientProvider` reçoit `http`,
+  `realtime`, `clock` et le `QueryClient` ; les hooks les lisent par `useJoutio()`. Ni `http` ni le transport ne
+  sont dans une clé de cache. Aucun timer, et l'horloge vient du runtime (`clock`), jamais de `Date.now()`.
+- **Trois primitives temps réel seulement** : `useEventStream` (agrégat séquencé, avec historique REST),
+  `useSubscription` (éphémère, sans historique) et `useJoutioQuery` (ressource du catalogue : valeur, puis valeur entière
+  ou événements).
+  Aucun `subscribe` main dans les features. Une ressource est déclarée dans la feature propriétaire
+  (`catalogResource(nom)`, ou `catalogQuery(nom, réducteur)` pour une liste, réducteur pur dans `domain/`), et son hook
+  public est dans la feature, au-dessus de
+  `useJoutioQuery`.
+- **Toute écriture est une commande du catalogue** (`useJoutioCommand`) : l'optimisme est un patch superposé à la
+  valeur du serveur (`optimistic(requête, clé, changement)`), retiré à l'échec ou quand la ressource atteint la version
+  renvoyée ; une page REST affichée est corrigée par `accepted`, une fois la commande acceptée. Jamais d'inverse à
+  écrire, jamais de relecture ni d'invalidation. Les hooks ne prennent pas de callbacks : l'app passe les siens à
+  `mutate`.
+- **Contrat généré** : les DTOs du catalogue viennent de `contract.ts` (`npm run contract`, version du BFF épinglée
+  dans `package.json` › `joutio.bff`, lue par `gh release download`), jamais écrits à la main. Un écart avec le BFF
+  casse `npm run typecheck`.
+- **Fraîcheur** : la politique est celle de `createJoutioQueryClient` ; aucun hook ne fixe `staleTime`, `retry` ni
+  `refetchInterval`, sauf `READ_ON_OPEN` (`staleTime: 0`) : une lecture REST non vivante qu'un calcul du serveur
+  change sans la pousser (rang, complétion, classement, historique, face-à-face, lectures du profil, accueil) est
+  relue à chaque ouverture de son écran. Autres exceptions, toutes portées par TanStack (jamais un timer de la lib) : le renvoi d'une réponse de
+  manche (`useAnswerQuestion`) ; l'historique d'un agrégat neuf relu sur 404 pendant ≈ 5 s avant
+  « introuvable » (`NEW_AGGREGATE_GRACE`, `fetchQuery` à `retry`/`retryDelay`, clé `streams` à `gcTime: 0`).
+- **Listes paginées** : `infiniteQueryOptions({ queryKey, ...pageQuery(fetch | undefined) })`, jamais
+  `getNextPageParam: nextPage` à côté d'un `skipToken` (TypeScript déduirait les pages du rappel de pagination).
+- **Fin de partie** : aucun cache n'est touché. Parties en cours (`active-games`), récompense (`game-reward`),
+  progression dans le sujet (`topic-progress`), compte et progression sont poussés ; le reste est `READ_ON_OPEN`.
+  `useGameResult` compose le résultat figé (REST, lu une fois) avec la récompense, le sujet et l'adversaire.
+- `userId` est passé explicitement par l'app (lu dans sa session) ; un paramètre absent donne `skipToken` avec la
+  clé de la même fabrique, jamais une clé contenant `''`.
+- `core` n'importe aucune feature (ESLint) ; une feature qui écrit dans le cache d'une autre importe ses
+  `query/keys.ts`, son `query/catalog.ts` ou son `cache/`.
+- Aucun composant d'affichage (`.tsx`), aucun store, aucune navigation dans la lib.
+- Un service ne porte **aucun type** : le vocabulaire vit dans `types.ts`, les fonctions d'endpoints dans les
+  services.
+- Le serveur reste autoritaire (score, Elo, XP) : le client projette et affiche.
+- Des codes sémantiques (`OR`, `SCIENCE`), jamais une couleur ou une valeur de design (elles
+  vivent dans les jetons du lab).
+- Imports relatifs avec l'extension `.js` (résolution `NodeNext`) ; entre features, `import type` direct depuis le
+  `types.ts` propriétaire (jamais via l'`index.ts` barrel, pour éviter les cycles).
+- Un contrat du BFF qui change est reporté **ici d'abord** (DTO dans la feature de son domaine), puis les apps
+  montent de version.
+- Une règle métier dupliquée d'un service (pseudonyme, âge) suit le service à chaque évolution.
+
+## Commandes
+
+```bash
+npm install
+npm run typecheck
+npm run lint
+npm test
+npm run build      # dist/ : ESM + .d.ts
+npm run format     # prettier (120 colonnes)
+npm run contract   # types du catalogue depuis l'OpenAPI de la release du BFF épinglée (gh)
+npm run contract -- --file ../../services/joutio-bff/joutio-bff-infrastructure/target/openapi.json   # build local
+```
+
+Tests de hooks : `renderWithJoutio`, `fakeHttp` (enregistre les GET : aucune lecture après une commande),
+`fakeRealtime` et `deferred` (`src/testing/`, hors build). Chaque mutation couvre : changement visible avant la
+réponse, lectures en vol annulées, aucun GET au succès, retour arrière ciblé (une mutation concurrente reste), lot
+partiel.
+
+## Publication
+
+- semantic-release à chaque push sur `main` (hors `*.md`), publication sur GitHub Packages. Ne
+  jamais changer la version à la main.
+- Jeton : `JOUTIO_GITHUB_TOKEN`, sinon le `GITHUB_TOKEN` du workflow (`packages: write`).
+- Les apps pinnent une version publiée. Installation : `.npmrc` avec
+  `@joutio:registry=https://npm.pkg.github.com` et un jeton `read:packages` (`~/.npmrc` via
+  `make bootstrap`, `NODE_AUTH_TOKEN` en CI).
+- **Commits sans ligne de co-auteur** dans ce dépôt.

@@ -1,0 +1,147 @@
+import type { QueryPayload } from '../../core/catalog/catalog.js'
+import type { Language } from '../../core/types/common.js'
+
+/** Motifs de signalement d'un joueur (surface BFF). */
+export type UserReportReason = 'HARASSMENT' | 'HATE_SPEECH' | 'INAPPROPRIATE_CONTENT' | 'CHEATING' | 'SPAM' | 'OTHER'
+/** `COPYRIGHT` (2026-11-15) : image ou contenu protégé (droit d'auteur, droit à l'image). */
+export type QuestionReportReason = 'QUESTION' | 'IMAGE' | 'ANSWERS' | 'COPYRIGHT'
+
+/** Motif d'une notification de contenu illicite (LCEN/DSA, 2026-11-15). */
+export type ContentNoticeCategory = 'COPYRIGHT' | 'IMAGE_RIGHTS' | 'IMPERSONATION' | 'OTHER_ILLEGAL'
+
+/** `POST /api/public/content-notices` : notification de contenu illicite, avec ou sans compte. */
+export interface ContentNoticeRequest {
+  name: string
+  email: string
+  quality: 'RIGHTS_HOLDER' | 'REPRESENTATIVE' | 'THIRD_PARTY'
+  /** Lien du contenu visé, par exemple `go.joutio.com/t/{topicId}`. */
+  contentUrl: string
+  category: ContentNoticeCategory
+  /** 20 à 4 000 caractères. */
+  description: string
+  rightsEvidence?: string
+  goodFaith: boolean
+}
+
+/** Endpoint des notifications de contenu. */
+export const CONTENT_NOTICES_ENDPOINT = '/api/public/content-notices'
+
+/** Motifs proposés pour un sujet, dans l'ordre d'affichage. */
+export const CONTENT_NOTICE_CATEGORIES: readonly ContentNoticeCategory[] = [
+  'COPYRIGHT',
+  'IMAGE_RIGHTS',
+  'IMPERSONATION',
+  'OTHER_ILLEGAL',
+]
+
+/** Longueur minimale de la description (`ContentNoticeRequest` du BFF). */
+export const CONTENT_NOTICE_MIN_DESCRIPTION = 20
+
+/** Choix de réponse d'une question (enum backend `QuestionChoice`). */
+export type QuestionChoice = 'A' | 'B' | 'C' | 'D'
+export const QUESTION_CHOICES: readonly QuestionChoice[] = ['A', 'B', 'C', 'D']
+
+/** Statut de modération (enum backend `QuestionStatus`). */
+export type QuestionModeration = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | 'ARCHIVED'
+
+export interface QuestionAnswer {
+  choice: QuestionChoice
+  text: string
+}
+
+/** Contenu localisé (`QuestionEditorView.ContentView`). */
+export interface QuestionContent {
+  language: Language
+  text: string
+  answers: QuestionAnswer[]
+  /** Description de l'image dans cette langue (lecteurs d'écran), `null` si absente. */
+  imageAlt?: string | null
+}
+
+/** Question vue par l'auteur du sujet (`QuestionEditorView`), champs lus par l'app. */
+export interface QuestionEditorView {
+  questionId: string
+  creatorId?: string
+  rejectionReason?: string | null
+  contents: QuestionContent[]
+  correctAnswer: QuestionChoice
+  imageUrl: string | null
+  status: QuestionModeration
+  suspended: boolean
+  archived: boolean
+  openReportCount: number
+  totalReportCount: number
+  lastReportedAt: string | null
+  createdAt: string
+  updatedAt: string | null
+}
+
+export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED'
+
+/** Signalement vu par l'équipe du sujet, sans identité du signalant (`QuestionReportResponse`, theme). */
+export type OwnerQuestionReport = QueryPayload<'question-reports'>['questions'][number]['reports'][number]
+
+/** La question telle qu'elle était au moment du signalement. */
+export type ReportSnapshot = NonNullable<OwnerQuestionReport['snapshot']>
+
+/** Une question de la file des signalements (`question-reports`) : la question, ses signalements ouverts, l'historique. */
+export type ReportedQuestion = QueryPayload<'question-reports'>['questions'][number]
+
+/** Actions en attente sur un sujet géré (Mes sujets › À traiter), composées de `topic-queue`. */
+export interface TopicTodo {
+  topicId: string
+  pending: number
+  reportedQuestions: number
+  suspended: number
+}
+
+/** Rôle du joueur sur le sujet, pour les actions (`creation.md`, Tri, actions et rôles). */
+export type WorkshopRole = 'creator' | 'admin' | 'writer'
+
+export type QuestionAction = 'archive' | 'restore' | 'delete'
+
+export interface CreateQuestionInput {
+  contents: QuestionContent[]
+  correctAnswer: QuestionChoice
+  imageUrl: string | null
+}
+
+/** Statut affiché d'une question (`creation.md` § 1, Questions). */
+export type QuestionStatus = 'approved' | 'pending' | 'suspended' | 'rejected' | 'archived'
+
+export type TeamRole = 'CREATOR' | 'ADMIN' | 'WRITER'
+export interface TopicPermissions {
+  role: TeamRole | null
+  canContribute: boolean
+  canManage: boolean
+  canManageTeam: boolean
+  canAddMembers: boolean
+}
+
+export interface TeamMember {
+  userId: string
+  pseudonym: string
+  avatarOptions: string | null
+  role: TeamRole
+  premium: boolean
+}
+
+/** L'atelier d'un sujet, composé de ses ressources (`topic`, `topic-stats`, `topic-team`) et des droits du joueur. */
+export interface TopicWorkshop {
+  topic: import('../topics/types.js').TopicCardView
+  permissions: TopicPermissions
+  /** Titres par palier saisis par le créateur (`{ fr: { OR: "Connétable" } }`) ; vide ou absent : repli partout. */
+  titles?: import('./domain/titles.js').TopicTitles | null
+  /** Motif de fermeture par la modération (2026-11-15) ; absent ou `null` : sujet ouvert. */
+  closedReason?: string | null
+}
+
+/** `GET /api/question-reports/{id}` : où se trouve un signalement (lien d'une notification). */
+export interface ReportDetail {
+  topicId: string
+  questionId: string
+}
+
+/** Tris de la liste Questions (`creation.md`). « Plus signalées » n'existe qu'une fois le sujet publié. */
+export const QUESTION_SORTS = ['Plus récentes', 'Plus signalées', 'Plus anciennes', 'Ordre alphabétique'] as const
+export type QuestionSort = (typeof QUESTION_SORTS)[number]

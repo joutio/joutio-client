@@ -1,0 +1,7 @@
+export * from './translate.js'
+export * from './format.js'
+export { fr, type Messages } from './fr.js'
+export { en } from './en.js'
+export { avatarLabel, type AvatarLabels } from './avatar/labels.js'
+export { avatarFr } from './avatar/fr.js'
+export { avatarEn } from './avatar/en.js'
