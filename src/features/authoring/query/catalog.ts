@@ -1,17 +1,14 @@
-import { catalogCommand, catalogQuery, catalogResource, catalogCreation } from '../../../core/catalog/catalog.js'
-import { onQuestionReportsEvent, onTopicsByMemberEvent } from '../domain/workshop-lists.js'
+import { catalogCommand, catalogQuery, catalogCreation } from '../../../core/catalog/catalog.js'
+import { onQuestionReportThreadEvent, onTopicModerationEvent } from '../domain/workshop-lists.js'
 
-/** L'équipe d'un sujet (`topic-team`) : ids et rôles, publique comme des crédits. */
-export const topicTeamQuery = catalogResource('topic-team')
+/** Ce qui attend l'équipe d'un sujet (`topic-moderation`) : à valider, signalées, suspendues. */
+export const topicModerationQuery = catalogQuery('topic-moderation', onTopicModerationEvent)
 
-/** La file d'un sujet (`topic-queue`) : à valider, signalées, suspendues. */
-export const topicQueueQuery = catalogResource('topic-queue')
-
-/** Les sujets dont le joueur est membre (`topics-by-member`). */
-export const topicsByMemberQuery = catalogQuery('topics-by-member', onTopicsByMemberEvent)
-
-/** La file des signalements d'un sujet (`question-reports`), réservée au créateur et aux administrateurs. */
-export const questionReportsQuery = catalogQuery('question-reports', onQuestionReportsEvent)
+/**
+ * Le fil des signalements d'une question (`question-report-thread`), clé `lecteur:question`, réservé au créateur et
+ * aux administrateurs du sujet.
+ */
+export const questionReportThreadQuery = catalogQuery('question-report-thread', onQuestionReportThreadEvent)
 
 export const editTopic = catalogCommand('edit-topic')
 export const publishTopic = catalogCommand('publish-topic')

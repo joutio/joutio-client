@@ -8,11 +8,12 @@ import { isPremiumAt } from '../../profile/domain/player-resources.js'
 import { playerStatusQuery, profileQuery } from '../../profile/query/catalog.js'
 import { cardOf } from '../../topics/domain/topic-card.js'
 import { topicPermissions } from '../../topics/domain/topic-permissions.js'
-import { useMyPublishedTopics, useTopicCards, useTopicPermissions } from '../../topics/hooks/use-topics.js'
-import { topicQuery, topicStatsQuery } from '../../topics/query/catalog.js'
+import { roleIn } from '../../topics/domain/topic-resource.js'
+import { useMyPublishedTopics, useMyTopics, useTopicCards, useTopicPermissions } from '../../topics/hooks/use-topics.js'
+import { topicPopularityQuery, topicQuery } from '../../topics/query/catalog.js'
 import { sameNameTopic } from '../domain/topic-name.js'
-import { questionReportsKey } from '../domain/workshop-lists.js'
-import { questionReportsQuery, topicQueueQuery, topicsByMemberQuery, topicTeamQuery } from '../query/catalog.js'
+import { questionReportThreadKey, reportedQuestionOf } from '../domain/workshop-lists.js'
+import { questionReportThreadQuery, topicModerationQuery } from '../query/catalog.js'
 import { authoringQueries, SAME_NAME_MIN_LENGTH } from '../query/queries.js'
 import type { ReportedQuestion, TeamMember, TopicTodo, TopicWorkshop } from '../types.js'
 
@@ -42,22 +43,16 @@ const statusOf = (query: {
   refetch: query.refetch,
 })
 
-/** Les sujets dont le joueur est membre (`topics-by-member`), brouillons compris, avec son rôle. */
+/** Les sujets dont le joueur est membre, brouillons compris (`GET /api/topics/mine`, puis `topic`). */
 export function useTopicMemberships(userId: string | undefined) {
-  return useJoutioQuery(topicsByMemberQuery, userId)
-}
-
-/** Les sujets de cette liste en cartes ; un sujet supprimé (ressource absente) n'y est plus. */
-function useMembershipCards(userId: string | undefined) {
-  const memberships = useTopicMemberships(userId)
-  const ids = useMemo(() => memberships.data?.topics.map((topic) => topic.topicId) ?? [], [memberships.data])
-  const cards = useTopicCards(ids, userId)
-  return { memberships, cards }
+  return useMyTopics(userId)
 }
 
 /** Mes sujets : ceux où je contribue (créateur, admin, rédacteur), brouillons et publiés. */
 export function useContributedTopics(userId: string | undefined) {
-  const { memberships, cards } = useMembershipCards(userId)
+  const memberships = useMyTopics(userId)
+  const ids = useMemo(() => memberships.data?.map((topic) => topic.topicId) ?? [], [memberships.data])
+  const cards = useTopicCards(ids, userId)
   const data = useMemo(() => (memberships.data ? pageOf(cards.data) : undefined), [memberships.data, cards.data])
   return { data, ...statusOf(memberships) }
 }
@@ -71,38 +66,38 @@ export function useCreatedTopics(userId: string | undefined) {
 
 /**
  * File « À traiter » : pour chaque sujet que je gère (créateur, ou admin Premium), les questions à valider et les
- * questions signalées (`topic-queue`) ; seuls les sujets avec une action en attente.
+ * questions signalées (`topic-moderation`) ; seuls les sujets avec une action en attente.
  */
 export function useWorkshopTodo(userId: string | undefined) {
   const { clock } = useJoutio()
-  const memberships = useTopicMemberships(userId)
+  const memberships = useMyTopics(userId)
   const status = useJoutioQuery(playerStatusQuery, userId)
   const premium = status.data ? isPremiumAt(status.data, clock()) : false
   const managed = useMemo(
     () =>
-      memberships.data?.topics
-        .filter((topic) => topicPermissions(topic.role, premium).canManage)
+      memberships.data
+        ?.filter((topic) => topicPermissions(roleIn(topic, userId), premium).canManage)
         .map((topic) => topic.topicId) ?? [],
-    [memberships.data, premium],
+    [memberships.data, premium, userId],
   )
-  const queues = useJoutioQueries(topicQueueQuery, managed)
+  const moderations = useJoutioQueries(topicModerationQuery, managed)
   const data = useMemo<TopicTodo[] | undefined>(
     () =>
       memberships.data
-        ? queues.flatMap(({ key, data: queue }) =>
-            queue && queue.pending + queue.reportedQuestions > 0
+        ? moderations.flatMap(({ key, data: moderation }) =>
+            moderation && moderation.pendingQuestions + moderation.reportedQuestions > 0
               ? [
                   {
                     topicId: key,
-                    pending: queue.pending,
-                    reportedQuestions: queue.reportedQuestions,
-                    suspended: queue.suspended,
+                    pending: moderation.pendingQuestions,
+                    reportedQuestions: moderation.reportedQuestions,
+                    suspended: moderation.suspendedQuestions,
                   },
                 ]
               : [],
           )
         : undefined,
-    [memberships.data, queues],
+    [memberships.data, moderations],
   )
   return { data, ...statusOf(memberships) }
 }
@@ -110,19 +105,19 @@ export function useWorkshopTodo(userId: string | undefined) {
 /** Tout l'atelier d'un sujet et mes droits dessus, composés de ses ressources. */
 export function useWorkshop(topicId: string | undefined, userId: string | undefined) {
   const topic = useJoutioQuery(topicQuery, topicId)
-  const stats = useJoutioQuery(topicStatsQuery, topicId)
+  const popularity = useJoutioQuery(topicPopularityQuery, topicId)
   const permissions = useTopicPermissions(topicId, userId)
   const data = useMemo<TopicWorkshop | undefined>(
     () =>
       topic.data && permissions.data
         ? {
-            topic: cardOf(topic.data, stats.data, undefined),
+            topic: cardOf(topic.data, popularity.data, undefined),
             permissions: permissions.data,
             titles: topic.data.titles,
             closedReason: topic.data.closed ? (topic.data.closedReason ?? '') : null,
           }
         : undefined,
-    [topic.data, stats.data, permissions.data],
+    [topic.data, popularity.data, permissions.data],
   )
   const isError = topic.isError || permissions.isError || topic.data === null
   return { ...statusOf(topic), data, isPending: data === undefined && !isError, isError }
@@ -134,38 +129,63 @@ export function useTopicQuestions(topicId: string | undefined) {
   return useQuery(authoringQueries.questions(http, topicId))
 }
 
-/** File des questions signalées d'un sujet (créateur et administrateurs), tenue par ses entrées et sorties. */
+/**
+ * File des questions signalées d'un sujet (créateur et administrateurs) : la liste lue à l'ouverture, puis chaque fil
+ * tenu par `question-report-thread` ; une question sans signalement ouvert sort de la file.
+ */
 export function useReportQueue(topicId: string | undefined, userId: string | undefined) {
-  const file = useJoutioQuery(questionReportsQuery, topicId && userId ? questionReportsKey(userId, topicId) : undefined)
-  const data = useMemo<ReportedQuestion[] | undefined>(() => file.data?.questions, [file.data])
-  return { data, ...statusOf(file) }
+  const { http } = useJoutio()
+  const list = useQuery(authoringQueries.reportedQuestions(http, topicId, userId))
+  const snapshots = list.data
+  const keyOf = (questionId: string) => questionReportThreadKey(userId ?? '', questionId)
+  const keys = useMemo(
+    () => (userId ? (snapshots?.map((item) => questionReportThreadKey(userId, item.question.questionId)) ?? []) : []),
+    [snapshots, userId],
+  )
+  const initial = (key: string) => {
+    const item = snapshots?.find((entry) => keyOf(entry.question.questionId) === key)
+    return item && { query: questionReportThreadQuery.name, key, version: item.thread.version, payload: item.thread }
+  }
+  const threads = useJoutioQueries(questionReportThreadQuery, keys, { initial })
+  const data = useMemo<ReportedQuestion[] | undefined>(() => {
+    if (snapshots === undefined || !userId) return undefined
+    const byKey = new Map(threads.map((item) => [item.key, item.data]))
+    return snapshots
+      .flatMap((item) => {
+        const key = questionReportThreadKey(userId, item.question.questionId)
+        const reported = reportedQuestionOf(item.question, byKey.has(key) ? byKey.get(key) : item.thread)
+        return reported ? [reported] : []
+      })
+      .sort((a, b) => (b.reports[0]?.createdAt ?? '').localeCompare(a.reports[0]?.createdAt ?? ''))
+  }, [snapshots, threads, userId])
+  return { data, ...statusOf(list) }
 }
 
-/** Équipe d'un sujet : rôles (`topic-team`), identité (`profile`) et Premium (`player-status`) de chaque membre. */
+/** Équipe d'un sujet : rôles (`topic`), identité (`profile`) et Premium (`player-status`) de chaque membre. */
 export function useTeam(topicId: string | undefined) {
   const { clock } = useJoutio()
-  const team = useJoutioQuery(topicTeamQuery, topicId)
-  const ids = useMemo(() => team.data?.members.map((member) => member.userId) ?? [], [team.data])
+  const topic = useJoutioQuery(topicQuery, topicId)
+  const ids = useMemo(() => Object.keys(topic.data?.members ?? {}), [topic.data])
   const profiles = useJoutioQueries(profileQuery, ids)
   const statuses = useJoutioQueries(playerStatusQuery, ids)
   const data = useMemo<TeamMember[] | undefined>(() => {
-    if (!team.data) return undefined
+    if (!topic.data) return undefined
     const profileById = new Map(profiles.map((item) => [item.key, item.data]))
     const statusById = new Map(statuses.map((item) => [item.key, item.data]))
     const now = clock()
-    return team.data.members.map((member) => {
-      const profile = profileById.get(member.userId)
-      const status = statusById.get(member.userId)
+    return Object.entries(topic.data.members).map(([userId, role]) => {
+      const profile = profileById.get(userId)
+      const status = statusById.get(userId)
       return {
-        userId: member.userId,
+        userId,
         pseudonym: profile?.pseudonym ?? '',
         avatarOptions: profile?.avatarOptions ?? null,
-        role: member.role,
+        role,
         premium: status ? isPremiumAt(status, now) : false,
       }
     })
-  }, [team.data, profiles, statuses, clock])
-  return { data, ...statusOf(team) }
+  }, [topic.data, profiles, statuses, clock])
+  return { data, ...statusOf(topic) }
 }
 
 /** Où se trouve un signalement (lien d'une notification) : son sujet et sa question. */

@@ -1,43 +1,101 @@
 import type { QueryEventOf, QueryPayload } from '../../../core/catalog/catalog.js'
+import type { QuestionEditorView, ReportedQuestion } from '../types.js'
 
-/** Les sujets dont le joueur est membre (`topics-by-member`), brouillons compris, avec son rôle. */
-export type TopicsByMemberResponse = QueryPayload<'topics-by-member'>
+/** Ce qui attend l'équipe d'un sujet (`topic-moderation`). */
+export type TopicModerationResponse = QueryPayload<'topic-moderation'>
 
-/** Un sujet entre dans la liste (création, ajout, changement de rôle) ou en sort. */
-export function onTopicsByMemberEvent(
-  list: TopicsByMemberResponse,
-  event: QueryEventOf<'topics-by-member'>,
-): TopicsByMemberResponse {
-  const others = list.topics.filter((topic) => topic.topicId !== event.payload.topicId)
-  return event.type === 'Joined'
-    ? { ...list, topics: [{ topicId: event.payload.topicId, role: event.payload.role }, ...others] }
-    : { ...list, topics: others }
-}
+/** La modération après `event` : chaque événement porte l'état entier. */
+export const onTopicModerationEvent = (
+  moderation: TopicModerationResponse,
+  event: QueryEventOf<'topic-moderation'>,
+): TopicModerationResponse => ({
+  ...moderation,
+  pendingQuestions: event.payload.pendingQuestions,
+  reportedQuestions: event.payload.reportedQuestions,
+  suspendedQuestions: event.payload.suspendedQuestions,
+})
 
-/** La file des signalements d'un sujet (`question-reports`), clé `lecteur:sujet`. */
-export type QuestionReportsResponse = QueryPayload<'question-reports'>
+/** Le fil des signalements d'une question (`question-report-thread`), clé `lecteur:question`. */
+export type QuestionReportThreadResponse = QueryPayload<'question-report-thread'>
+type QuestionReportThreadEvent = QueryEventOf<'question-report-thread'>
+type OwnerReport = QuestionReportThreadResponse['reports'][number]
+type ReportedPayload = Extract<QuestionReportThreadEvent, { type: 'QuestionReportedEvent' }>['payload']
 
-/** Une question entre dans la file ou y change (placée en tête : signalement le plus récent), ou en sort. */
-export function onQuestionReportsEvent(
-  file: QuestionReportsResponse,
-  event: QueryEventOf<'question-reports'>,
-): QuestionReportsResponse {
-  if (event.type === 'Removed') {
-    return {
-      ...file,
-      questions: file.questions.filter((item) => item.question.questionId !== event.payload.questionId),
-    }
+const byKey = (entries: Record<string, string> | null | undefined) =>
+  Object.entries(entries ?? {})
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([choice, text]) => ({ choice, text }))
+
+/** Le signalement tel que l'équipe le voit, comme `QuestionReportResponse.of` côté serveur : sans le signalant. */
+const reportOf = (event: ReportedPayload): OwnerReport => ({
+  reportId: event.reportId,
+  reasons: [...event.reasons].sort(),
+  comment: event.comment ?? null,
+  language: event.language ?? null,
+  snapshot: event.snapshot
+    ? {
+        questionText: event.snapshot.questionText ?? null,
+        imageUrl: event.snapshot.imageUrl ?? null,
+        answers: byKey(event.snapshot.answers),
+        translations: Object.entries(event.snapshot.translations ?? {})
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([language, content]) => ({
+            language: language as 'fr' | 'en',
+            text: content.text,
+            answers: byKey(content.answers),
+          })),
+        correctAnswer: event.snapshot.correctAnswer ?? null,
+        language: event.snapshot.language ?? null,
+        source: event.snapshot.source ?? null,
+      }
+    : null,
+  status: 'OPEN',
+  createdAt: event.reportedAt,
+  reviewedAt: null,
+  resolutionNote: null,
+})
+
+/** Le fil après `event` : un signalement arrive en tête, ou un signalement est clos. */
+export function onQuestionReportThreadEvent(
+  thread: QuestionReportThreadResponse,
+  event: QuestionReportThreadEvent,
+): QuestionReportThreadResponse {
+  if (event.type === 'QuestionReportedEvent') {
+    if (thread.reports.some((report) => report.reportId === event.payload.reportId)) return thread
+    return { ...thread, reports: [reportOf(event.payload), ...thread.reports] }
   }
-  const entry = event.payload.question
-  const index = file.questions.findIndex((item) => item.question.questionId === entry.question.questionId)
-  if (index < 0) return { ...file, questions: [entry, ...file.questions] }
-  const newer = (entry.reports[0]?.createdAt ?? '') > (file.questions[index]?.reports[0]?.createdAt ?? '')
-  const others = file.questions.filter((_, position) => position !== index)
+  const { reportId, status, reviewedAt, note } = event.payload
   return {
-    ...file,
-    questions: newer ? [entry, ...others] : file.questions.map((item, position) => (position === index ? entry : item)),
+    ...thread,
+    reports: thread.reports.map((report) =>
+      report.reportId === reportId ? { ...report, status, reviewedAt, resolutionNote: note ?? null } : report,
+    ),
   }
 }
 
-/** Clé de la file des signalements d'un sujet, lue par ce joueur. */
-export const questionReportsKey = (viewerId: string, topicId: string) => `${viewerId}:${topicId}`
+/**
+ * Une question de la file vue par l'équipe : ses signalements ouverts (les plus récents d'abord) et l'historique des
+ * clos ; `null` sans signalement ouvert (elle sort de la file).
+ */
+export function reportedQuestionOf(
+  question: QuestionEditorView,
+  thread: QuestionReportThreadResponse | null | undefined,
+): ReportedQuestion | null {
+  const open = thread?.reports.filter((report) => report.status === 'OPEN') ?? []
+  if (!thread || open.length === 0) return null
+  const closed = thread.reports.filter((report) => report.status !== 'OPEN' && report.reviewedAt)
+  const last = closed.reduce<(typeof closed)[number] | undefined>(
+    (latest, report) => (!latest || (report.reviewedAt ?? '') > (latest.reviewedAt ?? '') ? report : latest),
+    undefined,
+  )
+  return {
+    question: { ...question, openReportCount: open.length, totalReportCount: thread.reports.length },
+    reports: open,
+    history: last
+      ? { closedCount: closed.length, lastStatus: last.status, lastReviewedAt: last.reviewedAt ?? '' }
+      : null,
+  }
+}
+
+/** Clé du fil des signalements d'une question, lu par ce joueur. */
+export const questionReportThreadKey = (viewerId: string, questionId: string) => `${viewerId}:${questionId}`

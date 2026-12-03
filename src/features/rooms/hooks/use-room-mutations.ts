@@ -13,7 +13,6 @@ import {
   enterMatchmakingCommand,
   remindRoomCommand,
   roomQuery,
-  roomsByPlayerQuery,
 } from '../query/catalog.js'
 
 /** Défie un joueur (revanche avec `gameId`) : l'`id` du résultat est la salle, connue tout de suite. */
@@ -31,17 +30,6 @@ export function useCreateBotRoom() {
   return useJoutioCommand(createBotRoomCommand)
 }
 
-/** Sort une salle de la liste du joueur, le temps de la commande. */
-const leaveList = (userId: string | undefined, roomId: string) =>
-  userId
-    ? [
-        optimistic(roomsByPlayerQuery, userId, (list) => ({
-          ...list,
-          rooms: list.rooms.filter((room) => room.roomId !== roomId),
-        })),
-      ]
-    : []
-
 const withStatus = (status: RoomResponse['status'], from: RoomResponse['status']) => (room: RoomResponse) =>
   room.status === from ? { ...room, status } : room
 
@@ -52,29 +40,26 @@ export function useAcceptInvitation() {
   })
 }
 
-/** Refuse un lot de défis reçus (Refuser, Tout refuser) : ils quittent la liste du joueur tout de suite. */
-export function useDeclineInvitations(userId: string | undefined) {
+/**
+ * Refuse un lot de défis reçus (Refuser, Tout refuser) : chaque salle passe tout de suite en `DECLINED`, et les vues
+ * de la liste ne la montrent plus.
+ */
+export function useDeclineInvitations() {
   return useJoutioCommands(declineRoomInvitation, (roomId) => ({ roomId }), {
-    optimistic: ({ roomId }) => [
-      optimistic(roomQuery, roomId, withStatus('DECLINED', 'INVITED')),
-      ...leaveList(userId, roomId),
-    ],
+    optimistic: ({ roomId }) => [optimistic(roomQuery, roomId, withStatus('DECLINED', 'INVITED'))],
   })
 }
 
-/** Annule un lot de salles du joueur (défis envoyés, salons) : elles quittent sa liste tout de suite. */
-export function useCancelRooms(userId: string | undefined) {
+/** Annule un lot de salles du joueur (défis envoyés, salons) : chaque salle passe tout de suite en `CANCELLED`. */
+export function useCancelRooms() {
   return useJoutioCommands(cancelRoomCommand, (roomId) => ({ roomId }), {
-    optimistic: ({ roomId }) => [
-      optimistic(roomQuery, roomId, (room) => ({ ...room, status: 'CANCELLED' as const })),
-      ...leaveList(userId, roomId),
-    ],
+    optimistic: ({ roomId }) => [optimistic(roomQuery, roomId, (room) => ({ ...room, status: 'CANCELLED' as const }))],
   })
 }
 
 /**
  * Relance une salle : un défi envoyé est renvoyé à l'invité (la relance suivante est repoussée de 10 min sur place),
- * un adversaire absent est appelé (la cadence se lit sur le flux de la salle).
+ * un adversaire absent est appelé (la cadence se lit sur la salle, `presenceRemindableAt`).
  */
 export function useRemindRoom() {
   const { clock } = useJoutio()
@@ -87,7 +72,7 @@ export function useRemindRoom() {
   })
 }
 
-/** Entre dans la recherche publique d'un adversaire (`{ topicId }`) : l'`id` du résultat est le ticket, suivi ensuite par `useMatchmakingStream`. */
+/** Entre dans la recherche publique d'un adversaire (`{ topicId }`) : l'`id` du résultat est le ticket, suivi ensuite par `useMatchmaking`. */
 export function useEnqueueMatchmaking() {
   return useJoutioCommand(enterMatchmakingCommand)
 }

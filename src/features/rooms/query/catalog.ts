@@ -1,10 +1,11 @@
-import { catalogCommand, catalogQuery, catalogResource, catalogCreation } from '../../../core/catalog/catalog.js'
-import { onRoomsByPlayerEvent } from '../domain/room-resource.js'
+import { catalogCommand, catalogQuery, catalogCreation } from '../../../core/catalog/catalog.js'
+import { onMatchmakingEvent } from '../domain/matchmaking-resource.js'
+import { onRoomEvent } from '../domain/room-resource.js'
 
 /** Les ressources et commandes des salles au catalogue du BFF (ADR 0002). */
 
-export const roomQuery = catalogResource('room')
-export const roomsByPlayerQuery = catalogQuery('rooms-by-player', onRoomsByPlayerEvent)
+export const roomQuery = catalogQuery('room', onRoomEvent)
+export const matchmakingQuery = catalogQuery('matchmaking', onMatchmakingEvent)
 
 export const acceptRoomInvitation = catalogCommand('accept-room-invitation')
 export const declineRoomInvitation = catalogCommand('decline-room-invitation')

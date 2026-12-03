@@ -5,28 +5,11 @@ import { describe, expect, it } from 'vitest'
 import { queryEntryKey, type QueryEntry } from '../../../core/catalog/use-joutio-query.js'
 import { PartialFailure } from '../../../core/catalog/use-joutio-command.js'
 import { deferred, fakeHttp, NOW, renderWithJoutio } from '../../../testing/joutio.js'
-import type { RoomResponse, RoomsByPlayerResponse } from '../domain/room-resource.js'
+import type { RoomResponse } from '../domain/room-resource.js'
 import { useAcceptInvitation, useDeclineInvitations, useRemindRoom } from '../hooks/use-room-mutations.js'
+import { room as fixture } from './room-fixture.js'
 
-const room = (roomId: string, overrides: Partial<RoomResponse> = {}): RoomResponse => ({
-  roomId,
-  topicId: 't1',
-  origin: 'CHALLENGE',
-  status: 'INVITED',
-  vsBot: false,
-  initiatorId: 'bob',
-  opponentId: 'me',
-  participantId: null,
-  initiatorPresent: false,
-  participantPresent: false,
-  gameId: null,
-  sourceGameId: null,
-  createdAt: '2026-11-24T10:00:00Z',
-  expiresAt: '2026-11-24T11:00:00Z',
-  remindableAt: null,
-  version: 1,
-  ...overrides,
-})
+const room = (roomId: string, overrides: Partial<RoomResponse> = {}) => fixture({ roomId, ...overrides })
 
 const seed = <Payload>(client: QueryClient, name: string, key: string, payload: Payload, version = 1) =>
   client.setQueryData<QueryEntry<Payload>>(queryEntryKey(name, key), {
@@ -58,22 +41,20 @@ describe('room commands', () => {
     expect(visible<RoomResponse>(client, 'room', 'r1')?.status).toBe('INVITED')
   })
 
-  it('declining a batch takes the rooms out of the list and brings back the ones the server rejected', async () => {
+  it('declining a batch declines the rooms at once and brings back the ones the server rejected', async () => {
     const http = fakeHttp({
       post: (_path, options) =>
         (options?.body as { roomId: string }).roomId === 'r2' ? Promise.reject(new Error('gone')) : { version: null },
     })
-    const { result, client } = renderWithJoutio(() => useDeclineInvitations('me'), { http })
-    seed<RoomsByPlayerResponse>(client, 'rooms-by-player', 'me', {
-      playerId: 'me',
-      rooms: [room('r1'), room('r2')],
-      version: 4,
-    })
+    const { result, client } = renderWithJoutio(() => useDeclineInvitations(), { http })
+    seed(client, 'room', 'r1', room('r1'))
+    seed(client, 'room', 'r2', room('r2'))
 
     act(() => result.current.mutate(['r1', 'r2']))
     await waitFor(() => expect(result.current.error).toBeInstanceOf(PartialFailure))
     expect((result.current.error as PartialFailure).failed).toEqual(['r2'])
-    expect(visible<RoomsByPlayerResponse>(client, 'rooms-by-player', 'me')?.rooms.map((r) => r.roomId)).toEqual(['r2'])
+    expect(visible<RoomResponse>(client, 'room', 'r1')?.status).toBe('DECLINED')
+    expect(visible<RoomResponse>(client, 'room', 'r2')?.status).toBe('INVITED')
   })
 
   it('reminding a sent invitation pushes the next reminder 10 minutes away', async () => {

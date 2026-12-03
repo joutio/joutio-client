@@ -8,7 +8,6 @@ import { playerStatusQuery, profileQuery, progressionQuery } from '../../profile
 import { masteryOf } from '../domain/mastery.js'
 import { cardOf, overlayCard } from '../domain/topic-card.js'
 import { topicPermissions } from '../domain/topic-permissions.js'
-import { topicsByMemberQuery, topicTeamQuery } from '../../authoring/query/catalog.js'
 import { filterMyTopics, myTopicsFacets } from '../domain/my-topics.js'
 import type {
   CatalogueFilters,
@@ -21,71 +20,143 @@ import type {
   TopicOverviewView,
   TopicScope,
 } from '../types.js'
+import { roleIn, topicFollowKey, type TopicResponse } from '../domain/topic-resource.js'
 import {
-  followedTopicsQuery,
+  topicFollowQuery,
+  topicPopularityQuery,
   topicProgressKey,
   topicProgressQuery,
   topicQuery,
-  topicStatsQuery,
 } from '../query/catalog.js'
 import { topicQueries } from '../query/queries.js'
 
-/** Un sujet (`topic`) : détails, statut et fermeture, valeur entière poussée à chaque changement. */
+/** Un sujet (`topic`) : détails, statut, fermeture et équipe, tenus par ses événements. */
 export function useTopic(topicId: string | null | undefined) {
   return useJoutioQuery(topicQuery, topicId)
 }
 
-/** Les compteurs d'un sujet (`topic-stats`) : abonnés, questions jouables, parties. */
-export function useTopicStats(topicId: string | null | undefined) {
-  return useJoutioQuery(topicStatsQuery, topicId)
+/** La popularité d'un sujet (`topic-popularity`) : abonnés, parties, questions approuvées. */
+export function useTopicPopularity(topicId: string | null | undefined) {
+  return useJoutioQuery(topicPopularityQuery, topicId)
 }
 
-/** Les sujets suivis du joueur (`followed-topics`), en ensemble d'ids ; `undefined` tant qu'ils ne sont pas lus. */
+/**
+ * Les suivis en cours du joueur : la liste lue à l'ouverture (`GET /api/topics/followed`), puis chaque suivi tenu par
+ * `topic-follow`. `data` : les ids des sujets suivis, les plus récents d'abord ; `undefined` tant que la liste n'est
+ * pas lue.
+ */
+export function useFollowedTopics(userId: string | undefined) {
+  const { http } = useJoutio()
+  const list = useQuery(topicQueries.followed(http, userId))
+  const snapshots = list.data
+  const keys = useMemo(() => snapshots?.map((follow) => follow.followId) ?? [], [snapshots])
+  const initial = (key: string) => {
+    const follow = snapshots?.find((entry) => entry.followId === key)
+    return follow && { query: topicFollowQuery.name, key, version: follow.version, payload: follow }
+  }
+  const items = useJoutioQueries(topicFollowQuery, keys, { initial })
+  const data = useMemo(() => {
+    if (snapshots === undefined) return undefined
+    const byKey = new Map(items.map((item) => [item.key, item.data]))
+    return snapshots.flatMap((snapshot) => {
+      const follow = byKey.get(snapshot.followId) ?? snapshot
+      return follow.followed ? [follow.topicId] : []
+    })
+  }, [snapshots, items])
+  return { data, isPending: list.isPending, isError: list.isError, isFetching: list.isFetching, refetch: list.refetch }
+}
+
+/** Les sujets suivis du joueur, en ensemble d'ids ; `undefined` tant qu'ils ne sont pas lus. */
 export function useFollowedTopicIds(userId: string | undefined) {
-  const followed = useJoutioQuery(followedTopicsQuery, userId)
-  return useMemo(() => (followed.data ? new Set(followed.data.topicIds) : undefined), [followed.data])
+  const followed = useFollowedTopics(userId)
+  return useMemo(() => (followed.data ? new Set(followed.data) : undefined), [followed.data])
 }
 
-/** Ces cartes telles qu'affichées : suivi du lecteur, contenu et compteurs tenus par `topic` et `topic-stats`. */
+/** Parmi ces sujets, ceux que le joueur suit (`topic-follow` de chacun) ; `undefined` sans joueur. */
+export function useFollowsAmong(topicIds: readonly string[], userId: string | undefined) {
+  const keys = useMemo(
+    () => (userId ? topicIds.map((topicId) => topicFollowKey(userId, topicId)) : []),
+    [topicIds, userId],
+  )
+  const follows = useJoutioQueries(topicFollowQuery, keys)
+  return useMemo(
+    () => (userId ? new Set(follows.flatMap((item) => (item.data?.followed ? [item.data.topicId] : []))) : undefined),
+    [follows, userId],
+  )
+}
+
+/** Ces cartes telles qu'affichées : suivi du lecteur, contenu et compteurs tenus par `topic` et `topic-popularity`. */
 export function useLiveCards(cards: readonly TopicCardView[], userId: string | undefined) {
-  const followed = useFollowedTopicIds(userId)
   const ids = useMemo(() => [...new Set(cards.map((card) => card.topicId))], [cards])
+  const followed = useFollowsAmong(ids, userId)
   const topics = useJoutioQueries(topicQuery, ids)
-  const stats = useJoutioQueries(topicStatsQuery, ids)
+  const popularities = useJoutioQueries(topicPopularityQuery, ids)
   return useMemo(() => {
     const topicById = new Map(topics.map((item) => [item.key, item.data]))
-    const statsById = new Map(stats.map((item) => [item.key, item.data]))
+    const popularityById = new Map(popularities.map((item) => [item.key, item.data]))
     return (card: TopicCardView) =>
-      overlayCard(card, followed, topicById.get(card.topicId), statsById.get(card.topicId))
-  }, [topics, stats, followed])
+      overlayCard(card, followed, topicById.get(card.topicId), popularityById.get(card.topicId))
+  }, [topics, popularities, followed])
 }
 
 /** Ces sujets en cartes, composées de leurs ressources ; un sujet pas encore lu n'y est pas. */
 export function useTopicCards(topicIds: readonly string[], userId: string | undefined) {
-  const followed = useFollowedTopicIds(userId)
+  const followed = useFollowsAmong(topicIds, userId)
   const topics = useJoutioQueries(topicQuery, topicIds)
-  const stats = useJoutioQueries(topicStatsQuery, topicIds)
+  const popularities = useJoutioQueries(topicPopularityQuery, topicIds)
   const data = useMemo(() => {
-    const statsById = new Map(stats.map((item) => [item.key, item.data]))
-    return topics.flatMap((item) => (item.data ? [cardOf(item.data, statsById.get(item.key), followed)] : []))
-  }, [topics, stats, followed])
+    const popularityById = new Map(popularities.map((item) => [item.key, item.data]))
+    return topics.flatMap((item) => (item.data ? [cardOf(item.data, popularityById.get(item.key), followed)] : []))
+  }, [topics, popularities, followed])
   return { data, isPending: topics.some((item) => item.data === undefined) }
 }
 
-/** Droits du joueur sur un sujet, d'après l'équipe (`topic-team`) et son Premium (`player-status`). */
-export function useTopicPermissions(topicId: string | undefined, userId: string | undefined) {
-  const { clock } = useJoutio()
-  const team = useJoutioQuery(topicTeamQuery, topicId)
-  const status = useJoutioQuery(playerStatusQuery, userId)
-  const data = useMemo(() => {
-    if (!team.data || status.data === undefined || !userId) return undefined
-    const role = team.data.members.find((member) => member.userId === userId)?.role ?? null
-    return topicPermissions(role, status.data ? isPremiumAt(status.data, clock()) : false)
-  }, [team.data, status.data, userId, clock])
+/**
+ * Les sujets dont le joueur est membre, brouillons compris : la liste lue à l'ouverture (`GET /api/topics/mine`), puis
+ * chaque sujet tenu par `topic` ; un sujet supprimé, ou dont le joueur a quitté l'équipe, en sort. `data` :
+ * `undefined` tant que la liste n'est pas lue.
+ */
+export function useMyTopics(userId: string | undefined) {
+  const { http } = useJoutio()
+  const list = useQuery(topicQueries.mine(http, userId))
+  const snapshots = list.data
+  const ids = useMemo(() => snapshots?.map((topic) => topic.topicId) ?? [], [snapshots])
+  const initial = (topicId: string) => {
+    const topic = snapshots?.find((entry) => entry.topicId === topicId)
+    return topic && { query: topicQuery.name, key: topicId, version: topic.version, payload: topic }
+  }
+  const items = useJoutioQueries(topicQuery, ids, { initial })
+  const data = useMemo<TopicResponse[] | undefined>(() => {
+    if (snapshots === undefined) return undefined
+    const byId = new Map(items.map((item) => [item.key, item.data]))
+    return snapshots.flatMap((snapshot) => {
+      const topic = byId.has(snapshot.topicId) ? byId.get(snapshot.topicId) : snapshot
+      return topic && roleIn(topic, userId) ? [topic === undefined ? snapshot : topic] : []
+    })
+  }, [snapshots, items, userId])
   return {
     data,
-    isPending: data === undefined && !team.isError && !status.isError,
-    isError: team.isError || status.isError,
+    isPending: list.isPending,
+    isError: list.isError,
+    isFetching: list.isFetching,
+    isRefetching: list.isRefetching,
+    refetch: list.refetch,
+  }
+}
+
+/** Droits du joueur sur un sujet, d'après son équipe (`topic`) et son Premium (`player-status`). */
+export function useTopicPermissions(topicId: string | undefined, userId: string | undefined) {
+  const { clock } = useJoutio()
+  const topic = useJoutioQuery(topicQuery, topicId)
+  const status = useJoutioQuery(playerStatusQuery, userId)
+  const data = useMemo(() => {
+    if (!topic.data || status.data === undefined || !userId) return undefined
+    return topicPermissions(roleIn(topic.data, userId), status.data ? isPremiumAt(status.data, clock()) : false)
+  }, [topic.data, status.data, userId, clock])
+  return {
+    data,
+    isPending: data === undefined && !topic.isError && !status.isError,
+    isError: topic.isError || status.isError,
   }
 }
 
@@ -93,14 +164,17 @@ export function useTopicPermissions(topicId: string | undefined, userId: string 
 export const TOPIC_BOARD = { period: 'ALL_TIME', scope: 'WORLD', size: 10 } as const
 
 /**
- * En-tête et progression de la Fiche sujet, composés des ressources `topic`, `topic-stats` et `topic-team`, du suivi,
- * et des lectures du joueur `userId` (rang, progression, complétion).
+ * En-tête et progression de la Fiche sujet, composés des ressources `topic` (équipe comprise), `topic-popularity` et
+ * `topic-follow`, et des lectures du joueur `userId` (rang, progression, complétion).
  */
 export function useTopicOverview(topicId: string | undefined, userId: string | undefined) {
   const { http } = useJoutio()
   const topic = useTopic(topicId)
-  const stats = useTopicStats(topicId)
-  const followed = useFollowedTopicIds(userId)
+  const popularity = useTopicPopularity(topicId)
+  const followed = useFollowsAmong(
+    useMemo(() => (topicId ? [topicId] : []), [topicId]),
+    userId,
+  )
   const permissions = useTopicPermissions(topicId, userId)
   const rank = useQuery(topicQueries.rank(http, topicId))
   const progress = useJoutioQuery(topicProgressQuery, userId && topicId ? topicProgressKey(userId, topicId) : undefined)
@@ -110,7 +184,7 @@ export function useTopicOverview(topicId: string | undefined, userId: string | u
     const playedRead = !userId || progress.data !== undefined
     if (!topic.data || !playedRead || completion.data === undefined || !permissions.data) return undefined
     const played = progress.data ?? { xp: 0, games: 0 }
-    const card = cardOf(topic.data, stats.data, followed)
+    const card = cardOf(topic.data, popularity.data, followed)
     const xp = played.xp
     const mastery = masteryOf(xp)
     const total = card.questionsCount
@@ -133,7 +207,7 @@ export function useTopicOverview(topicId: string | undefined, userId: string | u
       permissions: permissions.data,
       canManage: permissions.data.canManage,
     }
-  }, [topic.data, stats.data, followed, rank.data, progress.data, completion.data, permissions.data, userId])
+  }, [topic.data, popularity.data, followed, rank.data, progress.data, completion.data, permissions.data, userId])
   const isError = topic.isError || permissions.isError || reads.some((part) => part.isError)
   return {
     data,
@@ -214,10 +288,10 @@ export function useTopicLeaderboard(topicId: string | undefined) {
 
 /** Mes sujets publiés dont je suis le créateur, en cartes ; `undefined` tant que la liste n'est pas lue. */
 export function useMyPublishedTopics(userId: string | undefined) {
-  const memberships = useJoutioQuery(topicsByMemberQuery, userId)
+  const memberships = useMyTopics(userId)
   const ids = useMemo(
-    () => memberships.data?.topics.filter((topic) => topic.role === 'CREATOR').map((topic) => topic.topicId) ?? [],
-    [memberships.data],
+    () => memberships.data?.filter((topic) => roleIn(topic, userId) === 'CREATOR').map((topic) => topic.topicId) ?? [],
+    [memberships.data, userId],
   )
   const cards = useTopicCards(ids, userId)
   const data = useMemo(
@@ -229,7 +303,7 @@ export function useMyPublishedTopics(userId: string | undefined) {
 
 /**
  * Catalogue des sujets, paginé et filtré ; cartes composées avec le suivi de `userId` et leurs ressources. « Mes
- * sujets » (`mine`) se compose de la liste de mes sujets, en une seule page.
+ * sujets » (`mine`) se compose de la liste de mes sujets (`useMyTopics`), en une seule page.
  */
 export function useCatalogue(filters: CatalogueFilters, userId: string | undefined) {
   const { http } = useJoutio()

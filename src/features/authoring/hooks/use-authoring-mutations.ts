@@ -6,11 +6,12 @@ import { useCommand } from '../../../core/query/use-command.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import type { Language } from '../../../core/types/common.js'
 import { topicQuery } from '../../topics/query/catalog.js'
+import { topicKeys } from '../../topics/query/keys.js'
 import { applyOperations, changeQuestion, removeQuestion } from '../cache/workshop.js'
 import type { QuestionOperation } from '../domain/question-draft.js'
 import { applyTopicEdit, topicEdit, type TopicEdit } from '../domain/topic-edit.js'
 import type { TopicTitles } from '../domain/titles.js'
-import { questionReportsKey } from '../domain/workshop-lists.js'
+import { questionReportThreadKey } from '../domain/workshop-lists.js'
 import {
   approveQuestion,
   archiveQuestion,
@@ -19,7 +20,7 @@ import {
   deleteTopic,
   editTopic,
   publishTopic,
-  questionReportsQuery,
+  questionReportThreadQuery,
   rejectQuestion,
   removeTopicMember,
   reportPlayerCommand,
@@ -27,8 +28,6 @@ import {
   resolveQuestionReport,
   restoreQuestion,
   setTopicMember,
-  topicsByMemberQuery,
-  topicTeamQuery,
   unpublishTopic,
 } from '../query/catalog.js'
 import { authoringKeys } from '../query/keys.js'
@@ -37,7 +36,7 @@ import { saveQuestion, submitContentNotice } from '../services/authoring-command
 
 /* ───────────── Sujet ───────────── */
 
-/** Crée un brouillon (`create-topic`) : il entre dans Mes sujets par `topics-by-member` ; `id` du résultat. */
+/** Crée un brouillon (`create-topic`) : il entre dans Mes sujets à la prochaine ouverture ; `id` du résultat. */
 export function useCreateTopic() {
   return useJoutioSend(({ name, category }: { name: string; category: TopicEdit['category'] & string }) =>
     sending(createTopicCommand, { names: { fr: name }, category, description: null, imageUrl: null }),
@@ -87,15 +86,12 @@ const useTopicStatus = (topicId: string, command: typeof publishTopic, status: '
 export const usePublishTopic = (topicId: string) => useTopicStatus(topicId, publishTopic, 'PUBLISHED')
 export const useDraftTopic = (topicId: string) => useTopicStatus(topicId, unpublishTopic, 'DRAFT')
 
-/** Supprime un brouillon : il quitte Mes sujets (et « À traiter ») sur place. */
+/** Supprime un brouillon : il quitte Mes sujets (et « À traiter ») dès que la commande est acceptée. */
 export function useDeleteTopic(topicId: string, userId: string) {
+  const client = useQueryClient()
   return useJoutioSend<void>(() => sending(deleteTopic, { topicId }), {
-    optimistic: () => [
-      optimistic(topicsByMemberQuery, userId, (list) => ({
-        ...list,
-        topics: list.topics.filter((topic) => topic.topicId !== topicId),
-      })),
-    ],
+    accepted: () =>
+      client.setQueryData(topicKeys.mine(userId), (list) => list?.filter((topic) => topic.topicId !== topicId)),
   })
 }
 
@@ -115,42 +111,29 @@ export interface QuestionSaved {
   reportsResolved: boolean
 }
 
-/** Les signalements ouverts d'une question, lus dans la file du sujet (`question-reports`) en cache ou relue. */
-async function openReportIds(
-  http: HttpClient,
-  client: QueryClient,
-  userId: string,
-  topicId: string,
-  questionId: string,
-) {
-  const key = questionReportsKey(userId, topicId)
-  const cached = client.getQueryData<{ value: { payload: { questions: ReportedQuestions } } | null }>([
+/** Les signalements ouverts d'une question, lus dans son fil (`question-report-thread`) en cache ou relu. */
+async function openReportIds(http: HttpClient, client: QueryClient, userId: string, questionId: string) {
+  const key = questionReportThreadKey(userId, questionId)
+  const cached = client.getQueryData<{ value: { payload: ReportThread } | null }>([
     'joutio-query',
-    questionReportsQuery.name,
+    questionReportThreadQuery.name,
     key,
   ])?.value?.payload
-  const file =
-    cached ?? (await readQueryValue<{ questions: ReportedQuestions }>(http, questionReportsQuery.name, key))?.payload
-  return (
-    file?.questions
-      .find((item) => item.question.questionId === questionId)
-      ?.reports.filter((report) => report.status === 'OPEN')
-      .map((report) => report.reportId) ?? []
-  )
+  const thread = cached ?? (await readQueryValue<ReportThread>(http, questionReportThreadQuery.name, key))?.payload
+  return thread?.reports.filter((report) => report.status === 'OPEN').map((report) => report.reportId) ?? []
 }
 
-type ReportedQuestions = { question: { questionId: string }; reports: { reportId: string; status: string }[] }[]
+type ReportThread = { reports: { reportId: string; status: string }[] }
 
 /** Clôt tous les signalements ouverts d'une question, un `resolve-question-report` par signalement. */
 async function resolveAll(
   http: HttpClient,
   client: QueryClient,
   userId: string,
-  topicId: string,
   questionId: string,
   resolution: 'RESOLVED' | 'DISMISSED',
 ) {
-  const reportIds = await openReportIds(http, client, userId, topicId, questionId)
+  const reportIds = await openReportIds(http, client, userId, questionId)
   await Promise.all(
     reportIds.map((reportId) => sendJoutioCommand(http, resolveQuestionReport, { reportId, resolution, note: null })),
   )
@@ -170,7 +153,7 @@ export function useSaveQuestion(topicId: string, userId?: string) {
       const id = await saveQuestion(http, topicId, questionId, operations)
       if (!resolveReports || !userId) return { id, reportsResolved: !resolveReports }
       try {
-        await resolveAll(http, client, userId, topicId, id, 'RESOLVED')
+        await resolveAll(http, client, userId, id, 'RESOLVED')
         changeQuestion(client, topicId, id, { openReportCount: 0 })
         return { id, reportsResolved: true }
       } catch {
@@ -244,7 +227,7 @@ export function useDismissReports(topicId: string, userId: string) {
   const { http } = useJoutio()
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (questionId: string) => resolveAll(http, client, userId, topicId, questionId, 'DISMISSED'),
+    mutationFn: (questionId: string) => resolveAll(http, client, userId, questionId, 'DISMISSED'),
     onSuccess: (_, questionId) => changeQuestion(client, topicId, questionId, { openReportCount: 0 }),
   })
 }
@@ -253,7 +236,7 @@ export function useDismissReports(topicId: string, userId: string) {
 
 export type TeamChange = { member: TeamMember; remove?: false } | { member: Pick<TeamMember, 'userId'>; remove: true }
 
-/** Ajoute un membre, change son rôle ou le retire ; l'équipe (`topic-team`) change dès l'envoi. */
+/** Ajoute un membre, change son rôle ou le retire ; l'équipe (`topic`) change dès l'envoi. */
 export function useTeamChange(topicId: string) {
   return useJoutioSend(
     (change: TeamChange) =>
@@ -262,12 +245,11 @@ export function useTeamChange(topicId: string) {
         : sending(setTopicMember, { topicId, userId: change.member.userId, role: change.member.role }),
     {
       optimistic: (change) => [
-        optimistic(topicTeamQuery, topicId, (team) => {
-          const others = team.members.filter((member) => member.userId !== change.member.userId)
-          return {
-            ...team,
-            members: change.remove ? others : [...others, { userId: change.member.userId, role: change.member.role }],
-          }
+        optimistic(topicQuery, topicId, (topic) => {
+          const members = { ...topic.members }
+          if (change.remove) delete members[change.member.userId]
+          else members[change.member.userId] = change.member.role
+          return { ...topic, members }
         }),
       ],
     },

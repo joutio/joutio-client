@@ -1,38 +1,44 @@
 import { useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import { optimistic, useJoutioCommand } from '../../../core/catalog/use-joutio-command.js'
 import { queryEntryKey, selectQueryPayload, type QueryEntry } from '../../../core/catalog/use-joutio-query.js'
+import { topicFollowKey, type TopicFollowResponse } from '../domain/topic-resource.js'
 import { topicKeys } from '../query/keys.js'
-import {
-  followedTopicsQuery,
-  followTopicCommand,
-  topicStatsQuery,
-  unfollowTopicCommand,
-  type FollowedTopicsResponse,
-} from '../query/catalog.js'
+import { followTopicCommand, topicFollowQuery, topicPopularityQuery, unfollowTopicCommand } from '../query/catalog.js'
+import { useJoutio } from '../../../core/runtime/context.js'
 import type { TopicPage } from '../types.js'
 
-/** Le joueur suit déjà le sujet, d'après la ressource `followed-topics` en cache. */
-const followsNow = (client: QueryClient, userId: string, topicId: string) => {
-  const entry = client.getQueryData<QueryEntry<FollowedTopicsResponse>>(queryEntryKey(followedTopicsQuery.name, userId))
-  return entry ? (selectQueryPayload(entry)?.topicIds.includes(topicId) ?? false) : undefined
+/** Le suivi du sujet par le joueur, d'après la ressource `topic-follow` en cache ; `undefined` s'il n'est pas lu. */
+const followNow = (client: QueryClient, userId: string, topicId: string) => {
+  const entry = client.getQueryData<QueryEntry<TopicFollowResponse>>(
+    queryEntryKey(topicFollowQuery.name, topicFollowKey(userId, topicId)),
+  )
+  return entry ? (selectQueryPayload(entry)?.followed ?? false) : undefined
 }
 
-/** Le sujet entre dans mes suivis (ou en sort) et son compteur d'abonnés bouge d'autant, le temps de la commande. */
+/**
+ * Le suivi bascule et le compteur d'abonnés bouge d'autant, le temps de la commande. Un sujet jamais suivi n'a pas de
+ * ressource `topic-follow` à corriger : son premier suivi se voit à l'arrivée de l'événement.
+ */
 const flipFollow = (client: QueryClient, userId: string, topicId: string, follow: boolean) =>
-  followsNow(client, userId, topicId) === follow
+  followNow(client, userId, topicId) === follow
     ? []
     : [
-        optimistic(followedTopicsQuery, userId, (followed) => ({
-          ...followed,
-          topicIds: follow
-            ? [topicId, ...followed.topicIds.filter((id) => id !== topicId)]
-            : followed.topicIds.filter((id) => id !== topicId),
-        })),
-        optimistic(topicStatsQuery, topicId, (stats) => ({
-          ...stats,
-          followers: Math.max(0, stats.followers + (follow ? 1 : -1)),
+        optimistic(topicFollowQuery, topicFollowKey(userId, topicId), (current) => ({ ...current, followed: follow })),
+        optimistic(topicPopularityQuery, topicId, (popularity) => ({
+          ...popularity,
+          followers: Math.max(0, popularity.followers + (follow ? 1 : -1)),
         })),
       ]
+
+/** Un sujet suivi entre en tête des suivis lus à l'ouverture (`/api/topics/followed`), à la version acceptée. */
+function enterFollowedList(client: QueryClient, userId: string, topicId: string, version: number | null, at: string) {
+  const followId = topicFollowKey(userId, topicId)
+  client.setQueryData(topicKeys.followed(userId), (list) =>
+    list && !list.some((follow) => follow.followId === followId)
+      ? [{ followId, topicId, userId, followed: true, changedAt: at, version: version ?? 0 }, ...list]
+      : list,
+  )
+}
 
 /** Le sujet quitte les listes affichées dont il ne respecte plus les filtres (« Suivis », « Masquer les suivis »). */
 function leaveFilteredLists(client: QueryClient, topicId: string, follow: boolean) {
@@ -52,9 +58,13 @@ function leaveFilteredLists(client: QueryClient, topicId: string, follow: boolea
  */
 export function useFollowTopic(userId: string) {
   const client = useQueryClient()
+  const { clock } = useJoutio()
   return useJoutioCommand(followTopicCommand, {
     optimistic: ({ topicId }) => flipFollow(client, userId, topicId, true),
-    accepted: ({ topicId }) => leaveFilteredLists(client, topicId, true),
+    accepted: ({ topicId }, result) => {
+      leaveFilteredLists(client, topicId, true)
+      enterFollowedList(client, userId, topicId, result.version, new Date(clock()).toISOString())
+    },
   })
 }
 

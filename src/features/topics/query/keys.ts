@@ -1,5 +1,6 @@
 import type { InfiniteData, QueryKey } from '@tanstack/react-query'
 import { typed } from '../../../core/query/keys.js'
+import type { TopicFollowResponse, TopicResponse } from '../domain/topic-resource.js'
 import type {
   CatalogueFilters,
   RankingFilters,
@@ -18,6 +19,10 @@ export const topicKeys = {
   /** Filtres d'une clé de `lists()` (mise à jour de toutes les pages en cache). */
   listFilters: (key: QueryKey) => key[2] as CatalogueFilters,
   facets: (query: string, scope: TopicScope) => typed<TopicFacetsView>()(['topics', 'facets', { query, scope }]),
+  /** Suivis en cours du joueur (`/api/topics/followed`), lus à l'ouverture. */
+  followed: (userId: string | undefined) => typed<TopicFollowResponse[]>()(['topics', 'followed', userId]),
+  /** Sujets dont le joueur est membre (`/api/topics/mine`), lus à l'ouverture. */
+  mine: (userId: string | undefined) => typed<TopicResponse[]>()(['topics', 'mine', userId]),
   /** Tout ce qui concerne un sujet (préfixe). */
   detail: (topicId: string | undefined) => ['topics', 'detail', topicId] as const,
   rank: (topicId: string | undefined) => typed<number | null>()(['topics', 'detail', topicId, 'rank']),

@@ -5,8 +5,7 @@ import type { HttpClient } from '../../../core/http.js'
 import { READ_ON_OPEN } from '../../../core/query/client.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import { profileSettingsQuery } from '../../me/query/catalog.js'
-import { useLiveCards, useTopicCards } from '../../topics/hooks/use-topics.js'
-import { followedTopicsQuery } from '../../topics/query/catalog.js'
+import { useFollowedTopics, useLiveCards, useTopicCards } from '../../topics/hooks/use-topics.js'
 import type { TopicCardView, TopicSort } from '../../topics/types.js'
 import { HOME_RAIL_SIZE, pickForYou } from '../domain/for-you.js'
 import { getRecommendedTopics, getTopicRail } from '../services/home-query.service.js'
@@ -38,16 +37,16 @@ const EMPTY: readonly string[] = []
 
 /**
  * Les rails de l'Accueil, composés ici : « En ce moment » et Nouveautés sont des pages du catalogue relues à
- * l'ouverture ; les sujets suivis viennent de `followed-topics` ; « Pour toi » est demandé avec les intérêts
- * (`profile-settings`) et les suivis à exclure. Chaque carte est tenue par ses ressources `topic` et `topic-stats` :
+ * l'ouverture ; les sujets suivis viennent de `GET /api/topics/followed`, chacun tenu par `topic-follow` ; « Pour toi » est demandé avec les intérêts
+ * (`profile-settings`) et les suivis à exclure. Chaque carte est tenue par ses ressources `topic` et `topic-popularity` :
  * un sujet repassé en brouillon quitte les rails sans relecture. « Pour toi » est un bonus : son échec laisse le rail
  * vide sans faire échouer l'Accueil.
  */
 export function useHome(userId: string | undefined) {
   const { http } = useJoutio()
   const settings = useJoutioQuery(profileSettingsQuery, userId)
-  const followed = useJoutioQuery(followedTopicsQuery, userId)
-  const followedIds = followed.data?.topicIds
+  const followed = useFollowedTopics(userId)
+  const followedIds = followed.data
   const interests = settings.data?.interests
   const trending = useQuery(homeQueries.rail(http, 'TRENDING'))
   const fresh = useQuery(homeQueries.rail(http, 'RECENT'))

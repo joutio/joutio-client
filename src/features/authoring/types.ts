@@ -79,15 +79,35 @@ export interface QuestionEditorView {
 export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED'
 
 /** Signalement vu par l'équipe du sujet, sans identité du signalant (`QuestionReportResponse`, theme). */
-export type OwnerQuestionReport = QueryPayload<'question-reports'>['questions'][number]['reports'][number]
+export type OwnerQuestionReport = QueryPayload<'question-report-thread'>['reports'][number]
 
 /** La question telle qu'elle était au moment du signalement. */
 export type ReportSnapshot = NonNullable<OwnerQuestionReport['snapshot']>
 
-/** Une question de la file des signalements (`question-reports`) : la question, ses signalements ouverts, l'historique. */
-export type ReportedQuestion = QueryPayload<'question-reports'>['questions'][number]
+/**
+ * `GET /api/topics/{id}/reported-questions` : une question signalée telle qu'elle est, et le fil de ses signalements
+ * (`question-report-thread`), suivi ensuite par sa requête.
+ */
+export interface ReportedQuestionResponse {
+  question: QuestionEditorView
+  thread: QueryPayload<'question-report-thread'>
+}
 
-/** Actions en attente sur un sujet géré (Mes sujets › À traiter), composées de `topic-queue`. */
+/** Les signalements clos d'une question : combien, et la dernière décision. */
+export interface ReportHistory {
+  closedCount: number
+  lastStatus: ReportStatus
+  lastReviewedAt: string
+}
+
+/** Une question de la file des signalements : la question, ses signalements ouverts, l'historique des clos. */
+export interface ReportedQuestion {
+  question: QuestionEditorView
+  reports: OwnerQuestionReport[]
+  history: ReportHistory | null
+}
+
+/** Actions en attente sur un sujet géré (Mes sujets › À traiter), composées de `topic-moderation`. */
 export interface TopicTodo {
   topicId: string
   pending: number
@@ -126,7 +146,7 @@ export interface TeamMember {
   premium: boolean
 }
 
-/** L'atelier d'un sujet, composé de ses ressources (`topic`, `topic-stats`, `topic-team`) et des droits du joueur. */
+/** L'atelier d'un sujet, composé de ses ressources (`topic`, `topic-popularity`) et des droits du joueur. */
 export interface TopicWorkshop {
   topic: import('../topics/types.js').TopicCardView
   permissions: TopicPermissions

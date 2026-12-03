@@ -6,6 +6,8 @@ import type { CatalogueFilters, RankingFilters, TopicScope } from '../types.js'
 import {
   getCataloguePage,
   getFacets,
+  getFollowedTopics,
+  getMyTopics,
   getLeaderboardPage,
   getTopicCompletion,
   getTopicLeaderboard,
@@ -14,6 +16,20 @@ import {
 import { topicKeys } from './keys.js'
 
 export const topicQueries = {
+  /** Suivis en cours du joueur, lus à l'ouverture ; chacun est ensuite suivi par `topic-follow`. */
+  followed: (http: HttpClient, userId: string | undefined) =>
+    queryOptions({
+      queryKey: topicKeys.followed(userId),
+      ...READ_ON_OPEN,
+      queryFn: userId ? ({ signal }) => getFollowedTopics(http, signal) : skipToken,
+    }),
+  /** Sujets dont le joueur est membre, lus à l'ouverture ; chacun est ensuite suivi par `topic`. */
+  mine: (http: HttpClient, userId: string | undefined) =>
+    queryOptions({
+      queryKey: topicKeys.mine(userId),
+      ...READ_ON_OPEN,
+      queryFn: userId ? ({ signal }) => getMyTopics(http, signal) : skipToken,
+    }),
   rank: (http: HttpClient, topicId: string | undefined) =>
     queryOptions({
       queryKey: topicKeys.rank(topicId),

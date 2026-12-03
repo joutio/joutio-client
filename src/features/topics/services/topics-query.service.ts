@@ -2,6 +2,7 @@ import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
 import { segment } from '../../../core/http.js'
 import type { PageResponse } from '../../../core/types/common.js'
 import { cardViewOf } from '../domain/topic-card.js'
+import type { TopicFollowResponse, TopicResponse } from '../domain/topic-resource.js'
 import type {
   CatalogueFilters,
   RankingFilters,
@@ -24,6 +25,16 @@ export const DEFAULT_TOPIC_SORT: TopicSort = 'POPULAR'
 
 /** Tous les classements : depuis toujours, monde entier par défaut, comme l'onglet de la Fiche sujet (2026-11-06). */
 export const DEFAULT_RANKING_FILTERS: Pick<RankingFilters, 'period' | 'scope'> = { period: 'ALL_TIME', scope: 'WORLD' }
+
+/** Suivis en cours du joueur connecté, les plus récents d'abord ; chacun se suit ensuite par `topic-follow`. */
+export async function getFollowedTopics(http: HttpClient, signal?: AbortSignalLike): Promise<TopicFollowResponse[]> {
+  return http.get<TopicFollowResponse[]>('/api/topics/followed', { signal })
+}
+
+/** Sujets dont le joueur connecté est membre, brouillons compris ; chacun se suit ensuite par `topic`. */
+export async function getMyTopics(http: HttpClient, signal?: AbortSignalLike): Promise<TopicResponse[]> {
+  return http.get<TopicResponse[]>('/api/topics/mine', { signal })
+}
 
 /** Rang du joueur dans le classement depuis toujours du sujet ; `null` s'il n'y figure pas (`204`). */
 export async function getTopicRank(

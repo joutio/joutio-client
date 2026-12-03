@@ -65,21 +65,24 @@ export async function getHistoryPage(
   pageIndex: number,
   signal?: AbortSignalLike,
 ): Promise<PageResponse<PlayerGameEntry>> {
-  const history = await http.get<{ games: GameResponse[]; page: number; size: number; totalElements: number; totalPages: number }>(
-    `/api/profiles/${segment(userId)}/games`,
-    {
-      query: {
-        topicId: filters.topicId,
-        opponentId: filters.opponentId,
-        opponentType: filters.opponentType,
-        outcome: filters.outcome,
-        sort: filters.sort,
-        page: pageIndex,
-        size: HISTORY_PAGE_SIZE,
-      },
-      signal,
+  const history = await http.get<{
+    games: GameResponse[]
+    page: number
+    size: number
+    totalElements: number
+    totalPages: number
+  }>(`/api/profiles/${segment(userId)}/games`, {
+    query: {
+      topicId: filters.topicId,
+      opponentId: filters.opponentId,
+      opponentType: filters.opponentType,
+      outcome: filters.outcome,
+      sort: filters.sort,
+      page: pageIndex,
+      size: HISTORY_PAGE_SIZE,
     },
-  )
+    signal,
+  })
   const ids = history.games.map((game) => game.gameId)
   const xp = ids.length
     ? await http.get<{ gameId: string; xp: number | null }[]>(`/api/profiles/${segment(userId)}/games/xp`, {

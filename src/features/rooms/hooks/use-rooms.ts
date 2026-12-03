@@ -1,22 +1,47 @@
+import { queryOptions, skipToken, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import type { HttpClient } from '../../../core/http.js'
 import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
+import { READ_ON_OPEN } from '../../../core/query/client.js'
+import { useJoutio } from '../../../core/runtime/context.js'
 import type { RoomResponse } from '../domain/room-resource.js'
 import { defisSections, incomingRematch, pendingInvitations, roomsWaitingForViewer } from '../domain/room-view.js'
-import { roomQuery, roomsByPlayerQuery } from '../query/catalog.js'
+import { matchmakingQuery, roomQuery } from '../query/catalog.js'
+import { roomKeys } from '../query/keys.js'
+import { getMyRooms } from '../services/rooms-query.service.js'
 
-/** Une salle (`room`), tenue par ses événements ; `null` si elle n'existe pas. */
+export const roomQueries = {
+  /** Salles non terminales du joueur connecté, lues à l'ouverture ; chacune est ensuite suivie par `room`. */
+  mine: (http: HttpClient, userId: string | undefined) =>
+    queryOptions({
+      queryKey: roomKeys.mine(userId),
+      queryFn: userId ? ({ signal }) => getMyRooms(http, signal) : skipToken,
+      ...READ_ON_OPEN,
+    }),
+}
+
+/**
+ * Une salle (`room`), tenue par ses événements : invitation, présence, préparation, relances, issue. `null` tant que
+ * matchmaking ne la connaît pas, ou après sa purge.
+ */
 export function useRoom(roomId: string | undefined) {
   return useJoutioQuery(roomQuery, roomId)
 }
 
+/** Un ticket d'appariement (`matchmaking`), tenu par ses événements ; `null` tant que matchmaking ne le connaît pas. */
+export function useMatchmaking(ticketId: string | undefined) {
+  return useJoutioQuery(matchmakingQuery, ticketId)
+}
+
 /**
- * Les salles non terminales du joueur : la liste `rooms-by-player` (entrées, sorties), et chaque salle tenue par son
- * propre flux `room`, partie de l'état de la liste sans relecture. `data` : `undefined` tant que la liste n'est pas lue.
+ * Les salles non terminales du joueur : la liste lue à l'ouverture, puis chaque salle suivie par `room` ; une salle
+ * terminée reste dans la liste avec son statut, les vues filtrent. `data` : `undefined` tant que la liste n'est pas lue.
  */
 export function useMyRooms(userId: string | undefined) {
-  const list = useJoutioQuery(roomsByPlayerQuery, userId)
-  const snapshots = list.data?.rooms
+  const { http } = useJoutio()
+  const list = useQuery(roomQueries.mine(http, userId))
+  const snapshots = list.data
   const ids = useMemo(() => snapshots?.map((room) => room.roomId) ?? [], [snapshots])
   const initial = (roomId: string) => {
     const room = snapshots?.find((entry) => entry.roomId === roomId)

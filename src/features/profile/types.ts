@@ -54,12 +54,6 @@ export interface UserRefView {
   premium: boolean
 }
 
-/** `RoomView.opponent` / notification `MATCHED` : adversaire enrichi par le BFF (Elo, pays). */
-export interface RoomOpponentView extends UserRefView {
-  rating: number | null
-  country: string | null
-}
-
 export interface PresenceView {
   userId: string
   status: PresenceStatus

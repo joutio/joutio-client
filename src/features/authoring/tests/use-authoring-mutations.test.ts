@@ -62,18 +62,13 @@ describe('authoring mutations', () => {
     const { result, client } = renderWithJoutio(() => useSaveQuestion('t1', 'u1'), { http })
     client.setQueryData(authoringKeys.questions('t1'), [{ ...question('q1', 'APPROVED'), openReportCount: 2 }])
     client.setQueryData(
-      queryEntryKey('question-reports', 'u1:t1'),
+      queryEntryKey('question-report-thread', 'u1:q1'),
       entry({
+        questionId: 'q1',
         topicId: 't1',
-        questions: [
-          {
-            question: question('q1', 'APPROVED'),
-            reports: [
-              { reportId: 'r1', status: 'OPEN' },
-              { reportId: 'r2', status: 'DISMISSED' },
-            ],
-            history: null,
-          },
+        reports: [
+          { reportId: 'r1', status: 'OPEN' },
+          { reportId: 'r2', status: 'DISMISSED' },
         ],
       }),
     )

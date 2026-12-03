@@ -35,6 +35,18 @@ const topic = (topicId: string, category: string, status = 'PUBLISHED') => ({
   closed: false,
   closedReason: null,
   creatorId: 'c',
+  updatedBy: 'c',
+  createdAt: '2026-12-01T10:00:00Z',
+  updatedAt: '2026-12-01T10:00:00Z',
+  members: { c: 'CREATOR' },
+  version: 1,
+})
+const follow = (topicId: string, followed: boolean) => ({
+  followId: `me:${topicId}`,
+  topicId,
+  userId: 'me',
+  followed,
+  changedAt: '2026-12-01T10:00:00Z',
   version: 1,
 })
 const CATEGORY: Record<string, string> = {
@@ -62,6 +74,7 @@ describe('useHome', () => {
           }
         if (path === '/api/topics' && query.sort === 'RECENT')
           return { content: [card('t3', 'SCIENCE')], page: 0, size: 10, totalElements: 1, last: true }
+        if (path === '/api/topics/followed') return [follow('f1', true)]
         if (path === '/api/topics/recommended')
           return [card('h1', 'HISTORY'), card('h2', 'HISTORY'), card('s1', 'SCIENCE')]
         throw new Error(`unexpected GET ${path}`)
@@ -76,10 +89,17 @@ describe('useHome', () => {
       onboardingCompleted: true,
       version: 1,
     })
-    seedResource(client, 'followed-topics', 'me', { userId: 'me', topicIds: ['f1'], version: 1 })
     for (const [id, category] of Object.entries(CATEGORY)) {
       seedResource(client, 'topic', id, topic(id, category, id === 't2' ? 'DRAFT' : 'PUBLISHED'))
-      seedResource(client, 'topic-stats', id, { topicId: id, followers: 3, questions: 7, games: 0, version: 1 })
+      seedResource(client, 'topic-popularity', id, {
+        topicId: id,
+        followers: 3,
+        games: 0,
+        approvedQuestions: 7,
+        freshAt: null,
+        version: 1,
+      })
+      seedResource(client, 'topic-follow', `me:${id}`, follow(id, id === 'f1'))
     }
 
     await waitFor(() => expect(result.current.data).toBeDefined())

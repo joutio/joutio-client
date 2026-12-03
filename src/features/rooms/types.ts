@@ -1,7 +1,8 @@
-import type { RoomOpponentView } from '../profile/types.js'
+import type { MatchmakingResponse } from './domain/matchmaking-resource.js'
 import type { RoomResponse } from './domain/room-resource.js'
 
-export type { RoomResponse, RoomsByPlayerEvent, RoomsByPlayerResponse } from './domain/room-resource.js'
+export type { RoomEvent, RoomResponse } from './domain/room-resource.js'
+export type { MatchmakingEvent, MatchmakingResponse } from './domain/matchmaking-resource.js'
 
 /**
  * Statut serveur d'une salle (enum backend `RoomStatus`) : invitation, attente, avancement de la préparation, fin. Un
@@ -59,62 +60,8 @@ export interface ReminderState {
   cooldownEndsAt: number | null
 }
 
-/** Données pures d'une salle : la forme de l'état porté par `Room`. */
-export interface RoomState {
-  roomId: string
-  topicId: string | null
-  origin: RoomOrigin | null
-  /** Partie d'origine d'une revanche. */
-  sourceGameId: string | null
-  initiatorId: string | null
-  opponentId: string | null
-  participantId: string | null
-  vsBot: boolean
-  status: RoomStatus
-  gameId: string | null
-  expiresAt: string | null
-  initiatorPresent: boolean
-  participantPresent: boolean
-  /** Dernier appel d'un joueur absent observé : émetteur et prochaine relance possible (cadence anti-spam). */
-  lastReminder: { playerId: string; remindableAt: string } | null
-  /** Motif serveur de l'échec (`ROOM_FAILED.reason`), `null` sinon. */
-  failureReason: string | null
-}
-
-/** Statut serveur d'un ticket (enum backend `MatchmakingStatus`, réduit au cycle de vie). */
-export type MatchmakingServerStatus = 'SEARCHING' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED' | 'FAILED'
-
-/**
- * État client d'une recherche, replié des événements : `MATCHED`/`CANCELLED`/`EXPIRED` sont des
- * issues terminales (le statut serveur porte `COMPLETED`/`CANCELLED`/`EXPIRED`).
- */
-export type MatchmakingStatus = 'SEARCHING' | 'MATCHED' | 'CANCELLED' | 'EXPIRED' | 'FAILED'
-
-/** Vue d'un ticket (`MatchmakingTicketView`). */
-export interface MatchmakingTicket {
-  ticketId: string
-  topicId: string
-  status: MatchmakingServerStatus
-  roomId: string | null
-  opponentId: string | null
-  vsBot: boolean
-  createdAt: string
-  updatedAt: string
-}
-
-/** Données pures d'une recherche : la forme de l'état porté par `Matchmaking`. */
-export interface MatchmakingState {
-  ticketId: string
-  topicId: string | null
-  status: MatchmakingStatus
-  roomId: string | null
-  opponentId: string | null
-  vsBot: boolean
-  /** Adversaire enrichi reçu avec `MATCHED` (la salle reste la source de repli). */
-  opponent: RoomOpponentView | null
-  /** Fin de la fenêtre de recherche (10 s) — échéance serveur du compte à rebours. */
-  deadlineAt: string | null
-}
+/** Statut serveur d'un ticket (`MatchmakingStatus`) : `COMPLETED` quand un adversaire est trouvé. */
+export type MatchmakingStatus = MatchmakingResponse['status']
 
 /** `POST /api/rooms` : salon partagé par lien. */
 /** `POST /api/rooms/challenge` : défi, ou revanche quand `gameId` (partie terminée d'origine) est présent. */

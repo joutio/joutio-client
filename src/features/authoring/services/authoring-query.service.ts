@@ -2,7 +2,7 @@ import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
 import { segment } from '../../../core/http.js'
 import type { PageResponse } from '../../../core/types/common.js'
 import type { TopicCardView } from '../../topics/types.js'
-import type { QuestionEditorView, ReportDetail } from '../types.js'
+import type { QuestionEditorView, ReportDetail, ReportedQuestionResponse } from '../types.js'
 
 /** Lectures de l'atelier hors catalogue, non vivantes. */
 
@@ -22,6 +22,15 @@ export async function getAllQuestions(
   signal?: AbortSignalLike,
 ): Promise<QuestionEditorView[]> {
   return http.get<QuestionEditorView[]>(`/api/topics/${segment(topicId)}/questions`, { signal })
+}
+
+/** Questions signalées du sujet (créateur et administrateurs) ; chaque fil se suit ensuite par sa requête. */
+export async function getReportedQuestions(
+  http: HttpClient,
+  topicId: string,
+  signal?: AbortSignalLike,
+): Promise<ReportedQuestionResponse[]> {
+  return http.get<ReportedQuestionResponse[]>(`/api/topics/${segment(topicId)}/reported-questions`, { signal })
 }
 
 /** Où se trouve un signalement (lien d'une notification) : son sujet et sa question. */

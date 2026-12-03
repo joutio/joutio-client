@@ -1,4 +1,4 @@
-// Généré par `npm run contract` depuis l'OpenAPI du catalogue du BFF (0.1.0). Ne pas éditer.
+// Généré par `npm run contract` depuis l'OpenAPI du catalogue du BFF (dev). Ne pas éditer.
 
 export interface paths {
     "/api/queries/account/{key}": {
@@ -33,22 +33,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/queries/followed-topics/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryFollowedTopics"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/queries/game/{key}": {
         parameters: {
             query?: never;
@@ -73,6 +57,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["queryGameReward"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/matchmaking/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryMatchmaking"];
         put?: never;
         post?: never;
         delete?: never;
@@ -161,14 +161,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/queries/question-reports/{key}": {
+    "/api/queries/question-report-thread/{key}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["queryQuestionReports"];
+        get: operations["queryQuestionReportThread"];
         put?: never;
         post?: never;
         delete?: never;
@@ -225,22 +225,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/queries/rooms-by-player/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryRoomsByPlayer"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/queries/topic/{key}": {
         parameters: {
             query?: never;
@@ -257,6 +241,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/queries/topic-follow/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryTopicFollow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/topic-moderation/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryTopicModeration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/topic-popularity/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryTopicPopularity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/queries/topic-progress/{key}": {
         parameters: {
             query?: never;
@@ -265,70 +297,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["queryTopicProgress"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/queries/topic-queue/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryTopicQueue"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/queries/topic-stats/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryTopicStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/queries/topic-team/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryTopicTeam"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/queries/topics-by-member/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryTopicsByMember"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1334,6 +1302,23 @@ export interface components {
             category: "ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD";
             imageUrl: string | null;
         };
+        DrawnQuestion: {
+            questionId: string;
+            translations: {
+                [key: string]: components["schemas"]["DrawnQuestionContent"];
+            };
+            imageUrl: string;
+            difficulty: string;
+            /** @enum {string} */
+            correctAnswer: "A" | "B" | "C" | "D";
+        };
+        DrawnQuestionContent: {
+            text: string;
+            answers: {
+                [key: string]: string;
+            };
+            imageAlt: string;
+        };
         ExceptionResponse: {
             type: string;
             /** @enum {string} */
@@ -1363,53 +1348,6 @@ export interface components {
             following: number;
             /** Format: int64 */
             followers: number;
-            /** Format: int64 */
-            version: number;
-        };
-        FollowedTopicsEventResponseAdded: {
-            topicId: string;
-        };
-        FollowedTopicsEventResponseRemoved: {
-            topicId: string;
-        };
-        FollowedTopicsQueryEvent: components["schemas"]["FollowedTopicsQueryEventAdded"] | components["schemas"]["FollowedTopicsQueryEventRemoved"];
-        FollowedTopicsQueryEventAdded: {
-            /** @enum {string} */
-            query: "followed-topics";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Added";
-            payload: components["schemas"]["FollowedTopicsEventResponseAdded"];
-        };
-        FollowedTopicsQueryEventRemoved: {
-            /** @enum {string} */
-            query: "followed-topics";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Removed";
-            payload: components["schemas"]["FollowedTopicsEventResponseRemoved"];
-        };
-        FollowedTopicsQueryValue: {
-            /** @enum {string} */
-            query: "followed-topics";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["FollowedTopicsResponse"];
-        };
-        FollowedTopicsResponse: {
-            userId: string;
-            topicIds: string[];
             /** Format: int64 */
             version: number;
         };
@@ -1794,6 +1732,158 @@ export interface components {
             imageAlt: string | null;
             difficulty: string | null;
         };
+        Matchmaking: {
+            matchmakingId: string;
+            playerId: string;
+            topicId: string;
+            /** Format: int32 */
+            rating: number;
+            languages: ("fr" | "en")[];
+            opponentId: string | null;
+            roomId: string | null;
+            vsBot: boolean;
+            /** @enum {string} */
+            status: "SEARCHING" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "FAILED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deadlineAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        MatchmakingEventMatchmakingCancelledEvent: {
+            matchmakingId: string;
+            reason: string;
+            /** Format: date-time */
+            cancelledAt: string;
+        };
+        MatchmakingEventMatchmakingExpiredEvent: {
+            matchmakingId: string;
+            /** Format: date-time */
+            expiredAt: string;
+        };
+        MatchmakingEventMatchmakingFailedEvent: {
+            matchmakingId: string;
+            reason: string;
+            /** Format: date-time */
+            failedAt: string;
+        };
+        MatchmakingEventMatchmakingMatchedEvent: {
+            matchmakingId: string;
+            opponentId: string;
+            roomId: string | null;
+            vsBot: boolean;
+            /** Format: date-time */
+            matchedAt: string;
+        };
+        MatchmakingEventMatchmakingPurgedEvent: {
+            matchmakingId: string;
+            /** Format: date-time */
+            purgedAt: string;
+        };
+        MatchmakingEventMatchmakingStartedEvent: {
+            matchmakingId: string;
+            playerId: string;
+            topicId: string;
+            /** Format: int32 */
+            rating: number;
+            languages: ("fr" | "en")[];
+            topicCoverage: components["schemas"]["TopicLanguageCoverage"] | null;
+            excludedPlayerIds: string[] | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            deadlineAt: string;
+        };
+        MatchmakingQueryEvent: components["schemas"]["MatchmakingQueryEventMatchmakingCancelledEvent"] | components["schemas"]["MatchmakingQueryEventMatchmakingExpiredEvent"] | components["schemas"]["MatchmakingQueryEventMatchmakingFailedEvent"] | components["schemas"]["MatchmakingQueryEventMatchmakingMatchedEvent"] | components["schemas"]["MatchmakingQueryEventMatchmakingPurgedEvent"] | components["schemas"]["MatchmakingQueryEventMatchmakingStartedEvent"];
+        MatchmakingQueryEventMatchmakingCancelledEvent: {
+            /** @enum {string} */
+            query: "matchmaking";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MatchmakingCancelledEvent";
+            payload: components["schemas"]["MatchmakingEventMatchmakingCancelledEvent"];
+        };
+        MatchmakingQueryEventMatchmakingExpiredEvent: {
+            /** @enum {string} */
+            query: "matchmaking";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MatchmakingExpiredEvent";
+            payload: components["schemas"]["MatchmakingEventMatchmakingExpiredEvent"];
+        };
+        MatchmakingQueryEventMatchmakingFailedEvent: {
+            /** @enum {string} */
+            query: "matchmaking";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MatchmakingFailedEvent";
+            payload: components["schemas"]["MatchmakingEventMatchmakingFailedEvent"];
+        };
+        MatchmakingQueryEventMatchmakingMatchedEvent: {
+            /** @enum {string} */
+            query: "matchmaking";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MatchmakingMatchedEvent";
+            payload: components["schemas"]["MatchmakingEventMatchmakingMatchedEvent"];
+        };
+        MatchmakingQueryEventMatchmakingPurgedEvent: {
+            /** @enum {string} */
+            query: "matchmaking";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MatchmakingPurgedEvent";
+            payload: components["schemas"]["MatchmakingEventMatchmakingPurgedEvent"];
+        };
+        MatchmakingQueryEventMatchmakingStartedEvent: {
+            /** @enum {string} */
+            query: "matchmaking";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MatchmakingStartedEvent";
+            payload: components["schemas"]["MatchmakingEventMatchmakingStartedEvent"];
+        };
+        MatchmakingQueryValue: {
+            /** @enum {string} */
+            query: "matchmaking";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["Matchmaking"];
+        };
         NotificationCatalogNotificationCommandRequest: {
             notificationId: string;
         };
@@ -1949,62 +2039,42 @@ export interface components {
             choice: "A" | "B" | "C" | "D";
             text: string;
         };
-        QuestionEditorResponse: {
-            questionId: string;
-            topicId: string;
-            contents: components["schemas"]["QuestionEditorResponseContent"][];
-            /** @enum {string} */
-            correctAnswer: "A" | "B" | "C" | "D";
-            imageUrl: string | null;
-            /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
-            /** @enum {string|null} */
-            difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT" | null;
-            suspended: boolean;
-            /** @enum {string|null} */
-            suspensionReason: "AUTO_REPORT_THRESHOLD" | "MANUAL" | null;
-            suspensionNote: string | null;
-            /** Format: date-time */
-            suspendedAt: string | null;
-            /** Format: date-time */
-            reinstatedAt: string | null;
-            archived: boolean;
-            archiveNote: string | null;
-            /** Format: date-time */
-            archivedAt: string | null;
-            /** Format: date-time */
-            restoredAt: string | null;
-            /** Format: int32 */
-            openReportCount: number;
-            /** Format: int32 */
-            totalReportCount: number;
-            /** Format: date-time */
-            lastReportedAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string | null;
-            creatorId: string;
-            rejectionReason: string | null;
-        };
-        QuestionEditorResponseAnswer: {
-            /** @enum {string} */
-            choice: "A" | "B" | "C" | "D";
-            text: string;
-        };
-        QuestionEditorResponseContent: {
-            /** @enum {string} */
-            language: "fr" | "en";
-            text: string;
-            answers: components["schemas"]["QuestionEditorResponseAnswer"][];
-            imageAlt: string | null;
-        };
         QuestionPatchContent: {
             text: string | null;
             answers: {
                 [key: string]: string;
             } | null;
             imageAlt: string | null;
+        };
+        QuestionReportEventQuestionReportReviewedEvent: {
+            threadId: string;
+            reportId: string;
+            questionId: string;
+            topicId: string;
+            /** @enum {string} */
+            status: "OPEN" | "RESOLVED" | "DISMISSED";
+            reviewerId: string;
+            note: string;
+            /** Format: date-time */
+            reviewedAt: string;
+            /** Format: int32 */
+            openReports: number;
+        };
+        QuestionReportEventQuestionReportedEvent: {
+            threadId: string;
+            reportId: string;
+            questionId: string;
+            topicId: string;
+            topicCreatorId: string;
+            reporterId: string;
+            gameId: string;
+            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
+            comment: string;
+            /** @enum {string} */
+            language: "fr" | "en";
+            snapshot: components["schemas"]["QuestionReportSnapshot"];
+            /** Format: date-time */
+            reportedAt: string;
         };
         QuestionReportResponse: {
             reportId: string;
@@ -2049,52 +2119,67 @@ export interface components {
             /** @enum {string|null} */
             language: "fr" | "en" | null;
         };
-        QuestionReportsEventResponseRemoved: {
+        QuestionReportSnapshot: {
+            questionText: string;
+            imageUrl: string;
+            answers: {
+                [key: string]: string;
+            };
+            translations: {
+                [key: string]: components["schemas"]["QuestionReportTranslation"];
+            };
+            correctAnswer: string;
+            language: string;
+            /** @enum {string} */
+            source: "PLAYED" | "CURRENT";
+        };
+        QuestionReportThread: {
             questionId: string;
-        };
-        QuestionReportsEventResponseUpserted: {
-            question: components["schemas"]["ReportedQuestionResponse"];
-        };
-        QuestionReportsQueryEvent: components["schemas"]["QuestionReportsQueryEventRemoved"] | components["schemas"]["QuestionReportsQueryEventUpserted"];
-        QuestionReportsQueryEventRemoved: {
-            /** @enum {string} */
-            query: "question-reports";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Removed";
-            payload: components["schemas"]["QuestionReportsEventResponseRemoved"];
-        };
-        QuestionReportsQueryEventUpserted: {
-            /** @enum {string} */
-            query: "question-reports";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Upserted";
-            payload: components["schemas"]["QuestionReportsEventResponseUpserted"];
-        };
-        QuestionReportsQueryValue: {
-            /** @enum {string} */
-            query: "question-reports";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["QuestionReportsResponse"];
-        };
-        QuestionReportsResponse: {
             topicId: string;
-            questions: components["schemas"]["ReportedQuestionResponse"][];
+            reports: components["schemas"]["QuestionReportResponse"][];
             /** Format: int64 */
             version: number;
+        };
+        QuestionReportThreadQueryEvent: components["schemas"]["QuestionReportThreadQueryEventQuestionReportReviewedEvent"] | components["schemas"]["QuestionReportThreadQueryEventQuestionReportedEvent"];
+        QuestionReportThreadQueryEventQuestionReportReviewedEvent: {
+            /** @enum {string} */
+            query: "question-report-thread";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "QuestionReportReviewedEvent";
+            payload: components["schemas"]["QuestionReportEventQuestionReportReviewedEvent"];
+        };
+        QuestionReportThreadQueryEventQuestionReportedEvent: {
+            /** @enum {string} */
+            query: "question-report-thread";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "QuestionReportedEvent";
+            payload: components["schemas"]["QuestionReportEventQuestionReportedEvent"];
+        };
+        QuestionReportThreadQueryValue: {
+            /** @enum {string} */
+            query: "question-report-thread";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["QuestionReportThread"];
+        };
+        QuestionReportTranslation: {
+            text: string;
+            answers: {
+                [key: string]: string;
+            };
         };
         RelationQueryValue: {
             /** @enum {string} */
@@ -2112,19 +2197,6 @@ export interface components {
             blockedBy: boolean;
             /** Format: int64 */
             version: number;
-        };
-        ReportedQuestionResponse: {
-            question: components["schemas"]["QuestionEditorResponse"];
-            reports: components["schemas"]["QuestionReportResponse"][];
-            history: components["schemas"]["ReportedQuestionResponseHistory"] | null;
-        };
-        ReportedQuestionResponseHistory: {
-            /** Format: int32 */
-            closedCount: number;
-            /** @enum {string} */
-            lastStatus: "OPEN" | "RESOLVED" | "DISMISSED";
-            /** Format: date-time */
-            lastReviewedAt: string;
         };
         RewardsQueryValue: {
             /** @enum {string} */
@@ -2151,6 +2223,36 @@ export interface components {
             /** Format: int32 */
             target: number;
         };
+        Room: {
+            roomId: string;
+            topicId: string;
+            initiatorId: string;
+            opponentId: string | null;
+            participantId: string | null;
+            gameId: string | null;
+            vsBot: boolean;
+            /** @enum {string} */
+            origin: "SHARED" | "CHALLENGE" | "REMATCH" | "MATCHMAKING" | "BOT";
+            sourceGameId: string | null;
+            /** @enum {string} */
+            status: "INVITED" | "WAITING_PLAYERS" | "FETCHING_PLAYERS" | "FETCHING_PLAYED_QUESTIONS" | "FETCHING_QUESTIONS" | "CREATING_GAME" | "GAME_CREATED" | "COMPLETED" | "DECLINED" | "CANCELLED" | "EXPIRED" | "FAILED";
+            initiatorPresent: boolean;
+            participantPresent: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            remindableAt: string | null;
+            presenceRemindedBy: string | null;
+            /** Format: date-time */
+            presenceRemindableAt: string | null;
+            failureReason: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
         RoomCatalogMatchmakingRequest: {
             topicId: string;
         };
@@ -2160,37 +2262,387 @@ export interface components {
         RoomCatalogTicketRequest: {
             ticketId: string;
         };
+        RoomEventRoomAcceptedEvent: {
+            roomId: string;
+            topicId: string;
+            initiatorId: string;
+            opponentId: string | null;
+            /** @enum {string} */
+            origin: "SHARED" | "CHALLENGE" | "REMATCH" | "MATCHMAKING" | "BOT";
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            acceptedAt: string;
+        };
+        RoomEventRoomAllPlayersPresentEvent: {
+            roomId: string;
+            /** Format: date-time */
+            presentAt: string;
+        };
+        RoomEventRoomCancelledEvent: {
+            roomId: string;
+            initiatorId: string;
+            /** @enum {string} */
+            reason: "PLAYER_CANCELLED" | "PLAYER_BLOCKED";
+            roomPlayerIds: string[];
+            /** Format: date-time */
+            cancelledAt: string;
+        };
+        RoomEventRoomCompletedEvent: {
+            roomId: string;
+            gameId: string;
+            /** @enum {string} */
+            origin: "SHARED" | "CHALLENGE" | "REMATCH" | "MATCHMAKING" | "BOT";
+            initiatorId: string;
+            roomPlayerIds: string[];
+            /** Format: date-time */
+            completedAt: string;
+        };
+        RoomEventRoomCreatedEvent: {
+            roomId: string;
+            topicId: string;
+            initiatorId: string;
+            opponentId: string | null;
+            vsBot: boolean;
+            botDifficulty: string | null;
+            /** @enum {string} */
+            origin: "SHARED" | "CHALLENGE" | "REMATCH" | "MATCHMAKING" | "BOT";
+            sourceGameId: string | null;
+            /** @enum {string} */
+            status: "INVITED" | "WAITING_PLAYERS" | "FETCHING_PLAYERS" | "FETCHING_PLAYED_QUESTIONS" | "FETCHING_QUESTIONS" | "CREATING_GAME" | "GAME_CREATED" | "COMPLETED" | "DECLINED" | "CANCELLED" | "EXPIRED" | "FAILED";
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RoomEventRoomDeclinedEvent: {
+            roomId: string;
+            topicId: string;
+            initiatorId: string;
+            opponentId: string | null;
+            /** @enum {string} */
+            origin: "SHARED" | "CHALLENGE" | "REMATCH" | "MATCHMAKING" | "BOT";
+            /** Format: date-time */
+            declinedAt: string;
+        };
+        RoomEventRoomEnteredEvent: {
+            roomId: string;
+            playerId: string;
+            player: components["schemas"]["RoomPlayer"] | null;
+            /** Format: date-time */
+            enteredAt: string;
+            presenceId: string | null;
+            roomPlayerIds: string[];
+        };
+        RoomEventRoomExpiredEvent: {
+            roomId: string;
+            roomPlayerIds: string[];
+            /** Format: date-time */
+            expiredAt: string;
+        };
+        RoomEventRoomFailedEvent: {
+            roomId: string;
+            reason: string;
+            /** Format: date-time */
+            failedAt: string;
+        };
+        RoomEventRoomGameCreatedEvent: {
+            roomId: string;
+            gameId: string;
+            /** Format: date-time */
+            gameCreatedAt: string;
+        };
+        RoomEventRoomLeftEvent: {
+            roomId: string;
+            playerId: string;
+            /** Format: date-time */
+            leftAt: string;
+            presenceId: string | null;
+            /** @enum {string|null} */
+            reason: "LEFT" | "DISCONNECTED" | "OFFLINE" | null;
+            roomPlayerIds: string[];
+        };
+        RoomEventRoomPlayedQuestionsLoadedEvent: {
+            roomId: string;
+            playedQuestionIds: string[];
+            /** Format: date-time */
+            loadedAt: string;
+        };
+        RoomEventRoomPlayersLoadedEvent: {
+            roomId: string;
+            /** Format: date-time */
+            loadedAt: string;
+        };
+        RoomEventRoomPurgedEvent: {
+            roomId: string;
+            /** Format: date-time */
+            purgedAt: string;
+        };
+        RoomEventRoomQuestionsLoadedEvent: {
+            roomId: string;
+            questions: components["schemas"]["DrawnQuestion"][];
+            /** Format: date-time */
+            loadedAt: string;
+        };
+        RoomEventRoomRemindedEvent: {
+            roomId: string;
+            playerId: string;
+            targetId: string;
+            /** @enum {string} */
+            stage: "INVITATION" | "PRESENCE";
+            topicId: string;
+            sourceGameId: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            remindedAt: string;
+            /** Format: date-time */
+            remindableAt: string | null;
+        };
+        RoomEventRoomTopicAvailabilityConfirmedEvent: {
+            roomId: string;
+            /** Format: date-time */
+            confirmedAt: string;
+        };
+        RoomPlayer: {
+            playerId: string;
+            playerName: string;
+            /** @enum {string} */
+            language: "fr" | "en";
+            /** Format: int32 */
+            topicXp: number;
+            /** Format: int32 */
+            rating: number | null;
+        };
+        RoomQueryEvent: components["schemas"]["RoomQueryEventRoomAcceptedEvent"] | components["schemas"]["RoomQueryEventRoomAllPlayersPresentEvent"] | components["schemas"]["RoomQueryEventRoomCancelledEvent"] | components["schemas"]["RoomQueryEventRoomCompletedEvent"] | components["schemas"]["RoomQueryEventRoomCreatedEvent"] | components["schemas"]["RoomQueryEventRoomDeclinedEvent"] | components["schemas"]["RoomQueryEventRoomEnteredEvent"] | components["schemas"]["RoomQueryEventRoomExpiredEvent"] | components["schemas"]["RoomQueryEventRoomFailedEvent"] | components["schemas"]["RoomQueryEventRoomGameCreatedEvent"] | components["schemas"]["RoomQueryEventRoomLeftEvent"] | components["schemas"]["RoomQueryEventRoomPlayedQuestionsLoadedEvent"] | components["schemas"]["RoomQueryEventRoomPlayersLoadedEvent"] | components["schemas"]["RoomQueryEventRoomPurgedEvent"] | components["schemas"]["RoomQueryEventRoomQuestionsLoadedEvent"] | components["schemas"]["RoomQueryEventRoomRemindedEvent"] | components["schemas"]["RoomQueryEventRoomTopicAvailabilityConfirmedEvent"];
+        RoomQueryEventRoomAcceptedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomAcceptedEvent";
+            payload: components["schemas"]["RoomEventRoomAcceptedEvent"];
+        };
+        RoomQueryEventRoomAllPlayersPresentEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomAllPlayersPresentEvent";
+            payload: components["schemas"]["RoomEventRoomAllPlayersPresentEvent"];
+        };
+        RoomQueryEventRoomCancelledEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomCancelledEvent";
+            payload: components["schemas"]["RoomEventRoomCancelledEvent"];
+        };
+        RoomQueryEventRoomCompletedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomCompletedEvent";
+            payload: components["schemas"]["RoomEventRoomCompletedEvent"];
+        };
+        RoomQueryEventRoomCreatedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomCreatedEvent";
+            payload: components["schemas"]["RoomEventRoomCreatedEvent"];
+        };
+        RoomQueryEventRoomDeclinedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomDeclinedEvent";
+            payload: components["schemas"]["RoomEventRoomDeclinedEvent"];
+        };
+        RoomQueryEventRoomEnteredEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomEnteredEvent";
+            payload: components["schemas"]["RoomEventRoomEnteredEvent"];
+        };
+        RoomQueryEventRoomExpiredEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomExpiredEvent";
+            payload: components["schemas"]["RoomEventRoomExpiredEvent"];
+        };
+        RoomQueryEventRoomFailedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomFailedEvent";
+            payload: components["schemas"]["RoomEventRoomFailedEvent"];
+        };
+        RoomQueryEventRoomGameCreatedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomGameCreatedEvent";
+            payload: components["schemas"]["RoomEventRoomGameCreatedEvent"];
+        };
+        RoomQueryEventRoomLeftEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomLeftEvent";
+            payload: components["schemas"]["RoomEventRoomLeftEvent"];
+        };
+        RoomQueryEventRoomPlayedQuestionsLoadedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomPlayedQuestionsLoadedEvent";
+            payload: components["schemas"]["RoomEventRoomPlayedQuestionsLoadedEvent"];
+        };
+        RoomQueryEventRoomPlayersLoadedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomPlayersLoadedEvent";
+            payload: components["schemas"]["RoomEventRoomPlayersLoadedEvent"];
+        };
+        RoomQueryEventRoomPurgedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomPurgedEvent";
+            payload: components["schemas"]["RoomEventRoomPurgedEvent"];
+        };
+        RoomQueryEventRoomQuestionsLoadedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomQuestionsLoadedEvent";
+            payload: components["schemas"]["RoomEventRoomQuestionsLoadedEvent"];
+        };
+        RoomQueryEventRoomRemindedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomRemindedEvent";
+            payload: components["schemas"]["RoomEventRoomRemindedEvent"];
+        };
+        RoomQueryEventRoomTopicAvailabilityConfirmedEvent: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoomTopicAvailabilityConfirmedEvent";
+            payload: components["schemas"]["RoomEventRoomTopicAvailabilityConfirmedEvent"];
+        };
         RoomQueryValue: {
             /** @enum {string} */
             query: "room";
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["RoomResponse"];
-        };
-        RoomResponse: {
-            roomId: string;
-            topicId: string;
-            /** @enum {string} */
-            origin: "SHARED" | "CHALLENGE" | "REMATCH" | "MATCHMAKING" | "BOT";
-            /** @enum {string} */
-            status: "INVITED" | "WAITING_PLAYERS" | "FETCHING_PLAYERS" | "FETCHING_PLAYED_QUESTIONS" | "FETCHING_QUESTIONS" | "CREATING_GAME" | "GAME_CREATED" | "COMPLETED" | "DECLINED" | "CANCELLED" | "EXPIRED" | "FAILED";
-            vsBot: boolean;
-            initiatorId: string;
-            opponentId: string | null;
-            participantId: string | null;
-            initiatorPresent: boolean;
-            participantPresent: boolean;
-            gameId: string | null;
-            sourceGameId: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            expiresAt: string;
-            /** Format: date-time */
-            remindableAt: string | null;
-            /** Format: int64 */
-            version: number;
+            payload: components["schemas"]["Room"];
         };
         RoomServiceBotRoomRequest: {
             topicId: string;
@@ -2205,50 +2657,38 @@ export interface components {
         RoomServiceRoomRequest: {
             topicId: string;
         };
-        RoomsByPlayerEventResponseAdded: {
-            room: components["schemas"]["RoomResponse"];
-        };
-        RoomsByPlayerEventResponseRemoved: {
-            roomId: string;
-        };
-        RoomsByPlayerQueryEvent: components["schemas"]["RoomsByPlayerQueryEventAdded"] | components["schemas"]["RoomsByPlayerQueryEventRemoved"];
-        RoomsByPlayerQueryEventAdded: {
+        Topic: {
+            topicId: string;
+            names: {
+                [key: string]: string;
+            };
+            descriptions: {
+                [key: string]: string;
+            };
             /** @enum {string} */
-            query: "rooms-by-player";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Added";
-            payload: components["schemas"]["RoomsByPlayerEventResponseAdded"];
-        };
-        RoomsByPlayerQueryEventRemoved: {
+            category: "ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD";
             /** @enum {string} */
-            query: "rooms-by-player";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Removed";
-            payload: components["schemas"]["RoomsByPlayerEventResponseRemoved"];
-        };
-        RoomsByPlayerQueryValue: {
-            /** @enum {string} */
-            query: "rooms-by-player";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["RoomsByPlayerResponse"];
-        };
-        RoomsByPlayerResponse: {
-            playerId: string;
-            rooms: components["schemas"]["RoomResponse"][];
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            creatorId: string;
+            updatedBy: string;
+            imageUrl: string | null;
+            bannerUrl: string | null;
+            pictogramUrl: string | null;
+            titles: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            official: boolean;
+            closed: boolean;
+            closedReason: string | null;
+            members: {
+                [key: string]: "CREATOR" | "ADMIN" | "WRITER";
+            };
             /** Format: int64 */
             version: number;
         };
@@ -2301,15 +2741,155 @@ export interface components {
         TopicCatalogTopicRequest: {
             topicId: string;
         };
-        TopicMemberResponse: {
+        TopicDetails: {
+            names: {
+                [key: string]: string;
+            };
+            descriptions: {
+                [key: string]: string;
+            };
+            /** @enum {string} */
+            category: "ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD";
+            imageUrl: string | null;
+            bannerUrl: string | null;
+            pictogramUrl: string | null;
+            titles: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+            official: boolean;
+        };
+        TopicEventTopicCreatedEvent: {
+            topicId: string;
+            creatorId: string;
+            details: components["schemas"]["TopicDetails"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        TopicEventTopicDeletedEvent: {
+            topicId: string;
+            requestedBy: string;
+            /** Format: date-time */
+            deletedAt: string;
+        };
+        TopicEventTopicEditedEvent: {
+            topicId: string;
+            details: components["schemas"]["TopicDetails"];
+            requestedBy: string;
+            /** Format: date-time */
+            editedAt: string;
+        };
+        TopicEventTopicMemberRemovedEvent: {
+            topicId: string;
+            userId: string;
+            requestedBy: string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        TopicEventTopicMemberSetEvent: {
+            topicId: string;
             userId: string;
             /** @enum {string} */
             role: "CREATOR" | "ADMIN" | "WRITER";
+            requestedBy: string;
+            /** Format: date-time */
+            occurredAt: string;
         };
-        TopicMembershipResponse: {
+        TopicEventTopicStatusChangedEvent: {
             topicId: string;
             /** @enum {string} */
-            role: "CREATOR" | "ADMIN" | "WRITER";
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            closed: boolean;
+            reason: string | null;
+            requestedBy: string;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        TopicEventTopicUnpublishedAfterAccountDeletionEvent: {
+            topicId: string;
+            ownerId: string;
+            deletedUserId: string;
+            /** Format: int32 */
+            remainingApprovedQuestions: number;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        TopicFollow: {
+            followId: string;
+            topicId: string;
+            userId: string;
+            followed: boolean;
+            /** Format: date-time */
+            changedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        TopicFollowEventTopicFollowedEvent: {
+            topicId: string;
+            userId: string;
+            /** Format: date-time */
+            followedAt: string;
+        };
+        TopicFollowEventTopicUnfollowedEvent: {
+            topicId: string;
+            userId: string;
+            /** Format: date-time */
+            unfollowedAt: string;
+        };
+        TopicFollowQueryEvent: components["schemas"]["TopicFollowQueryEventTopicFollowedEvent"] | components["schemas"]["TopicFollowQueryEventTopicUnfollowedEvent"];
+        TopicFollowQueryEventTopicFollowedEvent: {
+            /** @enum {string} */
+            query: "topic-follow";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicFollowedEvent";
+            payload: components["schemas"]["TopicFollowEventTopicFollowedEvent"];
+        };
+        TopicFollowQueryEventTopicUnfollowedEvent: {
+            /** @enum {string} */
+            query: "topic-follow";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicUnfollowedEvent";
+            payload: components["schemas"]["TopicFollowEventTopicUnfollowedEvent"];
+        };
+        TopicFollowQueryValue: {
+            /** @enum {string} */
+            query: "topic-follow";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["TopicFollow"];
+        };
+        TopicLanguageCoverage: {
+            combinations: components["schemas"]["TopicLanguageCoverageLanguageCoverage"][];
+        };
+        TopicLanguageCoverageLanguageCoverage: {
+            languages: ("fr" | "en")[];
+            /** Format: int32 */
+            approvedCount: number;
+        };
+        TopicModeration: {
+            topicId: string;
+            /** Format: int32 */
+            pendingQuestions: number;
+            /** Format: int32 */
+            reportedQuestions: number;
+            /** Format: int32 */
+            suspendedQuestions: number;
+            /** Format: int64 */
+            version: number;
         };
         TopicModerationCatalogCloseTopicRequest: {
             topicId: string;
@@ -2332,6 +2912,95 @@ export interface components {
             questionId: string;
             note: string | null;
         };
+        TopicModerationEventTopicModerationChangedEvent: {
+            topicId: string;
+            questionId: string;
+            pending: boolean;
+            reported: boolean;
+            suspended: boolean;
+            /** Format: int32 */
+            pendingQuestions: number;
+            /** Format: int32 */
+            reportedQuestions: number;
+            /** Format: int32 */
+            suspendedQuestions: number;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        TopicModerationQueryEvent: components["schemas"]["TopicModerationQueryEventTopicModerationChangedEvent"];
+        TopicModerationQueryEventTopicModerationChangedEvent: {
+            /** @enum {string} */
+            query: "topic-moderation";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicModerationChangedEvent";
+            payload: components["schemas"]["TopicModerationEventTopicModerationChangedEvent"];
+        };
+        TopicModerationQueryValue: {
+            /** @enum {string} */
+            query: "topic-moderation";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["TopicModeration"];
+        };
+        TopicPopularity: {
+            topicId: string;
+            /** Format: int32 */
+            followers: number;
+            /** Format: int32 */
+            games: number;
+            /** Format: int32 */
+            approvedQuestions: number;
+            /** Format: date-time */
+            freshAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        TopicPopularityEventTopicPopularityChangedEvent: {
+            topicId: string;
+            /** @enum {string} */
+            source: "FOLLOWER" | "GAME" | "APPROVED_QUESTION" | "PUBLICATION";
+            sourceId: string;
+            counted: boolean;
+            /** Format: int32 */
+            followers: number;
+            /** Format: int32 */
+            games: number;
+            /** Format: int32 */
+            approvedQuestions: number;
+            /** Format: date-time */
+            freshAt: string | null;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        TopicPopularityQueryEvent: components["schemas"]["TopicPopularityQueryEventTopicPopularityChangedEvent"];
+        TopicPopularityQueryEventTopicPopularityChangedEvent: {
+            /** @enum {string} */
+            query: "topic-popularity";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicPopularityChangedEvent";
+            payload: components["schemas"]["TopicPopularityEventTopicPopularityChangedEvent"];
+        };
+        TopicPopularityQueryValue: {
+            /** @enum {string} */
+            query: "topic-popularity";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["TopicPopularity"];
+        };
         TopicProgressQueryValue: {
             /** @enum {string} */
             query: "topic-progress";
@@ -2350,141 +3019,105 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        TopicQueryEvent: components["schemas"]["TopicQueryEventTopicCreatedEvent"] | components["schemas"]["TopicQueryEventTopicDeletedEvent"] | components["schemas"]["TopicQueryEventTopicEditedEvent"] | components["schemas"]["TopicQueryEventTopicMemberRemovedEvent"] | components["schemas"]["TopicQueryEventTopicMemberSetEvent"] | components["schemas"]["TopicQueryEventTopicStatusChangedEvent"] | components["schemas"]["TopicQueryEventTopicUnpublishedAfterAccountDeletionEvent"];
+        TopicQueryEventTopicCreatedEvent: {
+            /** @enum {string} */
+            query: "topic";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicCreatedEvent";
+            payload: components["schemas"]["TopicEventTopicCreatedEvent"];
+        };
+        TopicQueryEventTopicDeletedEvent: {
+            /** @enum {string} */
+            query: "topic";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicDeletedEvent";
+            payload: components["schemas"]["TopicEventTopicDeletedEvent"];
+        };
+        TopicQueryEventTopicEditedEvent: {
+            /** @enum {string} */
+            query: "topic";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicEditedEvent";
+            payload: components["schemas"]["TopicEventTopicEditedEvent"];
+        };
+        TopicQueryEventTopicMemberRemovedEvent: {
+            /** @enum {string} */
+            query: "topic";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicMemberRemovedEvent";
+            payload: components["schemas"]["TopicEventTopicMemberRemovedEvent"];
+        };
+        TopicQueryEventTopicMemberSetEvent: {
+            /** @enum {string} */
+            query: "topic";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicMemberSetEvent";
+            payload: components["schemas"]["TopicEventTopicMemberSetEvent"];
+        };
+        TopicQueryEventTopicStatusChangedEvent: {
+            /** @enum {string} */
+            query: "topic";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicStatusChangedEvent";
+            payload: components["schemas"]["TopicEventTopicStatusChangedEvent"];
+        };
+        TopicQueryEventTopicUnpublishedAfterAccountDeletionEvent: {
+            /** @enum {string} */
+            query: "topic";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicUnpublishedAfterAccountDeletionEvent";
+            payload: components["schemas"]["TopicEventTopicUnpublishedAfterAccountDeletionEvent"];
+        };
         TopicQueryValue: {
             /** @enum {string} */
             query: "topic";
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["TopicResponse"];
-        };
-        TopicQueueQueryValue: {
-            /** @enum {string} */
-            query: "topic-queue";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["TopicQueueResponse"];
-        };
-        TopicQueueResponse: {
-            topicId: string;
-            /** Format: int32 */
-            pending: number;
-            /** Format: int32 */
-            reportedQuestions: number;
-            /** Format: int32 */
-            suspended: number;
-            /** Format: int64 */
-            version: number;
-        };
-        TopicResponse: {
-            topicId: string;
-            names: {
-                [key: string]: string;
-            };
-            descriptions: {
-                [key: string]: string;
-            };
-            /** @enum {string} */
-            category: "ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD";
-            imageUrl: string | null;
-            bannerUrl: string | null;
-            pictogramUrl: string | null;
-            titles: {
-                [key: string]: {
-                    [key: string]: string;
-                };
-            };
-            /** @enum {string} */
-            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
-            official: boolean;
-            closed: boolean;
-            closedReason: string | null;
-            creatorId: string;
-            /** Format: int64 */
-            version: number;
-        };
-        TopicStatsQueryValue: {
-            /** @enum {string} */
-            query: "topic-stats";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["TopicStatsResponse"];
-        };
-        TopicStatsResponse: {
-            topicId: string;
-            /** Format: int32 */
-            followers: number;
-            /** Format: int32 */
-            questions: number;
-            /** Format: int32 */
-            games: number;
-            /** Format: int64 */
-            version: number;
-        };
-        TopicTeamQueryValue: {
-            /** @enum {string} */
-            query: "topic-team";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["TopicTeamResponse"];
-        };
-        TopicTeamResponse: {
-            topicId: string;
-            members: components["schemas"]["TopicMemberResponse"][];
-            /** Format: int64 */
-            version: number;
-        };
-        TopicsByMemberEventResponseJoined: {
-            topicId: string;
-            /** @enum {string} */
-            role: "CREATOR" | "ADMIN" | "WRITER";
-        };
-        TopicsByMemberEventResponseLeft: {
-            topicId: string;
-        };
-        TopicsByMemberQueryEvent: components["schemas"]["TopicsByMemberQueryEventJoined"] | components["schemas"]["TopicsByMemberQueryEventLeft"];
-        TopicsByMemberQueryEventJoined: {
-            /** @enum {string} */
-            query: "topics-by-member";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Joined";
-            payload: components["schemas"]["TopicsByMemberEventResponseJoined"];
-        };
-        TopicsByMemberQueryEventLeft: {
-            /** @enum {string} */
-            query: "topics-by-member";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Left";
-            payload: components["schemas"]["TopicsByMemberEventResponseLeft"];
-        };
-        TopicsByMemberQueryValue: {
-            /** @enum {string} */
-            query: "topics-by-member";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["TopicsByMemberResponse"];
-        };
-        TopicsByMemberResponse: {
-            userId: string;
-            topics: components["schemas"]["TopicMembershipResponse"][];
-            /** Format: int64 */
-            version: number;
+            payload: components["schemas"]["Topic"];
         };
         UnreadNotificationsQueryValue: {
             /** @enum {string} */
@@ -2607,37 +3240,6 @@ export interface operations {
             };
         };
     };
-    queryFollowedTopics: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FollowedTopicsQueryValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
     queryGame: {
         parameters: {
             query?: never;
@@ -2687,6 +3289,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GameRewardQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryMatchmaking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchmakingQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2855,7 +3488,7 @@ export interface operations {
             };
         };
     };
-    queryQuestionReports: {
+    queryQuestionReportThread: {
         parameters: {
             query?: never;
             header?: never;
@@ -2872,7 +3505,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuestionReportsQueryValue"];
+                    "application/json": components["schemas"]["QuestionReportThreadQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2979,37 +3612,6 @@ export interface operations {
             };
         };
     };
-    queryRoomsByPlayer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoomsByPlayerQueryValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
     queryTopic: {
         parameters: {
             query?: never;
@@ -3041,6 +3643,99 @@ export interface operations {
             };
         };
     };
+    queryTopicFollow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicFollowQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryTopicModeration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicModerationQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryTopicPopularity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicPopularityQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
     queryTopicProgress: {
         parameters: {
             query?: never;
@@ -3059,130 +3754,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TopicProgressQueryValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    queryTopicQueue: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TopicQueueQueryValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    queryTopicStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TopicStatsQueryValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    queryTopicTeam: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TopicTeamQueryValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    queryTopicsByMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TopicsByMemberQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
