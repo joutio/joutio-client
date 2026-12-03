@@ -1,3 +1,14 @@
+## [0.2.0](https://github.com/joutio/joutio-client/compare/v0.1.0...v0.2.0) (2026-12-03)
+
+### ⚠ BREAKING CHANGES
+
+* room streams, rooms-by-player, topic-stats, topic-team,
+topic-queue, topics-by-member and question-reports are removed.
+
+### Features
+
+* follow rooms, matchmaking and topics through their domain queries ([7192c5a](https://github.com/joutio/joutio-client/commit/7192c5a854acd2a7b545822eb7236db229c133c6))
+
 ## [0.1.0](https://github.com/joutio/joutio-client/compare/v0.0.1...v0.1.0) (2026-12-03)
 
 ### ⚠ BREAKING CHANGES
