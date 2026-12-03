@@ -69,10 +69,10 @@ type SchemaOf<Name extends string> = Name extends keyof Schemas ? Schemas[Name] 
 
 /** `*Response` d'une requête du contrat. */
 export type QueryPayload<N extends QueryName> =
-  SchemaOf<`${Pascal<N>}Value`> extends { payload?: infer Payload } ? NonNullable<Payload> : never
+  SchemaOf<`${Pascal<N>}QueryValue`> extends { payload?: infer Payload } ? NonNullable<Payload> : never
 
 /** Union des événements d'une requête du contrat. */
-export type QueryEventOf<N extends QueryName> = Extract<SchemaOf<`${Pascal<N>}Event`>, QueryEvent>
+export type QueryEventOf<N extends QueryName> = Extract<SchemaOf<`${Pascal<N>}QueryEvent`>, QueryEvent>
 
 /**
  * Un corps du contrat où chaque champ nullable devient facultatif, à toute profondeur : absent, il part `null`

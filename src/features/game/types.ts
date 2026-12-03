@@ -1,7 +1,7 @@
 import type { BadgeView } from '../profile/types.js'
 import type { UserRefView } from '../profile/types.js'
 import type { TopicRefView } from '../topics/types.js'
-import type { RoundQuestionTranslation } from './domain/game-event.js'
+import type { RoundQuestionTranslation } from './domain/game-response.js'
 
 export type GameStatus = 'IN_PROGRESS' | 'FINISHED' | 'CANCELED'
 
@@ -81,8 +81,8 @@ export type GamePlayerType = 'HUMAN' | 'BOT'
 export type GameOutcome = 'WIN' | 'LOSS' | 'DRAW' | 'WAITING' | 'IN_PROGRESS' | 'CANCELLED'
 
 /**
- * Partie en cours du joueur — bannière « Rejoindre » : la liste `active-games` composée avec le sujet et l'adversaire.
- * `opponent` vaut `null` pour un duel contre le bot.
+ * Partie en cours du joueur — bannière « Rejoindre » : une partie de `GET /api/games/active`, suivie par `game`,
+ * composée avec le sujet et l'adversaire. `opponent` vaut `null` pour un duel contre le bot.
  */
 export interface ActiveGameView {
   gameId: string
@@ -120,10 +120,10 @@ export interface GameResultRoundView {
 }
 
 /**
- * Résultat d'un duel vu par l'un de ses joueurs (`GET /api/games/{gameId}/result`, game) : la partie figée, en ids.
- * Manches closes orientées vers le lecteur.
+ * Résultat d'un duel vu par l'un de ses joueurs, tiré de la partie (`gameResultOf`) : en ids, scores orientés vers
+ * le lecteur, manches closes.
  */
-export interface GameResultResponse {
+export interface GameResult {
   gameId: string
   topicId: string
   playerId: string
@@ -148,7 +148,7 @@ export interface GameResultResponse {
 }
 
 /**
- * Résultat d'un duel composé pour l'écran de fin : la partie (`GameResultResponse`), sa récompense (`game-reward`,
+ * Résultat d'un duel composé pour l'écran de fin : la partie (`GameResult`), sa récompense (`game-reward`,
  * poussée), le sujet et l'adversaire. `reward` vaut `null` tant que profile ne l'a pas calculée.
  */
 export interface GameResultView {

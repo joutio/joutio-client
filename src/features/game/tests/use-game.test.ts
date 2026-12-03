@@ -4,30 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { QUERY_NOT_FOUND } from '../../../core/catalog/use-joutio-query.js'
 import { fakeHttp, fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
 import type { GameRewardResponse } from '../domain/game-resources.js'
-import { useActiveGames, useGameResult } from '../hooks/use-game.js'
-import type { GameResultResponse } from '../types.js'
+import { useActiveGames, useGame, useGameResult } from '../hooks/use-game.js'
+import { createdGame, event } from './game-fixture.js'
 
-const result: GameResultResponse = {
-  gameId: 'g1',
-  topicId: 't1',
-  playerId: 'u1',
-  opponentId: 'u2',
-  status: 'FINISHED',
-  myScore: 120,
-  opponentScore: 90,
-  winnerId: 'u1',
-  botGame: false,
-  botDifficulty: null,
-  basePoints: 100,
-  speedBonus: 20,
-  correctAnswers: 6,
-  fastAnswers: 3,
-  answeredRounds: 7,
-  totalRounds: 7,
-  rating: 800,
-  opponentRating: 900,
-  rounds: [],
-}
+const finished = createdGame({ status: 'FINISHED', player1Score: 120, player2Score: 90, winnerId: 'u1', version: 30 })
 const reward: GameRewardResponse = {
   gameId: 'g1',
   userId: 'u1',
@@ -51,21 +31,21 @@ const notFound = () => {
 }
 
 describe('useGameResult', () => {
-  it('composes the frozen result with its reward, pushed once profile has computed it', async () => {
+  it('composes the game, seen by the reader, with its reward, pushed once profile has computed it', async () => {
     const realtime = fakeRealtime()
     const http = fakeHttp({
       get: (path) => {
-        if (path === '/api/games/g1/result') return result
+        if (path === '/api/queries/game/g1') return value('game', 'g1', finished, 30)
         if (path.startsWith('/api/queries/game-reward/')) return notFound()
         if (path.startsWith('/api/queries/topic/'))
           return value('topic', 't1', { topicId: 't1', names: { fr: 'Histoire' } })
         return notFound()
       },
     })
-    const { result: hook } = renderWithJoutio(() => useGameResult('g1'), { http, realtime: realtime.transport })
+    const { result: hook } = renderWithJoutio(() => useGameResult('g1', 'u1'), { http, realtime: realtime.transport })
 
     await waitFor(() => expect(hook.current.data?.topic.names).toEqual({ fr: 'Histoire' }))
-    expect(hook.current.data).toMatchObject({ myScore: 120, reward: null, progression: { rating: 800 } })
+    expect(hook.current.data).toMatchObject({ myScore: 120, reward: null, progression: { rating: 1000 } })
 
     act(() => realtime.push('/topic/queries/game-reward/u1:g1', value('game-reward', 'u1:g1', reward)))
     await waitFor(() => expect(hook.current.data?.reward).toEqual({ xp: 150, victoryBonus: 30 }))
@@ -74,38 +54,51 @@ describe('useGameResult', () => {
       topicMastery: { xp: 600, xpGained: 150, tier: 'BRONZE' },
       eloDelta: 18,
     })
-    expect(http.get.mock.calls.filter(([path]) => path === '/api/games/g1/result')).toHaveLength(1)
+    expect(http.get.mock.calls.filter(([path]) => path === '/api/queries/game/g1')).toHaveLength(1)
   })
 })
 
 describe('useActiveGames', () => {
   it('drops an ended game from the banner without reading again', async () => {
     const realtime = fakeRealtime()
-    const list = {
-      playerId: 'u1',
-      games: [
-        { gameId: 'g1', topicId: 't1', opponentId: 'bot', opponentType: 'BOT', createdAt: '2026-12-01T10:00:00Z' },
-        { gameId: 'g2', topicId: 't1', opponentId: 'u2', opponentType: 'HUMAN', createdAt: '2026-12-01T09:00:00Z' },
-      ],
-      version: 3,
-    }
-    const http = fakeHttp({
-      get: (path) => (path === '/api/queries/active-games/u1' ? value('active-games', 'u1', list, 3) : notFound()),
-    })
+    const games = [
+      createdGame({ gameId: 'g1', opponent: 'BOT', player2Id: 'system', version: 3 }),
+      createdGame({ gameId: 'g2', version: 5 }),
+    ]
+    const http = fakeHttp({ get: (path) => (path === '/api/games/active' ? games : notFound()) })
     const { result: hook } = renderWithJoutio(() => useActiveGames('u1'), { http, realtime: realtime.transport })
     await waitFor(() => expect(hook.current.data?.map((game) => game.gameId)).toEqual(['g1', 'g2']))
     expect(hook.current.data?.[0]?.opponent).toBeNull()
 
     act(() =>
-      realtime.push('/topic/queries/active-games/u1', {
-        query: 'active-games',
-        key: 'u1',
-        version: 4,
-        type: 'Ended',
-        payload: { gameId: 'g1' },
-      }),
+      realtime.push(
+        '/topic/queries/game/g1',
+        event('GameCancelledEvent', 4, {
+          gameId: 'g1',
+          reason: 'PLAYER_CANCELLED',
+          cancelledAt: '2026-12-01T10:01:00Z',
+        }),
+      ),
     )
     await waitFor(() => expect(hook.current.data?.map((game) => game.gameId)).toEqual(['g2']))
-    expect(http.get.mock.calls.filter(([path]) => path === '/api/queries/active-games/u1')).toHaveLength(1)
+    expect(http.get.mock.calls.filter(([path]) => path === '/api/games/active')).toHaveLength(1)
+    expect(http.get.mock.calls.filter(([path]) => path.startsWith('/api/queries/game/'))).toHaveLength(0)
+  })
+})
+
+describe('useGame', () => {
+  it('reads a game unknown at opening again when its creation arrives', async () => {
+    const realtime = fakeRealtime()
+    let projected = false
+    const http = fakeHttp({
+      get: (path) =>
+        path === '/api/queries/game/g1' && projected ? value('game', 'g1', createdGame(), 1) : notFound(),
+    })
+    const { result: hook } = renderWithJoutio(() => useGame('g1'), { http, realtime: realtime.transport })
+    await waitFor(() => expect(hook.current.data).toBeNull())
+
+    projected = true
+    act(() => realtime.push('/topic/queries/game/g1', event('GameCreatedEvent', 1, {} as never)))
+    await waitFor(() => expect(hook.current.data?.player2Name).toBe('Alan'))
   })
 })

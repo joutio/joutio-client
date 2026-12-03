@@ -1,6 +1,8 @@
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
 import { segment } from '../../../core/http.js'
 import type { PageResponse } from '../../../core/types/common.js'
+import type { GameResponse } from '../../game/domain/game-response.js'
+import { playerGameOf } from '../../game/domain/game-result.js'
 import type {
   ActivityView,
   BadgeCollectionView,
@@ -63,7 +65,7 @@ export async function getHistoryPage(
   pageIndex: number,
   signal?: AbortSignalLike,
 ): Promise<PageResponse<PlayerGameEntry>> {
-  const history = await http.get<Omit<PageResponse<Omit<PlayerGameEntry, 'xp'>>, 'first' | 'last'>>(
+  const history = await http.get<{ games: GameResponse[]; page: number; size: number; totalElements: number; totalPages: number }>(
     `/api/profiles/${segment(userId)}/games`,
     {
       query: {
@@ -78,7 +80,7 @@ export async function getHistoryPage(
       signal,
     },
   )
-  const ids = history.content.map((game) => game.gameId)
+  const ids = history.games.map((game) => game.gameId)
   const xp = ids.length
     ? await http.get<{ gameId: string; xp: number | null }[]>(`/api/profiles/${segment(userId)}/games/xp`, {
         query: { ids: ids.join(',') },
@@ -86,9 +88,10 @@ export async function getHistoryPage(
       })
     : []
   const xpById = new Map(xp.map((entry) => [entry.gameId, entry.xp]))
+  const { games, ...page } = history
   return {
-    ...history,
-    content: history.content.map((game) => ({ ...game, xp: xpById.get(game.gameId) ?? null })),
+    ...page,
+    content: games.map((game) => ({ ...playerGameOf(game, userId), xp: xpById.get(game.gameId) ?? null })),
     first: history.page === 0,
     last: history.page + 1 >= history.totalPages,
   }

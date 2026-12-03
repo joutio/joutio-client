@@ -152,7 +152,7 @@
     "zod": "^4.6.7"
   },
   "joutio": {
-    "bff": "0.0.1"
+    "bff": "0.1.0"
   },
   "overrides": {
     "openapi-typescript": {

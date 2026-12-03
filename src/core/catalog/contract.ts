@@ -1,4 +1,4 @@
-// Généré par `npm run contract` depuis l'OpenAPI du catalogue du BFF (0.0.1). Ne pas éditer.
+// Généré par `npm run contract` depuis l'OpenAPI du catalogue du BFF (0.1.0). Ne pas éditer.
 
 export interface paths {
     "/api/queries/account/{key}": {
@@ -9,22 +9,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["queryAccount"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/queries/active-games/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryActiveGames"];
         put?: never;
         post?: never;
         delete?: never;
@@ -57,6 +41,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["queryFollowedTopics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/game/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryGame"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1279,6 +1279,14 @@ export interface components {
         AccountCatalogTermsRequest: {
             version: string;
         };
+        AccountQueryValue: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["AccountResponse"];
+        };
         AccountResponse: {
             userId: string;
             email: string;
@@ -1297,72 +1305,14 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        AccountValue: {
-            /** @enum {string} */
-            query: "account";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["AccountResponse"];
-        };
-        ActiveGamesEvent: components["schemas"]["ActiveGamesEventEnded"] | components["schemas"]["ActiveGamesEventStarted"];
-        ActiveGamesEventEnded: {
-            /** @enum {string} */
-            query: "active-games";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Ended";
-            payload: components["schemas"]["ActiveGamesEventResponseEnded"];
-        };
-        ActiveGamesEventResponseEnded: {
-            gameId: string;
-        };
-        ActiveGamesEventResponseStarted: {
-            game: components["schemas"]["ActiveGamesResponseActiveGameResponse"];
-        };
-        ActiveGamesEventStarted: {
-            /** @enum {string} */
-            query: "active-games";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "Started";
-            payload: components["schemas"]["ActiveGamesEventResponseStarted"];
-        };
-        ActiveGamesResponse: {
-            playerId: string;
-            games: components["schemas"]["ActiveGamesResponseActiveGameResponse"][];
-            /** Format: int64 */
-            version: number;
-        };
-        ActiveGamesResponseActiveGameResponse: {
-            gameId: string;
-            topicId: string;
-            opponentId: string | null;
-            /** @enum {string} */
-            opponentType: "BOT" | "HUMAN";
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ActiveGamesValue: {
-            /** @enum {string} */
-            query: "active-games";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["ActiveGamesResponse"];
-        };
         /** @enum {string} */
-        BffErrorType: "urn:joutio:authorization:micahLocked" | "urn:joutio:authorization:premiumRequired" | "urn:joutio:bff:account:invalidDeletionCode" | "urn:joutio:bff:challenge:alreadyPending" | "urn:joutio:bff:challenge:invalidRematch" | "urn:joutio:bff:challenge:opponentDeleted" | "urn:joutio:bff:challenge:opponentSuspended" | "urn:joutio:bff:challenge:quotaExceeded" | "urn:joutio:bff:challenge:rematchNotAllowed" | "urn:joutio:bff:command:forbidden" | "urn:joutio:bff:command:invalidBody" | "urn:joutio:bff:command:targetGone" | "urn:joutio:bff:command:unknown" | "urn:joutio:bff:game:accessDenied" | "urn:joutio:bff:media:fileMissing" | "urn:joutio:bff:media:invalidAdminRequest" | "urn:joutio:bff:media:invalidImage" | "urn:joutio:bff:media:notFound" | "urn:joutio:bff:media:notOwner" | "urn:joutio:bff:media:objectNotFound" | "urn:joutio:bff:media:quotaExceeded" | "urn:joutio:bff:media:referenceCheckUnavailable" | "urn:joutio:bff:media:referenced" | "urn:joutio:bff:media:rightsNotDeclared" | "urn:joutio:bff:media:storageUnavailable" | "urn:joutio:bff:media:tooLarge" | "urn:joutio:bff:media:unsupportedFormat" | "urn:joutio:bff:notice:goodFaithRequired" | "urn:joutio:bff:notice:notFound" | "urn:joutio:bff:notice:tooMany" | "urn:joutio:bff:player:unavailable" | "urn:joutio:bff:profile:invalidActivityRange" | "urn:joutio:bff:profile:invalidAvatarOptions" | "urn:joutio:bff:profile:invalidInterests" | "urn:joutio:bff:profile:invalidTitle" | "urn:joutio:bff:profile:titleNotEarned" | "urn:joutio:bff:push:disabled" | "urn:joutio:bff:query:forbidden" | "urn:joutio:bff:query:notFound" | "urn:joutio:bff:query:unknown" | "urn:joutio:bff:question:invalidRequest" | "urn:joutio:bff:question:quotaExceeded" | "urn:joutio:bff:question:reportNotAllowed" | "urn:joutio:bff:question:reportNotFound" | "urn:joutio:bff:request:invalidParameter" | "urn:joutio:bff:room:alreadyOpenOnTopic" | "urn:joutio:bff:room:quotaExceeded" | "urn:joutio:bff:topic:overQuota" | "urn:joutio:bff:topic:quotaExceeded" | "urn:joutio:bff:upstream:timeout" | "urn:joutio:bff:user:invalidSuspension" | "urn:joutio:bff:user:protectedAccount" | "urn:joutio:bff:user:reportNotAllowed" | "urn:joutio:bff:userReport:targetDeleted";
+        BffErrorType: "urn:joutio:authorization:micahLocked" | "urn:joutio:authorization:premiumRequired" | "urn:joutio:bff:account:invalidDeletionCode" | "urn:joutio:bff:challenge:alreadyPending" | "urn:joutio:bff:challenge:invalidRematch" | "urn:joutio:bff:challenge:opponentDeleted" | "urn:joutio:bff:challenge:opponentSuspended" | "urn:joutio:bff:challenge:quotaExceeded" | "urn:joutio:bff:challenge:rematchNotAllowed" | "urn:joutio:bff:command:forbidden" | "urn:joutio:bff:command:invalidBody" | "urn:joutio:bff:command:targetGone" | "urn:joutio:bff:command:unknown" | "urn:joutio:bff:media:fileMissing" | "urn:joutio:bff:media:invalidAdminRequest" | "urn:joutio:bff:media:invalidImage" | "urn:joutio:bff:media:notFound" | "urn:joutio:bff:media:notOwner" | "urn:joutio:bff:media:objectNotFound" | "urn:joutio:bff:media:quotaExceeded" | "urn:joutio:bff:media:referenceCheckUnavailable" | "urn:joutio:bff:media:referenced" | "urn:joutio:bff:media:rightsNotDeclared" | "urn:joutio:bff:media:storageUnavailable" | "urn:joutio:bff:media:tooLarge" | "urn:joutio:bff:media:unsupportedFormat" | "urn:joutio:bff:notice:goodFaithRequired" | "urn:joutio:bff:notice:notFound" | "urn:joutio:bff:notice:tooMany" | "urn:joutio:bff:player:unavailable" | "urn:joutio:bff:profile:invalidActivityRange" | "urn:joutio:bff:profile:invalidAvatarOptions" | "urn:joutio:bff:profile:invalidInterests" | "urn:joutio:bff:profile:invalidTitle" | "urn:joutio:bff:profile:titleNotEarned" | "urn:joutio:bff:push:disabled" | "urn:joutio:bff:query:forbidden" | "urn:joutio:bff:query:notFound" | "urn:joutio:bff:query:unknown" | "urn:joutio:bff:question:invalidRequest" | "urn:joutio:bff:question:quotaExceeded" | "urn:joutio:bff:question:reportNotAllowed" | "urn:joutio:bff:question:reportNotFound" | "urn:joutio:bff:request:invalidParameter" | "urn:joutio:bff:room:alreadyOpenOnTopic" | "urn:joutio:bff:room:quotaExceeded" | "urn:joutio:bff:topic:overQuota" | "urn:joutio:bff:topic:quotaExceeded" | "urn:joutio:bff:upstream:timeout" | "urn:joutio:bff:user:invalidSuspension" | "urn:joutio:bff:user:protectedAccount" | "urn:joutio:bff:user:reportNotAllowed" | "urn:joutio:bff:userReport:targetDeleted";
+        BotAnswer: {
+            /** @enum {string} */
+            choice: "A" | "B" | "C" | "D";
+            /** Format: date-time */
+            answerAt: string;
+        };
         CommandResult: {
             id: string | null;
             /** Format: int64 */
@@ -1399,6 +1349,14 @@ export interface components {
             status: number;
             path: string;
         };
+        FollowCountsQueryValue: {
+            /** @enum {string} */
+            query: "follow-counts";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["FollowCountsResponse"];
+        };
         FollowCountsResponse: {
             userId: string;
             /** Format: int64 */
@@ -1408,16 +1366,14 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        FollowCountsValue: {
-            /** @enum {string} */
-            query: "follow-counts";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["FollowCountsResponse"];
+        FollowedTopicsEventResponseAdded: {
+            topicId: string;
         };
-        FollowedTopicsEvent: components["schemas"]["FollowedTopicsEventAdded"] | components["schemas"]["FollowedTopicsEventRemoved"];
-        FollowedTopicsEventAdded: {
+        FollowedTopicsEventResponseRemoved: {
+            topicId: string;
+        };
+        FollowedTopicsQueryEvent: components["schemas"]["FollowedTopicsQueryEventAdded"] | components["schemas"]["FollowedTopicsQueryEventRemoved"];
+        FollowedTopicsQueryEventAdded: {
             /** @enum {string} */
             query: "followed-topics";
             key: string;
@@ -1430,7 +1386,7 @@ export interface components {
             type: "Added";
             payload: components["schemas"]["FollowedTopicsEventResponseAdded"];
         };
-        FollowedTopicsEventRemoved: {
+        FollowedTopicsQueryEventRemoved: {
             /** @enum {string} */
             query: "followed-topics";
             key: string;
@@ -1443,11 +1399,13 @@ export interface components {
             type: "Removed";
             payload: components["schemas"]["FollowedTopicsEventResponseRemoved"];
         };
-        FollowedTopicsEventResponseAdded: {
-            topicId: string;
-        };
-        FollowedTopicsEventResponseRemoved: {
-            topicId: string;
+        FollowedTopicsQueryValue: {
+            /** @enum {string} */
+            query: "followed-topics";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["FollowedTopicsResponse"];
         };
         FollowedTopicsResponse: {
             userId: string;
@@ -1455,13 +1413,39 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        FollowedTopicsValue: {
-            /** @enum {string} */
-            query: "followed-topics";
-            key: string;
+        Game: {
+            gameId: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["FollowedTopicsResponse"];
+            topicId: string;
+            player1Id: string;
+            player1Name: string;
+            player2Id: string | null;
+            player2Name: string | null;
+            /** @enum {string} */
+            opponent: "BOT" | "HUMAN";
+            /** @enum {string|null} */
+            botDifficulty: "EASY" | "NORMAL" | "HARD" | null;
+            player1Progress: components["schemas"]["PlayerProgressSnapshot"] | null;
+            player2Progress: components["schemas"]["PlayerProgressSnapshot"] | null;
+            /** @enum {string} */
+            status: "IN_PROGRESS" | "FINISHED" | "CANCELED";
+            /** Format: int32 */
+            player1Score: number;
+            /** Format: int32 */
+            player2Score: number;
+            winnerId: string | null;
+            forfeiterId: string | null;
+            cancelReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            firstRoundAt: string | null;
+            /** Format: date-time */
+            endedAt: string | null;
+            rounds: components["schemas"]["GameRound"][];
         };
         GameCatalogAnswerRequest: {
             gameId: string;
@@ -1474,6 +1458,271 @@ export interface components {
         };
         GameCatalogGameRequest: {
             gameId: string;
+        };
+        GameEventGameCancelledEvent: {
+            gameId: string;
+            reason: string;
+            /** Format: date-time */
+            cancelledAt: string;
+        };
+        GameEventGameCreatedEvent: {
+            gameId: string;
+            topicId: string;
+            player1Id: string;
+            player1Name: string;
+            player2Id: string | null;
+            player2Name: string | null;
+            /** @enum {string} */
+            player2Type: "BOT" | "HUMAN";
+            questions: components["schemas"]["GameQuestion"][];
+            /** @enum {string|null} */
+            botDifficulty: "EASY" | "NORMAL" | "HARD" | null;
+            player1Progress: components["schemas"]["PlayerProgressSnapshot"] | null;
+            player2Progress: components["schemas"]["PlayerProgressSnapshot"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        GameEventGameEndedEvent: {
+            gameId: string;
+            winnerId: string | null;
+            player1Id: string;
+            player1Name: string;
+            player2Id: string | null;
+            player2Name: string | null;
+            topicId: string;
+            /** Format: int32 */
+            player1FinalScore: number;
+            /** Format: int32 */
+            player2FinalScore: number;
+            /** Format: int32 */
+            player1CorrectAnswers: number;
+            /** Format: int32 */
+            player2CorrectAnswers: number;
+            /** Format: int32 */
+            player1FastAnswers: number;
+            /** Format: int32 */
+            player2FastAnswers: number;
+            /** Format: int32 */
+            player1ImageCorrectAnswers: number;
+            /** Format: int32 */
+            player2ImageCorrectAnswers: number;
+            /** Format: date-time */
+            endedAt: string;
+        };
+        GameEventGameForfeitedEvent: {
+            gameId: string;
+            forfeiterId: string;
+            /** Format: date-time */
+            forfeitedAt: string;
+        };
+        GameEventGameStartedEvent: {
+            gameId: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            firstRoundAt: string;
+        };
+        GameEventQuestionAnsweredEvent: {
+            gameId: string;
+            /** @enum {string} */
+            round: "ROUND_1" | "ROUND_2" | "ROUND_3" | "ROUND_4" | "ROUND_5" | "ROUND_6" | "ROUND_7";
+            questionId: string;
+            playerId: string;
+            /** @enum {string} */
+            playerType: "BOT" | "HUMAN";
+            /** @enum {string} */
+            choice: "A" | "B" | "C" | "D";
+            correct: boolean;
+            /** Format: date-time */
+            answeredAt: string;
+            /** Format: int32 */
+            pointsEarned: number;
+            /** Format: int64 */
+            timeMs: number;
+        };
+        GameEventQuestionRevealedEvent: {
+            gameId: string;
+            /** @enum {string} */
+            round: "ROUND_1" | "ROUND_2" | "ROUND_3" | "ROUND_4" | "ROUND_5" | "ROUND_6" | "ROUND_7";
+            /** Format: date-time */
+            revealedAt: string;
+            /** Format: date-time */
+            answerDeadlineAt: string;
+            botAnswer: components["schemas"]["BotAnswer"] | null;
+        };
+        GameEventRoundClosedEvent: {
+            gameId: string;
+            /** @enum {string} */
+            closedRound: "ROUND_1" | "ROUND_2" | "ROUND_3" | "ROUND_4" | "ROUND_5" | "ROUND_6" | "ROUND_7";
+            /** @enum {string|null} */
+            nextRound: "ROUND_1" | "ROUND_2" | "ROUND_3" | "ROUND_4" | "ROUND_5" | "ROUND_6" | "ROUND_7" | null;
+            /** @enum {string} */
+            correctAnswer: "A" | "B" | "C" | "D";
+            /** Format: date-time */
+            closedAt: string;
+            /** Format: date-time */
+            nextRoundAt: string | null;
+        };
+        GameEventRoundStartedEvent: {
+            gameId: string;
+            /** @enum {string} */
+            round: "ROUND_1" | "ROUND_2" | "ROUND_3" | "ROUND_4" | "ROUND_5" | "ROUND_6" | "ROUND_7";
+            question: components["schemas"]["GameQuestion"];
+            /** Format: date-time */
+            shownAt: string;
+            /** Format: date-time */
+            revealAt: string;
+        };
+        GameQueryEvent: components["schemas"]["GameQueryEventGameCancelledEvent"] | components["schemas"]["GameQueryEventGameCreatedEvent"] | components["schemas"]["GameQueryEventGameEndedEvent"] | components["schemas"]["GameQueryEventGameForfeitedEvent"] | components["schemas"]["GameQueryEventGameStartedEvent"] | components["schemas"]["GameQueryEventQuestionAnsweredEvent"] | components["schemas"]["GameQueryEventQuestionRevealedEvent"] | components["schemas"]["GameQueryEventRoundClosedEvent"] | components["schemas"]["GameQueryEventRoundStartedEvent"];
+        GameQueryEventGameCancelledEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GameCancelledEvent";
+            payload: components["schemas"]["GameEventGameCancelledEvent"];
+        };
+        GameQueryEventGameCreatedEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GameCreatedEvent";
+            payload: components["schemas"]["GameEventGameCreatedEvent"];
+        };
+        GameQueryEventGameEndedEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GameEndedEvent";
+            payload: components["schemas"]["GameEventGameEndedEvent"];
+        };
+        GameQueryEventGameForfeitedEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GameForfeitedEvent";
+            payload: components["schemas"]["GameEventGameForfeitedEvent"];
+        };
+        GameQueryEventGameStartedEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GameStartedEvent";
+            payload: components["schemas"]["GameEventGameStartedEvent"];
+        };
+        GameQueryEventQuestionAnsweredEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "QuestionAnsweredEvent";
+            payload: components["schemas"]["GameEventQuestionAnsweredEvent"];
+        };
+        GameQueryEventQuestionRevealedEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "QuestionRevealedEvent";
+            payload: components["schemas"]["GameEventQuestionRevealedEvent"];
+        };
+        GameQueryEventRoundClosedEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoundClosedEvent";
+            payload: components["schemas"]["GameEventRoundClosedEvent"];
+        };
+        GameQueryEventRoundStartedEvent: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RoundStartedEvent";
+            payload: components["schemas"]["GameEventRoundStartedEvent"];
+        };
+        GameQueryValue: {
+            /** @enum {string} */
+            query: "game";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["Game"];
+        };
+        GameQuestion: {
+            questionId: string;
+            translations: {
+                [key: string]: components["schemas"]["GameQuestionContent"];
+            };
+            imageUrl: string | null;
+            difficulty: string | null;
+            /** @enum {string} */
+            correctAnswer: "A" | "B" | "C" | "D";
+        };
+        GameQuestionContent: {
+            text: string;
+            answers: {
+                [key: string]: string;
+            };
+            imageAlt: string | null;
+        };
+        GameRewardQueryValue: {
+            /** @enum {string} */
+            query: "game-reward";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["GameRewardResponse"];
         };
         GameRewardResponse: {
             gameId: string;
@@ -1502,13 +1751,48 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        GameRewardValue: {
+        GameRound: {
             /** @enum {string} */
-            query: "game-reward";
-            key: string;
+            round: "ROUND_1" | "ROUND_2" | "ROUND_3" | "ROUND_4" | "ROUND_5" | "ROUND_6" | "ROUND_7";
+            questionId: string;
+            questionText: string;
+            /** @enum {string} */
+            correctAnswer: "A" | "B" | "C" | "D";
+            /** @enum {string|null} */
+            player1Choice: "A" | "B" | "C" | "D" | null;
+            /** Format: int32 */
+            player1Points: number;
             /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["GameRewardResponse"];
+            player1TimeMs: number | null;
+            /** @enum {string|null} */
+            player2Choice: "A" | "B" | "C" | "D" | null;
+            /** Format: int32 */
+            player2Points: number;
+            /** Format: int64 */
+            player2TimeMs: number | null;
+            /** @enum {string} */
+            status: "CREATED" | "QUESTION_SHOWN" | "ANSWERABLE" | "CLOSED";
+            /** Format: date-time */
+            shownAt: string | null;
+            /** Format: date-time */
+            revealAt: string | null;
+            /** Format: date-time */
+            revealedAt: string | null;
+            /** Format: date-time */
+            answerDeadlineAt: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
+            /** Format: date-time */
+            nextRoundAt: string | null;
+            answers: {
+                [key: string]: string;
+            };
+            translations: {
+                [key: string]: components["schemas"]["GameQuestionContent"];
+            };
+            imageUrl: string | null;
+            imageAlt: string | null;
+            difficulty: string | null;
         };
         NotificationCatalogNotificationCommandRequest: {
             notificationId: string;
@@ -1526,6 +1810,18 @@ export interface components {
             bannerUrl: string | null;
             equippedTitle: string | null;
         };
+        PlayerProgressSnapshot: {
+            /** Format: int32 */
+            rating: number;
+        };
+        PlayerStatusQueryValue: {
+            /** @enum {string} */
+            query: "player-status";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["PlayerStatusResponse"];
+        };
         PlayerStatusResponse: {
             userId: string;
             /** @enum {string} */
@@ -1538,13 +1834,13 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        PlayerStatusValue: {
+        PresenceQueryValue: {
             /** @enum {string} */
-            query: "player-status";
+            query: "presence";
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["PlayerStatusResponse"];
+            payload: components["schemas"]["PresenceResponse"];
         };
         PresenceResponse: {
             userId: string;
@@ -1555,14 +1851,6 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        PresenceValue: {
-            /** @enum {string} */
-            query: "presence";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["PresenceResponse"];
-        };
         ProfileCatalogEditSettingsRequest: {
             /** @enum {string|null} */
             language: "fr" | "en" | null;
@@ -1571,6 +1859,14 @@ export interface components {
         };
         ProfileCatalogPlayerRequest: {
             userId: string;
+        };
+        ProfileQueryValue: {
+            /** @enum {string} */
+            query: "profile";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["ProfileResponse"];
         };
         ProfileResponse: {
             userId: string;
@@ -1583,6 +1879,14 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        ProfileSettingsQueryValue: {
+            /** @enum {string} */
+            query: "profile-settings";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["ProfileSettingsResponse"];
+        };
         ProfileSettingsResponse: {
             userId: string;
             /** @enum {string} */
@@ -1593,21 +1897,13 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        ProfileSettingsValue: {
+        ProgressionQueryValue: {
             /** @enum {string} */
-            query: "profile-settings";
+            query: "progression";
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["ProfileSettingsResponse"];
-        };
-        ProfileValue: {
-            /** @enum {string} */
-            query: "profile";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["ProfileResponse"];
+            payload: components["schemas"]["ProgressionResponse"];
         };
         ProgressionResponse: {
             userId: string;
@@ -1640,14 +1936,6 @@ export interface components {
             label: string;
             family: string;
             tier: string;
-        };
-        ProgressionValue: {
-            /** @enum {string} */
-            query: "progression";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["ProgressionResponse"];
         };
         QuestionContentRequest: {
             /** @enum {string} */
@@ -1724,7 +2012,7 @@ export interface components {
             comment: string | null;
             /** @enum {string|null} */
             language: "fr" | "en" | null;
-            snapshot: components["schemas"]["QuestionReportResponseSnapshot"];
+            snapshot: components["schemas"]["QuestionReportResponseSnapshot"] | null;
             /** @enum {string} */
             status: "OPEN" | "RESOLVED" | "DISMISSED";
             /** Format: date-time */
@@ -1761,8 +2049,14 @@ export interface components {
             /** @enum {string|null} */
             language: "fr" | "en" | null;
         };
-        QuestionReportsEvent: components["schemas"]["QuestionReportsEventRemoved"] | components["schemas"]["QuestionReportsEventUpserted"];
-        QuestionReportsEventRemoved: {
+        QuestionReportsEventResponseRemoved: {
+            questionId: string;
+        };
+        QuestionReportsEventResponseUpserted: {
+            question: components["schemas"]["ReportedQuestionResponse"];
+        };
+        QuestionReportsQueryEvent: components["schemas"]["QuestionReportsQueryEventRemoved"] | components["schemas"]["QuestionReportsQueryEventUpserted"];
+        QuestionReportsQueryEventRemoved: {
             /** @enum {string} */
             query: "question-reports";
             key: string;
@@ -1775,13 +2069,7 @@ export interface components {
             type: "Removed";
             payload: components["schemas"]["QuestionReportsEventResponseRemoved"];
         };
-        QuestionReportsEventResponseRemoved: {
-            questionId: string;
-        };
-        QuestionReportsEventResponseUpserted: {
-            question: components["schemas"]["ReportedQuestionResponse"];
-        };
-        QuestionReportsEventUpserted: {
+        QuestionReportsQueryEventUpserted: {
             /** @enum {string} */
             query: "question-reports";
             key: string;
@@ -1794,19 +2082,27 @@ export interface components {
             type: "Upserted";
             payload: components["schemas"]["QuestionReportsEventResponseUpserted"];
         };
-        QuestionReportsResponse: {
-            topicId: string;
-            questions: components["schemas"]["ReportedQuestionResponse"][];
-            /** Format: int64 */
-            version: number;
-        };
-        QuestionReportsValue: {
+        QuestionReportsQueryValue: {
             /** @enum {string} */
             query: "question-reports";
             key: string;
             /** Format: int64 */
             version: number;
             payload: components["schemas"]["QuestionReportsResponse"];
+        };
+        QuestionReportsResponse: {
+            topicId: string;
+            questions: components["schemas"]["ReportedQuestionResponse"][];
+            /** Format: int64 */
+            version: number;
+        };
+        RelationQueryValue: {
+            /** @enum {string} */
+            query: "relation";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["RelationResponse"];
         };
         RelationResponse: {
             viewerId: string;
@@ -1817,18 +2113,10 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        RelationValue: {
-            /** @enum {string} */
-            query: "relation";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["RelationResponse"];
-        };
         ReportedQuestionResponse: {
             question: components["schemas"]["QuestionEditorResponse"];
             reports: components["schemas"]["QuestionReportResponse"][];
-            history: components["schemas"]["ReportedQuestionResponseHistory"];
+            history: components["schemas"]["ReportedQuestionResponseHistory"] | null;
         };
         ReportedQuestionResponseHistory: {
             /** Format: int32 */
@@ -1837,6 +2125,14 @@ export interface components {
             lastStatus: "OPEN" | "RESOLVED" | "DISMISSED";
             /** Format: date-time */
             lastReviewedAt: string;
+        };
+        RewardsQueryValue: {
+            /** @enum {string} */
+            query: "rewards";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["RewardsResponse"];
         };
         RewardsResponse: {
             userId: string;
@@ -1855,14 +2151,6 @@ export interface components {
             /** Format: int32 */
             target: number;
         };
-        RewardsValue: {
-            /** @enum {string} */
-            query: "rewards";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["RewardsResponse"];
-        };
         RoomCatalogMatchmakingRequest: {
             topicId: string;
         };
@@ -1871,6 +2159,14 @@ export interface components {
         };
         RoomCatalogTicketRequest: {
             ticketId: string;
+        };
+        RoomQueryValue: {
+            /** @enum {string} */
+            query: "room";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["RoomResponse"];
         };
         RoomResponse: {
             roomId: string;
@@ -1909,16 +2205,14 @@ export interface components {
         RoomServiceRoomRequest: {
             topicId: string;
         };
-        RoomValue: {
-            /** @enum {string} */
-            query: "room";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["RoomResponse"];
+        RoomsByPlayerEventResponseAdded: {
+            room: components["schemas"]["RoomResponse"];
         };
-        RoomsByPlayerEvent: components["schemas"]["RoomsByPlayerEventAdded"] | components["schemas"]["RoomsByPlayerEventRemoved"];
-        RoomsByPlayerEventAdded: {
+        RoomsByPlayerEventResponseRemoved: {
+            roomId: string;
+        };
+        RoomsByPlayerQueryEvent: components["schemas"]["RoomsByPlayerQueryEventAdded"] | components["schemas"]["RoomsByPlayerQueryEventRemoved"];
+        RoomsByPlayerQueryEventAdded: {
             /** @enum {string} */
             query: "rooms-by-player";
             key: string;
@@ -1931,7 +2225,7 @@ export interface components {
             type: "Added";
             payload: components["schemas"]["RoomsByPlayerEventResponseAdded"];
         };
-        RoomsByPlayerEventRemoved: {
+        RoomsByPlayerQueryEventRemoved: {
             /** @enum {string} */
             query: "rooms-by-player";
             key: string;
@@ -1944,25 +2238,19 @@ export interface components {
             type: "Removed";
             payload: components["schemas"]["RoomsByPlayerEventResponseRemoved"];
         };
-        RoomsByPlayerEventResponseAdded: {
-            room: components["schemas"]["RoomResponse"];
-        };
-        RoomsByPlayerEventResponseRemoved: {
-            roomId: string;
-        };
-        RoomsByPlayerResponse: {
-            playerId: string;
-            rooms: components["schemas"]["RoomResponse"][];
-            /** Format: int64 */
-            version: number;
-        };
-        RoomsByPlayerValue: {
+        RoomsByPlayerQueryValue: {
             /** @enum {string} */
             query: "rooms-by-player";
             key: string;
             /** Format: int64 */
             version: number;
             payload: components["schemas"]["RoomsByPlayerResponse"];
+        };
+        RoomsByPlayerResponse: {
+            playerId: string;
+            rooms: components["schemas"]["RoomResponse"][];
+            /** Format: int64 */
+            version: number;
         };
         TopicCatalogEditQuestionRequest: {
             questionId: string;
@@ -2044,6 +2332,14 @@ export interface components {
             questionId: string;
             note: string | null;
         };
+        TopicProgressQueryValue: {
+            /** @enum {string} */
+            query: "topic-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["TopicProgressResponse"];
+        };
         TopicProgressResponse: {
             userId: string;
             topicId: string;
@@ -2054,13 +2350,21 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        TopicProgressValue: {
+        TopicQueryValue: {
             /** @enum {string} */
-            query: "topic-progress";
+            query: "topic";
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["TopicProgressResponse"];
+            payload: components["schemas"]["TopicResponse"];
+        };
+        TopicQueueQueryValue: {
+            /** @enum {string} */
+            query: "topic-queue";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["TopicQueueResponse"];
         };
         TopicQueueResponse: {
             topicId: string;
@@ -2072,14 +2376,6 @@ export interface components {
             suspended: number;
             /** Format: int64 */
             version: number;
-        };
-        TopicQueueValue: {
-            /** @enum {string} */
-            query: "topic-queue";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["TopicQueueResponse"];
         };
         TopicResponse: {
             topicId: string;
@@ -2108,6 +2404,14 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        TopicStatsQueryValue: {
+            /** @enum {string} */
+            query: "topic-stats";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["TopicStatsResponse"];
+        };
         TopicStatsResponse: {
             topicId: string;
             /** Format: int32 */
@@ -2119,21 +2423,7 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        TopicStatsValue: {
-            /** @enum {string} */
-            query: "topic-stats";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["TopicStatsResponse"];
-        };
-        TopicTeamResponse: {
-            topicId: string;
-            members: components["schemas"]["TopicMemberResponse"][];
-            /** Format: int64 */
-            version: number;
-        };
-        TopicTeamValue: {
+        TopicTeamQueryValue: {
             /** @enum {string} */
             query: "topic-team";
             key: string;
@@ -2141,16 +2431,22 @@ export interface components {
             version: number;
             payload: components["schemas"]["TopicTeamResponse"];
         };
-        TopicValue: {
-            /** @enum {string} */
-            query: "topic";
-            key: string;
+        TopicTeamResponse: {
+            topicId: string;
+            members: components["schemas"]["TopicMemberResponse"][];
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["TopicResponse"];
         };
-        TopicsByMemberEvent: components["schemas"]["TopicsByMemberEventJoined"] | components["schemas"]["TopicsByMemberEventLeft"];
-        TopicsByMemberEventJoined: {
+        TopicsByMemberEventResponseJoined: {
+            topicId: string;
+            /** @enum {string} */
+            role: "CREATOR" | "ADMIN" | "WRITER";
+        };
+        TopicsByMemberEventResponseLeft: {
+            topicId: string;
+        };
+        TopicsByMemberQueryEvent: components["schemas"]["TopicsByMemberQueryEventJoined"] | components["schemas"]["TopicsByMemberQueryEventLeft"];
+        TopicsByMemberQueryEventJoined: {
             /** @enum {string} */
             query: "topics-by-member";
             key: string;
@@ -2163,7 +2459,7 @@ export interface components {
             type: "Joined";
             payload: components["schemas"]["TopicsByMemberEventResponseJoined"];
         };
-        TopicsByMemberEventLeft: {
+        TopicsByMemberQueryEventLeft: {
             /** @enum {string} */
             query: "topics-by-member";
             key: string;
@@ -2176,21 +2472,7 @@ export interface components {
             type: "Left";
             payload: components["schemas"]["TopicsByMemberEventResponseLeft"];
         };
-        TopicsByMemberEventResponseJoined: {
-            topicId: string;
-            /** @enum {string} */
-            role: "CREATOR" | "ADMIN" | "WRITER";
-        };
-        TopicsByMemberEventResponseLeft: {
-            topicId: string;
-        };
-        TopicsByMemberResponse: {
-            userId: string;
-            topics: components["schemas"]["TopicMembershipResponse"][];
-            /** Format: int64 */
-            version: number;
-        };
-        TopicsByMemberValue: {
+        TopicsByMemberQueryValue: {
             /** @enum {string} */
             query: "topics-by-member";
             key: string;
@@ -2198,20 +2480,26 @@ export interface components {
             version: number;
             payload: components["schemas"]["TopicsByMemberResponse"];
         };
-        UnreadNotificationsResponse: {
+        TopicsByMemberResponse: {
             userId: string;
-            /** Format: int64 */
-            count: number;
+            topics: components["schemas"]["TopicMembershipResponse"][];
             /** Format: int64 */
             version: number;
         };
-        UnreadNotificationsValue: {
+        UnreadNotificationsQueryValue: {
             /** @enum {string} */
             query: "unread-notifications";
             key: string;
             /** Format: int64 */
             version: number;
             payload: components["schemas"]["UnreadNotificationsResponse"];
+        };
+        UnreadNotificationsResponse: {
+            userId: string;
+            /** Format: int64 */
+            count: number;
+            /** Format: int64 */
+            version: number;
         };
         UserModerationCatalogGrantPremiumRequest: {
             userId: string;
@@ -2274,38 +2562,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccountValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    queryActiveGames: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActiveGamesValue"];
+                    "application/json": components["schemas"]["AccountQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2336,7 +2593,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FollowCountsValue"];
+                    "application/json": components["schemas"]["FollowCountsQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2367,7 +2624,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FollowedTopicsValue"];
+                    "application/json": components["schemas"]["FollowedTopicsQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2398,7 +2686,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GameRewardValue"];
+                    "application/json": components["schemas"]["GameRewardQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2429,7 +2717,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlayerStatusValue"];
+                    "application/json": components["schemas"]["PlayerStatusQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2460,7 +2748,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PresenceValue"];
+                    "application/json": components["schemas"]["PresenceQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2491,7 +2779,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProfileValue"];
+                    "application/json": components["schemas"]["ProfileQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2522,7 +2810,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProfileSettingsValue"];
+                    "application/json": components["schemas"]["ProfileSettingsQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2553,7 +2841,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProgressionValue"];
+                    "application/json": components["schemas"]["ProgressionQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2584,7 +2872,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuestionReportsValue"];
+                    "application/json": components["schemas"]["QuestionReportsQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2615,7 +2903,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RelationValue"];
+                    "application/json": components["schemas"]["RelationQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2646,7 +2934,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RewardsValue"];
+                    "application/json": components["schemas"]["RewardsQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2677,7 +2965,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RoomValue"];
+                    "application/json": components["schemas"]["RoomQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2708,7 +2996,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RoomsByPlayerValue"];
+                    "application/json": components["schemas"]["RoomsByPlayerQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2739,7 +3027,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TopicValue"];
+                    "application/json": components["schemas"]["TopicQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2770,7 +3058,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TopicProgressValue"];
+                    "application/json": components["schemas"]["TopicProgressQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2801,7 +3089,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TopicQueueValue"];
+                    "application/json": components["schemas"]["TopicQueueQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2832,7 +3120,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TopicStatsValue"];
+                    "application/json": components["schemas"]["TopicStatsQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2863,7 +3151,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TopicTeamValue"];
+                    "application/json": components["schemas"]["TopicTeamQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2894,7 +3182,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TopicsByMemberValue"];
+                    "application/json": components["schemas"]["TopicsByMemberQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -2925,7 +3213,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UnreadNotificationsValue"];
+                    "application/json": components["schemas"]["UnreadNotificationsQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */

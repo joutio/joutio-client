@@ -11,6 +11,9 @@ export const BONUS_MAX = BONUS_BASE_POINTS + BONUS_SPEED_BONUS
 
 export const MAX_SCORE = (ROUNDS - 1) * NORMAL_MAX + BONUS_MAX
 
+/** Une bonne réponse plus rapide que ce seuil (temps retenu) compte comme rapide (`GameRules.FAST_ANSWER_SECONDS`). */
+export const FAST_ANSWER_MS = 3_000
+
 export const isBonusRound = (round: number): boolean => round === ROUNDS - 1
 
 export const QUESTION_READ_MS = 2000

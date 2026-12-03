@@ -1,22 +1,10 @@
-import type {
-  GameCancelledEvent,
-  GameCreatedEvent,
-  GameEndedEvent,
-  GameEvent,
-  GameForfeitedEvent,
-  GameStartedEvent,
-  PlayerAnsweredEvent,
-  QuestionRevealedEvent,
-  RoundClosedEvent,
-  RoundStartedEvent,
-} from './game-event.js'
-import type { GameRoundState, GameState } from '../types.js'
+import type { GameRoundPhase, GameRoundState, GameState, PlayerAnswer } from '../types.js'
+import { isBonusRound } from './game-constants.js'
+import type { GameResponse, GameRoundResponse } from './game-response.js'
 
 /**
- * Modèle client d'une partie : l'état **réagit** aux `GameEvent` (historique REST + push WebSocket,
- * dédupliqués en amont par `sequenceNumber`). Chaque événement a sa méthode (`onGameStarted`,
- * `onRoundStarted`…) et renvoie une nouvelle instance immuable — le serveur reste autoritaire, le
- * client projette ses événements et n'en émet aucun.
+ * Modèle client d'une partie, lu dans la partie servie par game (`game`, tenue par ses événements) : les manches
+ * affichées par nom, les réponses par joueur. La bonne réponse n'apparaît qu'à la clôture de la manche.
  */
 export class Game implements GameState {
   declare readonly gameId: string
@@ -41,172 +29,69 @@ export class Game implements GameState {
     Object.assign(this, fields)
   }
 
-  /** État initial d'une partie, avant le premier événement (écran en attente d'historique). */
-  static empty(gameId: string): Game {
+  /** La partie servie par game, vue par l'arène. */
+  static of(game: GameResponse): Game {
     return new Game({
-      gameId,
-      topicId: null,
-      player1Id: null,
-      player1Name: null,
-      player2Id: null,
-      player2Name: null,
-      player2Type: null,
-      botDifficulty: null,
-      questionImageUrls: [],
-      firstRoundAt: null,
-      status: 'IN_PROGRESS',
-      rounds: {},
-      player1Score: 0,
-      player2Score: 0,
-      winnerId: null,
-      forfeiterId: null,
-      canceledReason: null,
+      gameId: game.gameId,
+      topicId: game.topicId,
+      player1Id: game.player1Id,
+      player1Name: game.player1Name,
+      player2Id: game.player2Id,
+      player2Name: game.player2Name,
+      player2Type: game.opponent,
+      botDifficulty: game.botDifficulty,
+      questionImageUrls: game.rounds.flatMap((round) => (round.imageUrl ? [round.imageUrl] : [])),
+      firstRoundAt: game.firstRoundAt,
+      status: game.status,
+      rounds: Object.fromEntries(
+        game.rounds.flatMap((round, index) =>
+          round.status === 'CREATED' ? [] : [[round.round, roundOf(game, round, isBonusRound(index))] as const],
+        ),
+      ),
+      player1Score: game.player1Score,
+      player2Score: game.player2Score,
+      winnerId: game.winnerId,
+      forfeiterId: game.forfeiterId,
+      canceledReason: game.cancelReason,
     })
-  }
-
-  /** Réagit à un événement du bus : renvoie la partie suivante (application idempotente). */
-  onGameEvent(event: GameEvent): Game {
-    switch (event.type) {
-      case 'GAME_CREATED':
-        return this.onGameCreated(event)
-      case 'GAME_STARTED':
-        return this.onGameStarted(event)
-      case 'ROUND_STARTED':
-        return this.onRoundStarted(event)
-      case 'QUESTION_REVEALED':
-        return this.onQuestionRevealed(event)
-      case 'PLAYER_ANSWERED':
-        return this.onPlayerAnswered(event)
-      case 'ROUND_CLOSED':
-        return this.onRoundClosed(event)
-      case 'GAME_FORFEITED':
-        return this.onGameForfeited(event)
-      case 'GAME_ENDED':
-        return this.onGameEnded(event)
-      case 'GAME_CANCELLED':
-        return this.onGameCancelled(event)
-    }
-  }
-
-  private copyWith(patch: Partial<GameState>): Game {
-    return new Game(Object.assign({}, this, patch))
-  }
-
-  private roundWith(round: string, update: (current: GameRoundState) => GameRoundState): Game {
-    const current = this.rounds[round] ?? emptyRound(round)
-    return this.copyWith({ rounds: { ...this.rounds, [round]: update(current) } })
-  }
-
-  private onGameCreated(event: GameCreatedEvent): Game {
-    return this.copyWith({
-      topicId: event.topicId,
-      player1Id: event.player1Id,
-      player1Name: event.player1Name,
-      player2Id: event.player2Id,
-      player2Name: event.player2Name,
-      player2Type: event.player2Type,
-      botDifficulty: event.botDifficulty,
-      questionImageUrls: event.questionImageUrls ?? [],
-      status: 'IN_PROGRESS',
-    })
-  }
-
-  private onGameStarted(event: GameStartedEvent): Game {
-    return this.copyWith({ status: 'IN_PROGRESS', firstRoundAt: event.firstRoundAt })
-  }
-
-  private onRoundStarted(event: RoundStartedEvent): Game {
-    return this.roundWith(event.round, (round) => ({
-      ...round,
-      questionId: event.questionId,
-      questionText: event.questionText,
-      imageUrl: event.imageUrl ?? null,
-      imageAlt: event.imageAlt ?? null,
-      difficulty: event.difficulty ?? null,
-      answers: event.answers,
-      translations: event.translations ?? {},
-      bonus: event.bonus,
-      phase: 'QUESTION_SHOWN',
-      shownAt: event.shownAt,
-      revealAt: event.revealAt,
-    }))
-  }
-
-  private onQuestionRevealed(event: QuestionRevealedEvent): Game {
-    return this.roundWith(event.round, (round) => ({
-      ...round,
-      phase: 'ANSWERABLE',
-      revealedAt: event.revealedAt,
-      answerDeadlineAt: event.answerDeadlineAt,
-    }))
-  }
-
-  private onPlayerAnswered(event: PlayerAnsweredEvent): Game {
-    const isPlayer1 = event.playerId === this.player1Id
-    return this.roundWith(event.round, (round) => ({
-      ...round,
-      playerAnswers: {
-        ...round.playerAnswers,
-        [event.playerId]: {
-          choice: event.choice,
-          correct: event.correct,
-          points: event.pointsEarned,
-          timeMs: event.timeMs,
-        },
-      },
-    })).copyWith({
-      player1Score: isPlayer1 ? this.player1Score + event.pointsEarned : this.player1Score,
-      player2Score: isPlayer1 ? this.player2Score : this.player2Score + event.pointsEarned,
-    })
-  }
-
-  private onRoundClosed(event: RoundClosedEvent): Game {
-    return this.roundWith(event.closedRound, (round) => ({
-      ...round,
-      phase: 'CLOSED',
-      correctAnswer: event.correctAnswer,
-      closedAt: event.closedAt,
-      nextRoundAt: event.nextRoundAt,
-    }))
-  }
-
-  private onGameForfeited(event: GameForfeitedEvent): Game {
-    return this.copyWith({ forfeiterId: event.forfeiterId })
-  }
-
-  private onGameEnded(event: GameEndedEvent): Game {
-    return this.copyWith({
-      status: 'FINISHED',
-      winnerId: event.winnerId,
-      player1Score: event.player1FinalScore,
-      player2Score: event.player2FinalScore,
-    })
-  }
-
-  private onGameCancelled(event: GameCancelledEvent): Game {
-    return this.copyWith({ status: 'CANCELED', canceledReason: event.reason })
   }
 }
 
-function emptyRound(round: string): GameRoundState {
+function roundOf(game: GameResponse, round: GameRoundResponse, bonus: boolean): GameRoundState {
+  const closed = round.status === 'CLOSED'
   return {
-    round,
-    questionId: null,
-    questionText: '',
-    imageUrl: null,
-    imageAlt: null,
-    difficulty: null,
-    answers: {},
-    translations: {},
-    bonus: false,
-    phase: 'QUESTION_SHOWN',
-    shownAt: null,
-    revealAt: null,
-    revealedAt: null,
-    answerDeadlineAt: null,
-    closedAt: null,
-    nextRoundAt: null,
-    correctAnswer: null,
-    playerAnswers: {},
+    round: round.round,
+    questionId: round.questionId,
+    questionText: round.questionText,
+    imageUrl: round.imageUrl,
+    imageAlt: round.imageAlt,
+    difficulty: round.difficulty,
+    answers: round.answers,
+    translations: round.translations,
+    bonus,
+    phase: round.status as GameRoundPhase,
+    shownAt: round.shownAt,
+    revealAt: round.revealAt,
+    revealedAt: round.revealedAt,
+    answerDeadlineAt: round.answerDeadlineAt,
+    closedAt: round.closedAt,
+    nextRoundAt: round.nextRoundAt,
+    correctAnswer: closed ? round.correctAnswer : null,
+    playerAnswers: {
+      ...answerOf(game.player1Id, round.player1Choice, round.player1Points, round.player1TimeMs, round.correctAnswer),
+      ...answerOf(game.player2Id, round.player2Choice, round.player2Points, round.player2TimeMs, round.correctAnswer),
+    },
   }
+}
+
+function answerOf(
+  playerId: string | null,
+  choice: string | null,
+  points: number,
+  timeMs: number | null,
+  correctAnswer: string,
+): Record<string, PlayerAnswer> {
+  return playerId && choice
+    ? { [playerId]: { choice, correct: choice === correctAnswer, points, timeMs: timeMs ?? 0 } }
+    : {}
 }

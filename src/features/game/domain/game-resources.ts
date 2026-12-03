@@ -1,36 +1,22 @@
-import type { QueryEventOf, QueryPayload } from '../../../core/catalog/catalog.js'
+import type { QueryPayload } from '../../../core/catalog/catalog.js'
 import type { PlayerStatusResponse } from '../../profile/domain/player-resources.js'
 import { isPremiumAt, isSuspendedAt } from '../../profile/domain/player-resources.js'
 import type { ProfileResponse } from '../../profile/domain/profile-resource.js'
 import type { BadgeView } from '../../profile/types.js'
 import { masteryOf } from '../../topics/domain/mastery.js'
 import { topicRefOf, type TopicResponse } from '../../topics/domain/topic-resource.js'
-import type { ActiveGameView, GameResultResponse, GameResultView } from '../types.js'
+import type { ActiveGameView, GameResult, GameResultView } from '../types.js'
+import type { GameResponse } from './game-response.js'
 
-/** Les parties en cours d'un joueur (`active-games`, game) : ids, les plus récentes d'abord. */
-export type ActiveGamesResponse = QueryPayload<'active-games'>
-export type ActiveGamesEvent = QueryEventOf<'active-games'>
 /** La récompense d'un duel vue par l'un de ses joueurs (`game-reward`, profile) : valeur entière. */
 export type GameRewardResponse = QueryPayload<'game-reward'>
 
 /** Clé `lecteur:partie` de la récompense d'un duel. */
 export const gameRewardKey = (userId: string, gameId: string) => `${userId}:${gameId}`
 
-/** Une partie entre dans les parties en cours (en tête) ou en sort. */
-export function onActiveGamesEvent(list: ActiveGamesResponse, event: ActiveGamesEvent): ActiveGamesResponse {
-  switch (event.type) {
-    case 'Started': {
-      const game = event.payload.game
-      return list.games.some((entry) => entry.gameId === game.gameId) ? list : { ...list, games: [game, ...list.games] }
-    }
-    case 'Ended':
-      return { ...list, games: list.games.filter((entry) => entry.gameId !== event.payload.gameId) }
-  }
-}
-
 /** Une partie en cours composée pour la bannière « Rejoindre » ; pas d'adversaire pour un entraînement. */
 export function composeActiveGame(
-  game: ActiveGamesResponse['games'][number],
+  game: GameResponse,
   topic: TopicResponse | null | undefined,
   opponent: ProfileResponse | null | undefined,
   status: PlayerStatusResponse | null | undefined,
@@ -39,10 +25,16 @@ export function composeActiveGame(
   return {
     gameId: game.gameId,
     topic: topicRefOf(game.topicId, topic),
-    opponent: game.opponentType === 'BOT' || !opponent ? null : playerRef(opponent, status, now),
-    opponentType: game.opponentType,
+    opponent: game.opponent === 'BOT' || !opponent ? null : playerRef(opponent, status, now),
+    opponentType: game.opponent,
     createdAt: game.createdAt,
   }
+}
+
+/** L'adversaire humain de `playerId` dans la partie ; `null` contre le bot. */
+export function humanOpponentOf(game: GameResponse, playerId: string): string | null {
+  if (game.opponent === 'BOT') return null
+  return playerId === game.player1Id ? game.player2Id : game.player1Id
 }
 
 /** Ce que le résultat lit autour de la partie : récompense, sujet et adversaire, `undefined` tant que non lus. */
@@ -57,7 +49,7 @@ export interface GameResultParts {
  * Le résultat d'un duel composé pour l'écran de fin : la partie (game, figée) et sa récompense (profile, poussée
  * jusqu'à être complète). Tant que la récompense manque, `reward` vaut `null` et l'Elo est celui du départ.
  */
-export function composeGameResult(result: GameResultResponse, parts: GameResultParts, now: number): GameResultView {
+export function composeGameResult(result: GameResult, parts: GameResultParts, now: number): GameResultView {
   const { reward } = parts
   const eloDelta = reward?.eloDelta ?? 0
   const opponentEloDelta = reward?.opponentEloDelta ?? 0

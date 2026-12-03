@@ -254,7 +254,10 @@ export interface TitlesResponse {
   titles: Omit<TitleView, 'topic'>[]
 }
 
-/** Une partie de l'historique (`GET /api/profiles/{id}/games`, game), avec l'XP gagnée (`…/games/xp`, progression). */
+/**
+ * Une partie de l'historique (`GET /api/profiles/{id}/games`, game) vue par le joueur (`playerGameOf`), avec l'XP
+ * gagnée (`…/games/xp`, progression).
+ */
 export interface PlayerGameEntry {
   gameId: string
   topicId: string

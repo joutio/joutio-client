@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { optimistic, sendJoutioCommand, useJoutioCommand } from '../../../core/catalog/use-joutio-command.js'
 import { isClientError } from '../../../core/query/client.js'
 import { useJoutio } from '../../../core/runtime/context.js'
-import { abandonGameCommand, activeGamesQuery, answerQuestionCommand } from '../query/catalog.js'
+import { abandonGameCommand, answerQuestionCommand, gameQuery } from '../query/catalog.js'
 import { gameKeys } from '../query/keys.js'
 import type { AnswerQuestionCommand } from '../types.js'
 
@@ -25,14 +25,14 @@ export function useAnswerQuestion(gameId: string) {
   })
 }
 
-/** Abandonne la partie (`{ gameId }`) : elle quitte tout de suite les parties en cours, jusqu'à sa sortie poussée. */
+/**
+ * Abandonne la partie (`{ gameId }`) : elle est tout de suite finie, abandonnée par `userId` (et quitte les parties en
+ * cours), jusqu'à ses événements poussés.
+ */
 export function useAbandonGame(userId: string) {
   return useJoutioCommand(abandonGameCommand, {
     optimistic: ({ gameId }) => [
-      optimistic(activeGamesQuery, userId, (list) => ({
-        ...list,
-        games: list.games.filter((game) => game.gameId !== gameId),
-      })),
+      optimistic(gameQuery, gameId, (game) => ({ ...game, status: 'FINISHED' as const, forfeiterId: userId })),
     ],
   })
 }

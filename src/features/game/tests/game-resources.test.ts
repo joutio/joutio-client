@@ -1,30 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { composeGameResult, onActiveGamesEvent, type ActiveGamesResponse } from '../domain/game-resources.js'
-import type { GameResultResponse } from '../types.js'
-
-const game = (gameId: string) =>
-  ({ gameId, topicId: 't1', opponentId: 'u2', opponentType: 'HUMAN', createdAt: '2026-12-01T10:00:00Z' }) as const
-const list: ActiveGamesResponse = { playerId: 'u1', games: [game('g1')], version: 1 }
-
-describe('onActiveGamesEvent', () => {
-  it('puts a started game first, once', () => {
-    const started = {
-      query: 'active-games',
-      key: 'u1',
-      version: 2,
-      type: 'Started',
-      payload: { game: game('g2') },
-    } as const
-    const next = onActiveGamesEvent(list, started)
-    expect(next.games.map((entry) => entry.gameId)).toEqual(['g2', 'g1'])
-    expect(onActiveGamesEvent(next, started)).toBe(next)
-  })
-
-  it('removes an ended game', () => {
-    const ended = { query: 'active-games', key: 'u1', version: 2, type: 'Ended', payload: { gameId: 'g1' } } as const
-    expect(onActiveGamesEvent(list, ended).games).toEqual([])
-  })
-})
+import { composeGameResult } from '../domain/game-resources.js'
+import type { GameResult } from '../types.js'
 
 describe('composeGameResult', () => {
   const result = {
@@ -47,7 +23,7 @@ describe('composeGameResult', () => {
     rating: 640,
     opponentRating: 800,
     rounds: [],
-  } satisfies GameResultResponse
+  } satisfies GameResult
 
   it('shows no opponent for a training game, and keeps the starting Elo while the reward is missing', () => {
     const view = composeGameResult(

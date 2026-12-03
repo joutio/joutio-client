@@ -122,6 +122,8 @@ export function receiveQueryMessage<Payload, Event extends QueryEvent>(
   const entry = client.getQueryData<QueryEntry<Payload>>(queryKey)
   if (!entry?.value) {
     early.push(message as Event)
+    // Ressource lue mais encore inconnue : son premier événement dit qu'elle existe, elle est relue.
+    if (entry) void client.refetchQueries({ queryKey, exact: true })
     return
   }
   writeQueryValue(client, queryKey, applyEvents(query, entry.value, [message as Event]))
@@ -139,7 +141,9 @@ export async function readQueryEntry<Payload, Event extends QueryEvent>(
   early: Event[],
   signal?: AbortSignalLike,
 ): Promise<QueryEntry<Payload>> {
-  const read = await readQueryValue<Payload>(http, query.name, key, signal)
+  const first = await readQueryValue<Payload>(http, query.name, key, signal)
+  // Des événements sont arrivés pendant la lecture d'une ressource encore inconnue : elle existe désormais.
+  const read = first === null && early.length > 0 ? await readQueryValue<Payload>(http, query.name, key, signal) : first
   const caught = read === null ? null : applyEvents(query, read, early)
   if (caught !== null) early.splice(0, early.length, ...early.filter((event) => event.version > caught.version))
   // Le cache est relu après la lecture : une valeur poussée pendant celle-ci l'emporte si elle est plus récente.
@@ -157,7 +161,8 @@ export const selectQueryPayload = <Payload>(entry: QueryEntry<Payload>): Payload
  * Une ressource du catalogue du BFF (ADR 0002) : sa valeur, tenue à jour par ses événements, sans jamais la relire.
  *
  * 1. L'abonnement à `/topic/queries/<requête>/{key}` s'ouvre **avant** la lecture `GET /api/queries/<requête>/{key}`.
- * 2. Un événement reçu avant la valeur est mis de côté, puis appliqué s'il est plus récent qu'elle.
+ * 2. Un événement reçu avant la valeur est mis de côté, puis appliqué s'il est plus récent qu'elle. Un événement d'une
+ *    ressource encore inconnue (lue `null`) la fait relire : elle vient d'être créée.
  * 3. Ensuite, chaque événement de version supérieure est appliqué par le réducteur de la feature (`query.reduce`) ; une
  *    valeur complète poussée (ouverture de la requête sur un pod, réouverture) remplace la détenue si elle est plus
  *    récente. Les versions peuvent sauter : aucune contiguïté n'est exigée.
@@ -165,7 +170,7 @@ export const selectQueryPayload = <Payload>(entry: QueryEntry<Payload>): Payload
  * 5. Les patchs optimistes des commandes en cours (`useJoutioCommand`) sont superposés à la valeur, jusqu'à ce qu'elle
  *    atteigne la version de leur commande.
  *
- * Renvoie le `payload` (le `*Response` du service), `null` si la ressource n'existe pas encore.
+ * Renvoie le `payload` (la valeur servie par le service), `null` si la ressource n'existe pas encore.
  */
 export function useJoutioQuery<Payload, Event extends QueryEvent>(
   query: JoutioQuery<Payload, Event>,

@@ -1,5 +1,5 @@
 import { ANSWERS_APPEAR_MS, ROUND_SECONDS } from './game-constants.js'
-import type { RoundQuestionTranslation } from './game-event.js'
+import type { RoundQuestionTranslation } from './game-response.js'
 import type { GameRoundState } from '../types.js'
 
 /**
