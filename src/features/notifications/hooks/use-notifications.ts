@@ -63,7 +63,19 @@ export function useNotifications(userId: string | null | undefined) {
       })),
     }
   }, [pages.data, items, userId])
-  return { ...pages, data }
+  return {
+    data,
+    isPending: pages.isPending,
+    isSuccess: pages.isSuccess,
+    isError: pages.isError,
+    isFetching: pages.isFetching,
+    isRefetching: pages.isRefetching,
+    refetch: pages.refetch,
+    hasNextPage: pages.hasNextPage,
+    isFetchingNextPage: pages.isFetchingNextPage,
+    isFetchNextPageError: pages.isFetchNextPageError,
+    fetchNextPage: pages.fetchNextPage,
+  }
 }
 
 /** Pastille non lue de la cloche : la boîte (`notification-inbox`) du joueur connecté, `unread`. */
