@@ -1,3 +1,13 @@
+## [0.4.0](https://github.com/joutio/joutio-client/compare/v0.3.0...v0.4.0) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+* **search:** read the suggestions as topic and player ids
+
+### Bug Fixes
+
+* **search:** read the suggestions as topic and player ids ([16bdbe8](https://github.com/joutio/joutio-client/commit/16bdbe88e41ceb4089d7644f2511a3cf3fc492fa))
+
 ## [0.3.0](https://github.com/joutio/joutio-client/compare/v0.2.0...v0.3.0) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES
