@@ -1,25 +1,27 @@
-import type { FollowCountsResponse } from '../../social/domain/follow-counts-resource.js'
-import type { RelationResponse } from '../../social/domain/relation-resource.js'
+import { countsOf, type PlayerPopularityResponse } from '../../social/domain/player-popularity-resource.js'
+import type { Relation } from '../../social/domain/relation-resource.js'
 import type { PlayerProfileView } from '../types.js'
 import type { ProfileResponse } from './profile-resource.js'
-import { duelStatsOf, type ProgressionResponse } from './progression-resource.js'
+import { duelStatsOf, type DuelProgressResponse } from './progression-resource.js'
 import {
   isPremiumAt,
   isSuspendedAt,
   SYSTEM_USER_ID,
-  type PlayerStatusResponse,
+  type UserStatusResponse,
   type PresenceResponse,
 } from './player-resources.js'
 
 /** Les ressources dont la fiche d'un joueur est composée. */
 export interface PlayerParts {
   profile: ProfileResponse
-  progression: ProgressionResponse
-  counts: FollowCountsResponse
-  status: PlayerStatusResponse
+  progression: DuelProgressResponse
+  /** Abonnés et abonnements ; `null` : personne n'est relié au joueur. */
+  popularity: PlayerPopularityResponse | null
+  /** Statut public ; `null` sans statut (compte supprimé ou antérieur au statut). */
+  status: UserStatusResponse | null
   presence: PresenceResponse | null | undefined
   /** Relation du lecteur vers le joueur ; absente sur sa propre fiche. */
-  relation: RelationResponse | null | undefined
+  relation: Relation | null | undefined
 }
 
 /**
@@ -27,7 +29,8 @@ export interface PlayerParts {
  * ni progression, ni statistiques, ni social.
  */
 export function composePlayer(parts: PlayerParts, viewerId: string | undefined, now: number): PlayerProfileView {
-  const { profile, progression, counts, status, presence, relation } = parts
+  const { profile, progression, popularity, status, presence, relation } = parts
+  const counts = countsOf(popularity)
   const bot = profile.userId === SYSTEM_USER_ID
   return {
     userId: profile.userId,
@@ -47,7 +50,6 @@ export function composePlayer(parts: PlayerParts, viewerId: string | undefined, 
     stats: bot
       ? duelStatsOf({
           ...progression,
-          gamesPlayed: 0,
           wins: 0,
           losses: 0,
           draws: 0,
@@ -58,8 +60,8 @@ export function composePlayer(parts: PlayerParts, viewerId: string | undefined, 
       : duelStatsOf(progression),
     followersCount: bot ? 0 : counts.followers,
     followingCount: bot ? 0 : counts.following,
-    suspended: !bot && isSuspendedAt(status, now),
-    premium: !bot && isPremiumAt(status, now),
+    suspended: !bot && status !== null && isSuspendedAt(status, now),
+    premium: !bot && status !== null && isPremiumAt(status, now),
     blocked: relation?.blocked ?? false,
     bot,
   }

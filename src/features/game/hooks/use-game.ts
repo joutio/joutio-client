@@ -5,7 +5,7 @@ import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { READ_ON_OPEN } from '../../../core/query/client.js'
 import { useJoutio } from '../../../core/runtime/context.js'
-import { playerStatusQuery, profileQuery } from '../../profile/query/catalog.js'
+import { userStatusQuery, profileQuery } from '../../profile/query/catalog.js'
 import { topicQuery } from '../../topics/query/catalog.js'
 import { Game } from '../domain/game.js'
 import { composeActiveGame, composeGameResult, gameRewardKey, humanOpponentOf } from '../domain/game-resources.js'
@@ -75,7 +75,7 @@ export function useActiveGames(userId: string | undefined) {
   )
   const topics = useJoutioQueries(topicQuery, topicIds)
   const profiles = useJoutioQueries(profileQuery, opponentIds)
-  const statuses = useJoutioQueries(playerStatusQuery, opponentIds)
+  const statuses = useJoutioQueries(userStatusQuery, opponentIds)
   const data = useMemo<ActiveGameView[] | undefined>(() => {
     if (!games || !userId) return undefined
     const now = clock()
@@ -100,7 +100,7 @@ export function useActiveGames(userId: string | undefined) {
 
 /**
  * Résultat d'un duel vu par `userId`, l'un de ses joueurs, revue des manches comprise : la partie (`game`), composée
- * avec sa récompense (`game-reward`, poussée jusqu'à être complète), le sujet et l'adversaire. Aucune relecture.
+ * avec les récompenses des deux joueurs (`game-reward`, poussées jusqu'à être complètes), le sujet et l'adversaire. Aucune relecture.
  */
 export function useGameResult(gameId: string | undefined, userId: string | undefined) {
   const { clock } = useJoutio()
@@ -113,17 +113,27 @@ export function useGameResult(gameId: string | undefined, userId: string | undef
   const topic = useJoutioQuery(topicQuery, result?.topicId)
   const opponentId = result && !result.botGame ? (result.opponentId ?? undefined) : undefined
   const opponent = useJoutioQuery(profileQuery, opponentId)
-  const opponentStatus = useJoutioQuery(playerStatusQuery, opponentId)
+  const opponentStatus = useJoutioQuery(userStatusQuery, opponentId)
+  const opponentReward = useJoutioQuery(
+    gameRewardQuery,
+    opponentId && result ? gameRewardKey(opponentId, result.gameId) : undefined,
+  )
   const data = useMemo<GameResultView | undefined>(
     () =>
       result
         ? composeGameResult(
             result,
-            { reward: reward.data, topic: topic.data, opponent: opponent.data, opponentStatus: opponentStatus.data },
+            {
+              reward: reward.data,
+              opponentReward: opponentReward.data,
+              topic: topic.data,
+              opponent: opponent.data,
+              opponentStatus: opponentStatus.data,
+            },
             clock(),
           )
         : undefined,
-    [result, reward.data, topic.data, opponent.data, opponentStatus.data, clock],
+    [result, reward.data, opponentReward.data, topic.data, opponent.data, opponentStatus.data, clock],
   )
   return {
     data,

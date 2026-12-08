@@ -15,19 +15,24 @@ export function visibleResource<Payload>(client: QueryClient, name: string, key:
   return entry ? selectQueryPayload(entry) : undefined
 }
 
-/** Une relation de test, vue par `viewerId`. */
-export const relation = (
-  viewerId: string,
-  targetId: string,
-  fields: { following?: boolean; blocked?: boolean } = {},
-) => ({
-  viewerId,
-  targetId,
-  following: false,
-  blocked: false,
-  blockedBy: false,
+/** Un suivi de test de `followerId` vers `followedId`. */
+export const follow = (followerId: string, followedId: string, followed = true) => ({
+  followId: `${followerId}:${followedId}`,
+  followerId,
+  followedId,
+  followed,
+  changedAt: '2026-12-01T10:00:00Z',
   version: 1,
-  ...fields,
+})
+
+/** Un blocage de test de `blockerId` vers `blockedId`. */
+export const block = (blockerId: string, blockedId: string, blocked = true) => ({
+  blockId: `${blockerId}:${blockedId}`,
+  blockerId,
+  blockedId,
+  blocked,
+  changedAt: '2026-12-01T10:00:00Z',
+  version: 1,
 })
 
 /** Un profil public de test. */

@@ -6,13 +6,12 @@ import { READ_ON_OPEN } from '../../../core/query/client.js'
 import { pageQuery } from '../../../core/query/pages.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import { isPremiumAt, isSuspendedAt } from '../../profile/domain/player-resources.js'
-import { playerStatusQuery, presenceQuery, profileQuery, progressionQuery } from '../../profile/query/catalog.js'
+import { userStatusQuery, presenceQuery, profileQuery, duelProgressQuery } from '../../profile/query/catalog.js'
 import type { PlayerCardView } from '../../profile/types.js'
-import { relationKey } from '../domain/relation-resource.js'
 import { getContactsPage } from '../services/contacts-query.service.js'
 import type { ContactsList } from '../types.js'
 import { contactKeys } from '../query/keys.js'
-import { relationQuery } from '../query/catalog.js'
+import { useRelation } from './use-relation.js'
 
 export const contactQueries = {
   list: (http: HttpClient, { userId, direction }: ContactsList) =>
@@ -36,10 +35,10 @@ export function useContacts(list: ContactsList) {
 export function useContactCard(userId: string | undefined, viewerId: string | undefined) {
   const { clock } = useJoutio()
   const profile = useJoutioQuery(profileQuery, userId)
-  const status = useJoutioQuery(playerStatusQuery, userId)
+  const status = useJoutioQuery(userStatusQuery, userId)
   const presence = useJoutioQuery(presenceQuery, userId)
-  const progression = useJoutioQuery(progressionQuery, userId)
-  const relation = useJoutioQuery(relationQuery, relationKey(viewerId, userId))
+  const progression = useJoutioQuery(duelProgressQuery, userId)
+  const relation = useRelation(viewerId, userId)
   const data = useMemo<PlayerCardView | undefined>(() => {
     if (!profile.data) return undefined
     const now = clock()

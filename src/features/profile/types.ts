@@ -62,7 +62,7 @@ export interface PresenceView {
 
 /**
  * Fiche d'un joueur, composée par le client (`usePlayerProfile`) de ses ressources : `profile`, `progression`,
- * `follow-counts`, `presence`, `player-status` et la `relation` du lecteur.
+ * `player-popularity`, `presence`, `user-status` et la `relation` du lecteur.
  */
 export interface PlayerProfileView {
   userId: string
@@ -112,7 +112,7 @@ export interface HeadToHeadView {
 
 /**
  * Carte d'un joueur dans une liste d'abonnements ou d'abonnés, composée par le client (`useContactCard`) de ses
- * ressources : `profile`, `player-status`, `presence`, `progression` et la `relation` du lecteur.
+ * ressources : `profile`, `user-status`, `presence`, `duel-progress` et la `relation` du lecteur.
  */
 export interface PlayerCardView {
   userId: string
@@ -127,7 +127,7 @@ export interface PlayerCardView {
   premium: boolean
 }
 
-/** Une partie de l'historique d'un joueur, composée avec ses ressources (`topic`, `profile`, `player-status`). */
+/** Une partie de l'historique d'un joueur, composée avec ses ressources (`topic`, `profile`, `user-status`). */
 export interface GameHistoryItemView {
   gameId: string
   topic: import('../topics/types.js').TopicRefView

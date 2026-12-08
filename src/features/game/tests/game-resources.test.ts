@@ -28,7 +28,13 @@ describe('composeGameResult', () => {
   it('shows no opponent for a training game, and keeps the starting Elo while the reward is missing', () => {
     const view = composeGameResult(
       result,
-      { reward: undefined, topic: undefined, opponent: undefined, opponentStatus: undefined },
+      {
+        reward: undefined,
+        opponentReward: undefined,
+        topic: undefined,
+        opponent: undefined,
+        opponentStatus: undefined,
+      },
       0,
     )
     expect(view.opponent).toBeNull()
@@ -41,7 +47,7 @@ describe('composeGameResult', () => {
   it('flags a deleted opponent of a human duel', () => {
     const view = composeGameResult(
       { ...result, botGame: false, botDifficulty: null, opponentId: 'u2' },
-      { reward: undefined, topic: undefined, opponent: null, opponentStatus: undefined },
+      { reward: undefined, opponentReward: undefined, topic: undefined, opponent: null, opponentStatus: undefined },
       0,
     )
     expect(view.opponentDeleted).toBe(true)

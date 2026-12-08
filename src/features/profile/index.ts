@@ -1,5 +1,6 @@
 export * from './types.js'
 export * from './domain/progression-resource.js'
+export * from './domain/badges.js'
 export * from './domain/player-resources.js'
 export * from './domain/player-sheet.js'
 export * from './domain/age.js'

@@ -86,7 +86,7 @@ describe('useHome', () => {
       language: 'fr',
       interests: ['HISTORY', 'SCIENCE'],
       autoTrainOnTimeout: false,
-      onboardingCompleted: true,
+      onboardingCompletedAt: '2026-12-01T10:00:00Z',
       version: 1,
     })
     for (const [id, category] of Object.entries(CATEGORY)) {

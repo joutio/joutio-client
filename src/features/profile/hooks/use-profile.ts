@@ -3,14 +3,20 @@ import { useMemo } from 'react'
 import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { useJoutio } from '../../../core/runtime/context.js'
-import { followCountsQuery, relationQuery } from '../../social/query/catalog.js'
-import { relationKey } from '../../social/domain/relation-resource.js'
+import { playerPopularityQuery } from '../../social/query/catalog.js'
+import { useRelation } from '../../social/hooks/use-relation.js'
 import { topicQuery } from '../../topics/query/catalog.js'
 import { topicRefOf } from '../../topics/domain/topic-resource.js'
 import { composePlayer } from '../domain/player-sheet.js'
 import { isPremiumAt, isSuspendedAt } from '../domain/player-resources.js'
 import type { GameHistoryItemView, HistoryFilters, TitlesView, TopicStatView, UserRefView } from '../types.js'
-import { playerStatusQuery, presenceQuery, profileQuery, progressionQuery } from '../query/catalog.js'
+import {
+  badgeProgressQuery,
+  duelProgressQuery,
+  presenceQuery,
+  profileQuery,
+  userStatusQuery,
+} from '../query/catalog.js'
 import { profileQueries } from '../query/queries.js'
 
 /** Le profil public d'un joueur (`profile`) : pseudonyme, avatar, pays, bio, bannière, titre porté. */
@@ -18,9 +24,14 @@ export function useProfile(userId: string | null | undefined) {
   return useJoutioQuery(profileQuery, userId)
 }
 
-/** La progression publique d'un joueur (`progression`) : Elo, badges, bilan des duels. */
-export function useProgression(userId: string | null | undefined) {
-  return useJoutioQuery(progressionQuery, userId)
+/** L'Elo et le bilan des duels humains d'un joueur (`duel-progress`). */
+export function useDuelProgress(userId: string | null | undefined) {
+  return useJoutioQuery(duelProgressQuery, userId)
+}
+
+/** Les compteurs des badges et les badges acquis d'un joueur (`badge-progress`). */
+export function useBadgeProgress(userId: string | null | undefined) {
+  return useJoutioQuery(badgeProgressQuery, userId)
 }
 
 /** La présence d'un joueur (`presence`). */
@@ -28,16 +39,16 @@ export function usePresence(userId: string | null | undefined) {
   return useJoutioQuery(presenceQuery, userId)
 }
 
-/** Ce que les autres voient du compte d'un joueur (`player-status`) : suspendu, Premium. */
-export function usePlayerStatus(userId: string | null | undefined) {
-  return useJoutioQuery(playerStatusQuery, userId)
+/** Ce que les autres voient du compte d'un joueur (`user-status`) : suspendu, Premium ; `null` sans statut. */
+export function useUserStatus(userId: string | null | undefined) {
+  return useJoutioQuery(userStatusQuery, userId)
 }
 
-/** La référence courte d'un joueur (pseudonyme, avatar, Premium, suspension), composée de `profile` et `player-status`. */
+/** La référence courte d'un joueur (pseudonyme, avatar, Premium, suspension), composée de `profile` et `user-status`. */
 export function usePlayerRef(userId: string | null | undefined) {
   const { clock } = useJoutio()
   const profile = useJoutioQuery(profileQuery, userId)
-  const status = useJoutioQuery(playerStatusQuery, userId)
+  const status = useJoutioQuery(userStatusQuery, userId)
   const data = useMemo<UserRefView | undefined>(() => {
     if (!profile.data) return undefined
     const now = clock()
@@ -53,27 +64,31 @@ export function usePlayerRef(userId: string | null | undefined) {
 }
 
 /**
- * La fiche d'un joueur vue par `viewerId`, composée de ses ressources (profil, progression, compteurs, présence,
- * statut, relation), chacune tenue par ses événements : aucune relecture. `data` : `undefined` tant que l'une manque.
+ * La fiche d'un joueur vue par `viewerId`, composée de ses ressources (profil, progression, popularité, présence,
+ * statut, suivi et blocages), chacune tenue par ses événements : aucune relecture. `data` : `undefined` tant que l'une manque.
  */
 export function usePlayerProfile(userId: string | undefined, viewerId: string | undefined) {
   const { clock } = useJoutio()
   const profile = useJoutioQuery(profileQuery, userId)
-  const progression = useJoutioQuery(progressionQuery, userId)
-  const counts = useJoutioQuery(followCountsQuery, userId)
-  const status = useJoutioQuery(playerStatusQuery, userId)
+  const progression = useJoutioQuery(duelProgressQuery, userId)
+  const popularity = useJoutioQuery(playerPopularityQuery, userId)
+  const status = useJoutioQuery(userStatusQuery, userId)
   const presence = useJoutioQuery(presenceQuery, userId)
-  const relation = useJoutioQuery(relationQuery, relationKey(viewerId, userId))
-  const parts = [profile, progression, counts, status] as const
+  const relation = useRelation(viewerId, userId)
+  const parts = [profile, progression, popularity, status] as const
   const own = userId !== undefined && userId === viewerId
   const data = useMemo(
     () =>
-      profile.data && progression.data && counts.data && status.data && (own || relation.data !== undefined)
+      profile.data &&
+      progression.data &&
+      popularity.data !== undefined &&
+      status.data !== undefined &&
+      (own || relation.data !== undefined)
         ? composePlayer(
             {
               profile: profile.data,
               progression: progression.data,
-              counts: counts.data,
+              popularity: popularity.data,
               status: status.data,
               presence: presence.data,
               relation: relation.data,
@@ -82,12 +97,12 @@ export function usePlayerProfile(userId: string | undefined, viewerId: string | 
             clock(),
           )
         : undefined,
-    [profile.data, progression.data, counts.data, status.data, presence.data, relation.data, own, viewerId, clock],
+    [profile.data, progression.data, popularity.data, status.data, presence.data, relation.data, own, viewerId, clock],
   )
   return {
     data,
     isPending: data === undefined && !parts.some((part) => part.isError),
-    isError: parts.some((part) => part.isError) || profile.data === null,
+    isError: parts.some((part) => part.isError) || relation.isError || profile.data === null,
     isFetching: parts.some((part) => part.isFetching),
     isRefetching: parts.some((part) => part.isRefetching),
     refetch: () => Promise.all([...parts, presence, relation].map((part) => part.refetch())),
@@ -172,7 +187,7 @@ export function useHeadToHead(userId: string | undefined, against: string) {
 
 /**
  * Historique des parties d'un joueur, filtré et paginé ; chaque partie est composée avec son sujet et son adversaire
- * (`topic`, `profile`, `player-status`), tenus par leurs événements.
+ * (`topic`, `profile`, `user-status`), tenus par leurs événements.
  */
 export function useHistory(userId: string | undefined, filters: HistoryFilters) {
   const { http, clock } = useJoutio()
@@ -186,7 +201,7 @@ export function useHistory(userId: string | undefined, filters: HistoryFilters) 
     [games],
   )
   const profiles = useJoutioQueries(profileQuery, opponentIds)
-  const statuses = useJoutioQueries(playerStatusQuery, opponentIds)
+  const statuses = useJoutioQueries(userStatusQuery, opponentIds)
   const data = useMemo(() => {
     if (!query.data) return undefined
     const profileById = new Map(profiles.map((item) => [item.key, item.data]))

@@ -17,14 +17,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/queries/follow-counts/{key}": {
+    "/api/queries/badge-progress/{key}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["queryFollowCounts"];
+        get: operations["queryBadgeProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/duel-progress/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryDuelProgress"];
         put?: never;
         post?: never;
         delete?: never;
@@ -81,14 +97,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/queries/player-status/{key}": {
+    "/api/queries/notification/{key}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["queryPlayerStatus"];
+        get: operations["queryNotification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/notification-inbox/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryNotificationInbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/player-block/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryPlayerBlock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/player-follow/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryPlayerFollow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/queries/player-popularity/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["queryPlayerPopularity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -145,22 +225,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/queries/progression/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryProgression"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/queries/question-report-thread/{key}": {
         parameters: {
             query?: never;
@@ -169,22 +233,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["queryQuestionReportThread"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/queries/relation/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["queryRelation"];
         put?: never;
         post?: never;
         delete?: never;
@@ -305,14 +353,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/queries/unread-notifications/{key}": {
+    "/api/queries/user-status/{key}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["queryUnreadNotifications"];
+        get: operations["queryUserStatus"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1247,31 +1295,228 @@ export interface components {
         AccountCatalogTermsRequest: {
             version: string;
         };
+        AccountQueryEvent: components["schemas"]["AccountQueryEventSocialProviderLinkedEvent"] | components["schemas"]["AccountQueryEventUserAccountDeletedEvent"] | components["schemas"]["AccountQueryEventUserBirthDateSetEvent"] | components["schemas"]["AccountQueryEventUserLoggedInEvent"] | components["schemas"]["AccountQueryEventUserPremiumGrantedEvent"] | components["schemas"]["AccountQueryEventUserPremiumRevokedEvent"] | components["schemas"]["AccountQueryEventUserRegisteredEvent"] | components["schemas"]["AccountQueryEventUserReinstatedEvent"] | components["schemas"]["AccountQueryEventUserSuspendedEvent"] | components["schemas"]["AccountQueryEventUserTermsAcceptedEvent"];
+        AccountQueryEventSocialProviderLinkedEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SocialProviderLinkedEvent";
+            payload: components["schemas"]["UserEventSocialProviderLinkedEvent"];
+        };
+        AccountQueryEventUserAccountDeletedEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserAccountDeletedEvent";
+            payload: components["schemas"]["UserEventUserAccountDeletedEvent"];
+        };
+        AccountQueryEventUserBirthDateSetEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserBirthDateSetEvent";
+            payload: components["schemas"]["UserEventUserBirthDateSetEvent"];
+        };
+        AccountQueryEventUserLoggedInEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserLoggedInEvent";
+            payload: components["schemas"]["UserEventUserLoggedInEvent"];
+        };
+        AccountQueryEventUserPremiumGrantedEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserPremiumGrantedEvent";
+            payload: components["schemas"]["UserEventUserPremiumGrantedEvent"];
+        };
+        AccountQueryEventUserPremiumRevokedEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserPremiumRevokedEvent";
+            payload: components["schemas"]["UserEventUserPremiumRevokedEvent"];
+        };
+        AccountQueryEventUserRegisteredEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserRegisteredEvent";
+            payload: components["schemas"]["UserEventUserRegisteredEvent"];
+        };
+        AccountQueryEventUserReinstatedEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserReinstatedEvent";
+            payload: components["schemas"]["UserEventUserReinstatedEvent"];
+        };
+        AccountQueryEventUserSuspendedEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserSuspendedEvent";
+            payload: components["schemas"]["UserEventUserSuspendedEvent"];
+        };
+        AccountQueryEventUserTermsAcceptedEvent: {
+            /** @enum {string} */
+            query: "account";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserTermsAcceptedEvent";
+            payload: components["schemas"]["UserEventUserTermsAcceptedEvent"];
+        };
         AccountQueryValue: {
             /** @enum {string} */
             query: "account";
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["AccountResponse"];
+            payload: components["schemas"]["User"];
         };
-        AccountResponse: {
+        BadgeProgress: {
             userId: string;
-            email: string;
-            /** @enum {string} */
-            status: "ACTIVE" | "SUSPENDED" | "DELETED";
-            /** Format: date-time */
-            suspendedUntil: string | null;
-            /** @enum {string|null} */
-            premiumSource: "MANUAL" | "APP_STORE" | "PLAY" | "WEB" | null;
-            /** Format: date-time */
-            premiumUntil: string | null;
-            birthDate: string | null;
-            birthDateRequired: boolean;
-            termsVersion: string | null;
-            termsUpToDate: boolean;
+            /** Format: int32 */
+            humanDuels: number;
+            /** Format: int32 */
+            humanWins: number;
+            /** Format: int32 */
+            currentWinStreak: number;
+            /** Format: int32 */
+            bestWinStreak: number;
+            /** Format: int32 */
+            perfectDuels: number;
+            /** Format: int32 */
+            fastAnswersTotal: number;
+            /** Format: int32 */
+            imageCorrectTotal: number;
+            xpByTopic: {
+                [key: string]: number;
+            };
+            /** Format: int32 */
+            currentDayStreak: number;
+            /** Format: int32 */
+            longestDayStreak: number;
+            /** Format: date */
+            lastActiveDay: string | null;
+            /** Format: int32 */
+            followersGained: number;
+            /** Format: int32 */
+            challengesSent: number;
+            badges: ("FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST_FER" | "DUELIST_BRONZE" | "DUELIST_ARGENT" | "DUELIST_OR" | "DUELIST_PLATINE" | "DUELIST_EMERAUDE" | "DUELIST_DIAMANT" | "WINNER_FER" | "WINNER_BRONZE" | "WINNER_ARGENT" | "WINNER_OR" | "WINNER_PLATINE" | "WINNER_EMERAUDE" | "WINNER_DIAMANT" | "MASTER_FER" | "MASTER_BRONZE" | "MASTER_ARGENT" | "MASTER_OR" | "MASTER_PLATINE" | "MASTER_EMERAUDE" | "MASTER_DIAMANT" | "SERIES_FER" | "SERIES_BRONZE" | "SERIES_ARGENT" | "SERIES_OR" | "SERIES_PLATINE" | "SERIES_EMERAUDE" | "SERIES_DIAMANT" | "ASSIDUITY_FER" | "ASSIDUITY_BRONZE" | "ASSIDUITY_ARGENT" | "ASSIDUITY_OR" | "ASSIDUITY_PLATINE" | "ASSIDUITY_EMERAUDE" | "ASSIDUITY_DIAMANT" | "PRECISION_FER" | "PRECISION_BRONZE" | "PRECISION_ARGENT" | "PRECISION_OR" | "PRECISION_PLATINE" | "PRECISION_EMERAUDE" | "PRECISION_DIAMANT" | "SPEED_FER" | "SPEED_BRONZE" | "SPEED_ARGENT" | "SPEED_OR" | "SPEED_PLATINE" | "SPEED_EMERAUDE" | "SPEED_DIAMANT" | "VISION_FER" | "VISION_BRONZE" | "VISION_ARGENT" | "VISION_OR" | "VISION_PLATINE" | "VISION_EMERAUDE" | "VISION_DIAMANT" | "SOCIAL_FER" | "SOCIAL_BRONZE" | "SOCIAL_ARGENT" | "SOCIAL_OR" | "SOCIAL_PLATINE" | "SOCIAL_EMERAUDE" | "SOCIAL_DIAMANT" | "CHALLENGES_FER" | "CHALLENGES_BRONZE" | "CHALLENGES_ARGENT" | "CHALLENGES_OR" | "CHALLENGES_PLATINE" | "CHALLENGES_EMERAUDE" | "CHALLENGES_DIAMANT" | "EXPLORER_FER" | "EXPLORER_BRONZE" | "EXPLORER_ARGENT" | "EXPLORER_OR" | "EXPLORER_PLATINE" | "EXPLORER_EMERAUDE" | "EXPLORER_DIAMANT" | "COLLECTOR_FER" | "COLLECTOR_BRONZE" | "COLLECTOR_ARGENT" | "COLLECTOR_OR" | "COLLECTOR_PLATINE" | "COLLECTOR_EMERAUDE" | "COLLECTOR_DIAMANT")[];
             /** Format: int64 */
             version: number;
+        };
+        BadgeProgressEventBadgeEarnedEvent: {
+            userId: string;
+            /** @enum {string} */
+            badge: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST_FER" | "DUELIST_BRONZE" | "DUELIST_ARGENT" | "DUELIST_OR" | "DUELIST_PLATINE" | "DUELIST_EMERAUDE" | "DUELIST_DIAMANT" | "WINNER_FER" | "WINNER_BRONZE" | "WINNER_ARGENT" | "WINNER_OR" | "WINNER_PLATINE" | "WINNER_EMERAUDE" | "WINNER_DIAMANT" | "MASTER_FER" | "MASTER_BRONZE" | "MASTER_ARGENT" | "MASTER_OR" | "MASTER_PLATINE" | "MASTER_EMERAUDE" | "MASTER_DIAMANT" | "SERIES_FER" | "SERIES_BRONZE" | "SERIES_ARGENT" | "SERIES_OR" | "SERIES_PLATINE" | "SERIES_EMERAUDE" | "SERIES_DIAMANT" | "ASSIDUITY_FER" | "ASSIDUITY_BRONZE" | "ASSIDUITY_ARGENT" | "ASSIDUITY_OR" | "ASSIDUITY_PLATINE" | "ASSIDUITY_EMERAUDE" | "ASSIDUITY_DIAMANT" | "PRECISION_FER" | "PRECISION_BRONZE" | "PRECISION_ARGENT" | "PRECISION_OR" | "PRECISION_PLATINE" | "PRECISION_EMERAUDE" | "PRECISION_DIAMANT" | "SPEED_FER" | "SPEED_BRONZE" | "SPEED_ARGENT" | "SPEED_OR" | "SPEED_PLATINE" | "SPEED_EMERAUDE" | "SPEED_DIAMANT" | "VISION_FER" | "VISION_BRONZE" | "VISION_ARGENT" | "VISION_OR" | "VISION_PLATINE" | "VISION_EMERAUDE" | "VISION_DIAMANT" | "SOCIAL_FER" | "SOCIAL_BRONZE" | "SOCIAL_ARGENT" | "SOCIAL_OR" | "SOCIAL_PLATINE" | "SOCIAL_EMERAUDE" | "SOCIAL_DIAMANT" | "CHALLENGES_FER" | "CHALLENGES_BRONZE" | "CHALLENGES_ARGENT" | "CHALLENGES_OR" | "CHALLENGES_PLATINE" | "CHALLENGES_EMERAUDE" | "CHALLENGES_DIAMANT" | "EXPLORER_FER" | "EXPLORER_BRONZE" | "EXPLORER_ARGENT" | "EXPLORER_OR" | "EXPLORER_PLATINE" | "EXPLORER_EMERAUDE" | "EXPLORER_DIAMANT" | "COLLECTOR_FER" | "COLLECTOR_BRONZE" | "COLLECTOR_ARGENT" | "COLLECTOR_OR" | "COLLECTOR_PLATINE" | "COLLECTOR_EMERAUDE" | "COLLECTOR_DIAMANT";
+            /** Format: date-time */
+            earnedAt: string;
+            gameId: string | null;
+            progress: components["schemas"]["BadgeProgress"] | null;
+        };
+        BadgeProgressEventBadgeProgressChangedEvent: {
+            userId: string;
+            sourceKey: string;
+            progress: components["schemas"]["BadgeProgress"];
+            /** Format: date-time */
+            changedAt: string;
+        };
+        BadgeProgressQueryEvent: components["schemas"]["BadgeProgressQueryEventBadgeEarnedEvent"] | components["schemas"]["BadgeProgressQueryEventBadgeProgressChangedEvent"];
+        BadgeProgressQueryEventBadgeEarnedEvent: {
+            /** @enum {string} */
+            query: "badge-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "BadgeEarnedEvent";
+            payload: components["schemas"]["BadgeProgressEventBadgeEarnedEvent"];
+        };
+        BadgeProgressQueryEventBadgeProgressChangedEvent: {
+            /** @enum {string} */
+            query: "badge-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "BadgeProgressChangedEvent";
+            payload: components["schemas"]["BadgeProgressEventBadgeProgressChangedEvent"];
+        };
+        BadgeProgressQueryValue: {
+            /** @enum {string} */
+            query: "badge-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["BadgeProgress"];
         };
         /** @enum {string} */
         BffErrorType: "urn:joutio:authorization:micahLocked" | "urn:joutio:authorization:premiumRequired" | "urn:joutio:bff:account:invalidDeletionCode" | "urn:joutio:bff:challenge:alreadyPending" | "urn:joutio:bff:challenge:invalidRematch" | "urn:joutio:bff:challenge:opponentDeleted" | "urn:joutio:bff:challenge:opponentSuspended" | "urn:joutio:bff:challenge:quotaExceeded" | "urn:joutio:bff:challenge:rematchNotAllowed" | "urn:joutio:bff:command:forbidden" | "urn:joutio:bff:command:invalidBody" | "urn:joutio:bff:command:targetGone" | "urn:joutio:bff:command:unknown" | "urn:joutio:bff:media:fileMissing" | "urn:joutio:bff:media:invalidAdminRequest" | "urn:joutio:bff:media:invalidImage" | "urn:joutio:bff:media:notFound" | "urn:joutio:bff:media:notOwner" | "urn:joutio:bff:media:objectNotFound" | "urn:joutio:bff:media:quotaExceeded" | "urn:joutio:bff:media:referenceCheckUnavailable" | "urn:joutio:bff:media:referenced" | "urn:joutio:bff:media:rightsNotDeclared" | "urn:joutio:bff:media:storageUnavailable" | "urn:joutio:bff:media:tooLarge" | "urn:joutio:bff:media:unsupportedFormat" | "urn:joutio:bff:notice:goodFaithRequired" | "urn:joutio:bff:notice:notFound" | "urn:joutio:bff:notice:tooMany" | "urn:joutio:bff:player:unavailable" | "urn:joutio:bff:profile:invalidActivityRange" | "urn:joutio:bff:profile:invalidAvatarOptions" | "urn:joutio:bff:profile:invalidInterests" | "urn:joutio:bff:profile:invalidTitle" | "urn:joutio:bff:profile:titleNotEarned" | "urn:joutio:bff:push:disabled" | "urn:joutio:bff:query:forbidden" | "urn:joutio:bff:query:notFound" | "urn:joutio:bff:query:unknown" | "urn:joutio:bff:question:invalidRequest" | "urn:joutio:bff:question:quotaExceeded" | "urn:joutio:bff:question:reportNotAllowed" | "urn:joutio:bff:question:reportNotFound" | "urn:joutio:bff:request:invalidParameter" | "urn:joutio:bff:room:alreadyOpenOnTopic" | "urn:joutio:bff:room:quotaExceeded" | "urn:joutio:bff:topic:overQuota" | "urn:joutio:bff:topic:quotaExceeded" | "urn:joutio:bff:upstream:timeout" | "urn:joutio:bff:user:invalidSuspension" | "urn:joutio:bff:user:protectedAccount" | "urn:joutio:bff:user:reportNotAllowed" | "urn:joutio:bff:userReport:targetDeleted";
@@ -1319,6 +1564,64 @@ export interface components {
             };
             imageAlt: string;
         };
+        DuelProgress: {
+            userId: string;
+            /** Format: int32 */
+            rating: number;
+            /** Format: int32 */
+            peakRating: number;
+            /** Format: int32 */
+            ratedGames: number;
+            /** Format: int32 */
+            wins: number;
+            /** Format: int32 */
+            draws: number;
+            /** Format: int32 */
+            losses: number;
+            /** Format: int32 */
+            currentWinStreak: number;
+            /** Format: int32 */
+            bestWinStreak: number;
+            /** Format: int32 */
+            bestScore: number;
+            /** Format: int64 */
+            version: number;
+        };
+        DuelProgressEventDuelProgressChangedEvent: {
+            userId: string;
+            gameId: string;
+            opponentId: string;
+            /** Format: date */
+            day: string;
+            progress: components["schemas"]["DuelProgress"];
+            /** Format: int32 */
+            ratingDelta: number;
+            rated: boolean;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        DuelProgressQueryEvent: components["schemas"]["DuelProgressQueryEventDuelProgressChangedEvent"];
+        DuelProgressQueryEventDuelProgressChangedEvent: {
+            /** @enum {string} */
+            query: "duel-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "DuelProgressChangedEvent";
+            payload: components["schemas"]["DuelProgressEventDuelProgressChangedEvent"];
+        };
+        DuelProgressQueryValue: {
+            /** @enum {string} */
+            query: "duel-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["DuelProgress"];
+        };
         ExceptionResponse: {
             type: string;
             /** @enum {string} */
@@ -1333,23 +1636,6 @@ export interface components {
             /** Format: int32 */
             status: number;
             path: string;
-        };
-        FollowCountsQueryValue: {
-            /** @enum {string} */
-            query: "follow-counts";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["FollowCountsResponse"];
-        };
-        FollowCountsResponse: {
-            userId: string;
-            /** Format: int64 */
-            following: number;
-            /** Format: int64 */
-            followers: number;
-            /** Format: int64 */
-            version: number;
         };
         Game: {
             gameId: string;
@@ -1654,15 +1940,7 @@ export interface components {
             };
             imageAlt: string | null;
         };
-        GameRewardQueryValue: {
-            /** @enum {string} */
-            query: "game-reward";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["GameRewardResponse"];
-        };
-        GameRewardResponse: {
+        GameReward: {
             gameId: string;
             userId: string;
             /** Format: int32 */
@@ -1675,19 +1953,45 @@ export interface components {
             eloDelta: number;
             rated: boolean;
             /** Format: int32 */
-            opponentRating: number | null;
-            /** Format: int32 */
-            opponentEloDelta: number;
-            opponentRated: boolean;
-            /** Format: int32 */
             topicXp: number;
             /** Format: int32 */
-            peakRating: number;
+            peakRating: number | null;
             /** Format: int32 */
             ratedGames: number;
-            badges: components["schemas"]["ProgressionResponseBadgeResponse"][];
+            badges: ("FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST_FER" | "DUELIST_BRONZE" | "DUELIST_ARGENT" | "DUELIST_OR" | "DUELIST_PLATINE" | "DUELIST_EMERAUDE" | "DUELIST_DIAMANT" | "WINNER_FER" | "WINNER_BRONZE" | "WINNER_ARGENT" | "WINNER_OR" | "WINNER_PLATINE" | "WINNER_EMERAUDE" | "WINNER_DIAMANT" | "MASTER_FER" | "MASTER_BRONZE" | "MASTER_ARGENT" | "MASTER_OR" | "MASTER_PLATINE" | "MASTER_EMERAUDE" | "MASTER_DIAMANT" | "SERIES_FER" | "SERIES_BRONZE" | "SERIES_ARGENT" | "SERIES_OR" | "SERIES_PLATINE" | "SERIES_EMERAUDE" | "SERIES_DIAMANT" | "ASSIDUITY_FER" | "ASSIDUITY_BRONZE" | "ASSIDUITY_ARGENT" | "ASSIDUITY_OR" | "ASSIDUITY_PLATINE" | "ASSIDUITY_EMERAUDE" | "ASSIDUITY_DIAMANT" | "PRECISION_FER" | "PRECISION_BRONZE" | "PRECISION_ARGENT" | "PRECISION_OR" | "PRECISION_PLATINE" | "PRECISION_EMERAUDE" | "PRECISION_DIAMANT" | "SPEED_FER" | "SPEED_BRONZE" | "SPEED_ARGENT" | "SPEED_OR" | "SPEED_PLATINE" | "SPEED_EMERAUDE" | "SPEED_DIAMANT" | "VISION_FER" | "VISION_BRONZE" | "VISION_ARGENT" | "VISION_OR" | "VISION_PLATINE" | "VISION_EMERAUDE" | "VISION_DIAMANT" | "SOCIAL_FER" | "SOCIAL_BRONZE" | "SOCIAL_ARGENT" | "SOCIAL_OR" | "SOCIAL_PLATINE" | "SOCIAL_EMERAUDE" | "SOCIAL_DIAMANT" | "CHALLENGES_FER" | "CHALLENGES_BRONZE" | "CHALLENGES_ARGENT" | "CHALLENGES_OR" | "CHALLENGES_PLATINE" | "CHALLENGES_EMERAUDE" | "CHALLENGES_DIAMANT" | "EXPLORER_FER" | "EXPLORER_BRONZE" | "EXPLORER_ARGENT" | "EXPLORER_OR" | "EXPLORER_PLATINE" | "EXPLORER_EMERAUDE" | "EXPLORER_DIAMANT" | "COLLECTOR_FER" | "COLLECTOR_BRONZE" | "COLLECTOR_ARGENT" | "COLLECTOR_OR" | "COLLECTOR_PLATINE" | "COLLECTOR_EMERAUDE" | "COLLECTOR_DIAMANT")[];
             /** Format: int64 */
             version: number;
+        };
+        GameRewardEventGameRewardChangedEvent: {
+            userId: string;
+            gameId: string;
+            /** @enum {string} */
+            source: "XP" | "DUEL" | "BADGE";
+            reward: components["schemas"]["GameReward"];
+            /** Format: date-time */
+            changedAt: string;
+        };
+        GameRewardQueryEvent: components["schemas"]["GameRewardQueryEventGameRewardChangedEvent"];
+        GameRewardQueryEventGameRewardChangedEvent: {
+            /** @enum {string} */
+            query: "game-reward";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GameRewardChangedEvent";
+            payload: components["schemas"]["GameRewardEventGameRewardChangedEvent"];
+        };
+        GameRewardQueryValue: {
+            /** @enum {string} */
+            query: "game-reward";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["GameReward"];
         };
         GameRound: {
             /** @enum {string} */
@@ -1884,6 +2188,24 @@ export interface components {
             version: number;
             payload: components["schemas"]["Matchmaking"];
         };
+        Notification: {
+            notificationId: string;
+            userId: string;
+            /** @enum {string} */
+            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "ROOM_ACCEPTED" | "WIZZ" | "QUESTION_REPORTED" | "TOPIC_DRAFTED" | "ACCOUNT_SUSPENDED";
+            actorId: string | null;
+            sourceId: string | null;
+            topicId: string | null;
+            gameId: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: date-time */
+            readAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            version: number;
+        };
         NotificationCatalogNotificationCommandRequest: {
             notificationId: string;
         };
@@ -1891,6 +2213,369 @@ export interface components {
             /** @enum {string} */
             category: "FOLLOW" | "ROOM" | "REMATCH" | "QUESTION" | "ACCOUNT";
             enabled: boolean;
+        };
+        NotificationEventNotificationCreatedEvent: {
+            notificationId: string;
+            userId: string;
+            /** @enum {string} */
+            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "ROOM_ACCEPTED" | "WIZZ" | "QUESTION_REPORTED" | "TOPIC_DRAFTED" | "ACCOUNT_SUSPENDED";
+            actorId: string | null;
+            actorPseudonym: string | null;
+            sourceId: string | null;
+            topicId: string | null;
+            gameId: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            notification: components["schemas"]["Notification"];
+        };
+        NotificationEventNotificationDeletedEvent: {
+            notificationId: string;
+            userId: string;
+            /** Format: date-time */
+            deletedAt: string;
+        };
+        NotificationEventNotificationExpiredEvent: {
+            notificationId: string;
+            userId: string;
+            /** Format: date-time */
+            expiredAt: string;
+            notification: components["schemas"]["Notification"];
+        };
+        NotificationEventNotificationGameAttachedEvent: {
+            notificationId: string;
+            userId: string;
+            gameId: string;
+            notification: components["schemas"]["Notification"];
+        };
+        NotificationEventNotificationReadEvent: {
+            notificationId: string;
+            userId: string;
+            /** Format: date-time */
+            readAt: string;
+            notification: components["schemas"]["Notification"];
+        };
+        NotificationEventNotificationUnreadEvent: {
+            notificationId: string;
+            userId: string;
+            /** Format: date-time */
+            unreadAt: string;
+            notification: components["schemas"]["Notification"];
+        };
+        NotificationInbox: {
+            userId: string;
+            /** Format: int32 */
+            unread: number;
+            /** Format: int64 */
+            version: number;
+        };
+        NotificationInboxEventNotificationInboxChangedEvent: {
+            userId: string;
+            notificationId: string;
+            unread: boolean;
+            inbox: components["schemas"]["NotificationInbox"];
+            /** Format: date-time */
+            changedAt: string;
+        };
+        NotificationInboxQueryEvent: components["schemas"]["NotificationInboxQueryEventNotificationInboxChangedEvent"];
+        NotificationInboxQueryEventNotificationInboxChangedEvent: {
+            /** @enum {string} */
+            query: "notification-inbox";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "NotificationInboxChangedEvent";
+            payload: components["schemas"]["NotificationInboxEventNotificationInboxChangedEvent"];
+        };
+        NotificationInboxQueryValue: {
+            /** @enum {string} */
+            query: "notification-inbox";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["NotificationInbox"];
+        };
+        NotificationQueryEvent: components["schemas"]["NotificationQueryEventNotificationCreatedEvent"] | components["schemas"]["NotificationQueryEventNotificationDeletedEvent"] | components["schemas"]["NotificationQueryEventNotificationExpiredEvent"] | components["schemas"]["NotificationQueryEventNotificationGameAttachedEvent"] | components["schemas"]["NotificationQueryEventNotificationReadEvent"] | components["schemas"]["NotificationQueryEventNotificationUnreadEvent"];
+        NotificationQueryEventNotificationCreatedEvent: {
+            /** @enum {string} */
+            query: "notification";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "NotificationCreatedEvent";
+            payload: components["schemas"]["NotificationEventNotificationCreatedEvent"];
+        };
+        NotificationQueryEventNotificationDeletedEvent: {
+            /** @enum {string} */
+            query: "notification";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "NotificationDeletedEvent";
+            payload: components["schemas"]["NotificationEventNotificationDeletedEvent"];
+        };
+        NotificationQueryEventNotificationExpiredEvent: {
+            /** @enum {string} */
+            query: "notification";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "NotificationExpiredEvent";
+            payload: components["schemas"]["NotificationEventNotificationExpiredEvent"];
+        };
+        NotificationQueryEventNotificationGameAttachedEvent: {
+            /** @enum {string} */
+            query: "notification";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "NotificationGameAttachedEvent";
+            payload: components["schemas"]["NotificationEventNotificationGameAttachedEvent"];
+        };
+        NotificationQueryEventNotificationReadEvent: {
+            /** @enum {string} */
+            query: "notification";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "NotificationReadEvent";
+            payload: components["schemas"]["NotificationEventNotificationReadEvent"];
+        };
+        NotificationQueryEventNotificationUnreadEvent: {
+            /** @enum {string} */
+            query: "notification";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "NotificationUnreadEvent";
+            payload: components["schemas"]["NotificationEventNotificationUnreadEvent"];
+        };
+        NotificationQueryValue: {
+            /** @enum {string} */
+            query: "notification";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["Notification"];
+        };
+        PlayerBlock: {
+            blockId: string;
+            blockerId: string;
+            blockedId: string;
+            blocked: boolean;
+            /** Format: date-time */
+            changedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        PlayerBlockEventPlayerBlockedEvent: {
+            blockerId: string;
+            blockedId: string;
+            /** Format: date-time */
+            blockedAt: string;
+        };
+        PlayerBlockEventPlayerUnblockedEvent: {
+            blockerId: string;
+            blockedId: string;
+            /** Format: date-time */
+            unblockedAt: string;
+        };
+        PlayerBlockQueryEvent: components["schemas"]["PlayerBlockQueryEventPlayerBlockedEvent"] | components["schemas"]["PlayerBlockQueryEventPlayerUnblockedEvent"];
+        PlayerBlockQueryEventPlayerBlockedEvent: {
+            /** @enum {string} */
+            query: "player-block";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PlayerBlockedEvent";
+            payload: components["schemas"]["PlayerBlockEventPlayerBlockedEvent"];
+        };
+        PlayerBlockQueryEventPlayerUnblockedEvent: {
+            /** @enum {string} */
+            query: "player-block";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PlayerUnblockedEvent";
+            payload: components["schemas"]["PlayerBlockEventPlayerUnblockedEvent"];
+        };
+        PlayerBlockQueryValue: {
+            /** @enum {string} */
+            query: "player-block";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["PlayerBlock"];
+        };
+        PlayerFollow: {
+            followId: string;
+            followerId: string;
+            followedId: string;
+            followed: boolean;
+            /** Format: date-time */
+            changedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
+        PlayerFollowEventPlayerFollowedEvent: {
+            followerId: string;
+            followedId: string;
+            /** Format: date-time */
+            followedAt: string;
+        };
+        PlayerFollowEventPlayerUnfollowedEvent: {
+            followerId: string;
+            followedId: string;
+            /** Format: date-time */
+            unfollowedAt: string;
+        };
+        PlayerFollowQueryEvent: components["schemas"]["PlayerFollowQueryEventPlayerFollowedEvent"] | components["schemas"]["PlayerFollowQueryEventPlayerUnfollowedEvent"];
+        PlayerFollowQueryEventPlayerFollowedEvent: {
+            /** @enum {string} */
+            query: "player-follow";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PlayerFollowedEvent";
+            payload: components["schemas"]["PlayerFollowEventPlayerFollowedEvent"];
+        };
+        PlayerFollowQueryEventPlayerUnfollowedEvent: {
+            /** @enum {string} */
+            query: "player-follow";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PlayerUnfollowedEvent";
+            payload: components["schemas"]["PlayerFollowEventPlayerUnfollowedEvent"];
+        };
+        PlayerFollowQueryValue: {
+            /** @enum {string} */
+            query: "player-follow";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["PlayerFollow"];
+        };
+        PlayerPopularity: {
+            userId: string;
+            /** Format: int32 */
+            followers: number;
+            /** Format: int32 */
+            following: number;
+            /** Format: int64 */
+            version: number;
+        };
+        PlayerPopularityEventPlayerPopularityChangedEvent: {
+            userId: string;
+            /** @enum {string} */
+            source: "FOLLOWER" | "FOLLOWING";
+            sourceId: string;
+            counted: boolean;
+            /** Format: int32 */
+            followers: number;
+            /** Format: int32 */
+            following: number;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        PlayerPopularityQueryEvent: components["schemas"]["PlayerPopularityQueryEventPlayerPopularityChangedEvent"];
+        PlayerPopularityQueryEventPlayerPopularityChangedEvent: {
+            /** @enum {string} */
+            query: "player-popularity";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PlayerPopularityChangedEvent";
+            payload: components["schemas"]["PlayerPopularityEventPlayerPopularityChangedEvent"];
+        };
+        PlayerPopularityQueryValue: {
+            /** @enum {string} */
+            query: "player-popularity";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["PlayerPopularity"];
+        };
+        PlayerPresence: {
+            userId: string;
+            /** @enum {string} */
+            status: "ONLINE" | "IN_GAME" | "OFFLINE";
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        PlayerProfile: {
+            userId: string;
+            pseudonym: string;
+            avatarOptions: string | null;
+            bio: string | null;
+            country: string | null;
+            bannerUrl: string | null;
+            equippedTitle: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        PlayerProfileEventPlayerProfileChangedEvent: {
+            userId: string;
+            profile: components["schemas"]["PlayerProfile"];
+            /** Format: date-time */
+            changedAt: string;
+        };
+        PlayerProfileEventPlayerProfileCreatedEvent: {
+            userId: string;
+            profile: components["schemas"]["PlayerProfile"];
+            /** Format: date-time */
+            createdAt: string;
         };
         PlayerProfilePatch: {
             pseudonym: string | null;
@@ -1904,25 +2589,28 @@ export interface components {
             /** Format: int32 */
             rating: number;
         };
-        PlayerStatusQueryValue: {
-            /** @enum {string} */
-            query: "player-status";
-            key: string;
+        PlayerRewards: {
+            userId: string;
+            rewards: components["schemas"]["RewardGrant"][];
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["PlayerStatusResponse"];
         };
-        PlayerStatusResponse: {
+        PlayerSettings: {
             userId: string;
             /** @enum {string} */
-            status: "ACTIVE" | "SUSPENDED" | "DELETED";
+            language: "fr" | "en";
+            interests: string[];
+            autoTrainOnTimeout: boolean;
             /** Format: date-time */
-            suspendedUntil: string | null;
-            premium: boolean;
-            /** Format: date-time */
-            premiumUntil: string | null;
+            onboardingCompletedAt: string | null;
             /** Format: int64 */
             version: number;
+        };
+        PlayerSettingsEventPlayerSettingsChangedEvent: {
+            userId: string;
+            settings: components["schemas"]["PlayerSettings"];
+            /** Format: date-time */
+            changedAt: string;
         };
         PresenceQueryValue: {
             /** @enum {string} */
@@ -1930,16 +2618,7 @@ export interface components {
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["PresenceResponse"];
-        };
-        PresenceResponse: {
-            userId: string;
-            /** @enum {string} */
-            status: "ONLINE" | "IN_GAME" | "OFFLINE";
-            /** Format: date-time */
-            lastSeenAt: string | null;
-            /** Format: int64 */
-            version: number;
+            payload: components["schemas"]["PlayerPresence"];
         };
         ProfileCatalogEditSettingsRequest: {
             /** @enum {string|null} */
@@ -1950,24 +2629,54 @@ export interface components {
         ProfileCatalogPlayerRequest: {
             userId: string;
         };
+        ProfileQueryEvent: components["schemas"]["ProfileQueryEventPlayerProfileChangedEvent"] | components["schemas"]["ProfileQueryEventPlayerProfileCreatedEvent"];
+        ProfileQueryEventPlayerProfileChangedEvent: {
+            /** @enum {string} */
+            query: "profile";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PlayerProfileChangedEvent";
+            payload: components["schemas"]["PlayerProfileEventPlayerProfileChangedEvent"];
+        };
+        ProfileQueryEventPlayerProfileCreatedEvent: {
+            /** @enum {string} */
+            query: "profile";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PlayerProfileCreatedEvent";
+            payload: components["schemas"]["PlayerProfileEventPlayerProfileCreatedEvent"];
+        };
         ProfileQueryValue: {
             /** @enum {string} */
             query: "profile";
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["ProfileResponse"];
+            payload: components["schemas"]["PlayerProfile"];
         };
-        ProfileResponse: {
-            userId: string;
-            pseudonym: string;
-            avatarOptions: string | null;
-            country: string | null;
-            bio: string | null;
-            bannerUrl: string | null;
-            equippedTitle: string | null;
+        ProfileSettingsQueryEvent: components["schemas"]["ProfileSettingsQueryEventPlayerSettingsChangedEvent"];
+        ProfileSettingsQueryEventPlayerSettingsChangedEvent: {
+            /** @enum {string} */
+            query: "profile-settings";
+            key: string;
             /** Format: int64 */
             version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "PlayerSettingsChangedEvent";
+            payload: components["schemas"]["PlayerSettingsEventPlayerSettingsChangedEvent"];
         };
         ProfileSettingsQueryValue: {
             /** @enum {string} */
@@ -1975,57 +2684,7 @@ export interface components {
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["ProfileSettingsResponse"];
-        };
-        ProfileSettingsResponse: {
-            userId: string;
-            /** @enum {string} */
-            language: "fr" | "en";
-            interests: string[];
-            autoTrainOnTimeout: boolean;
-            onboardingCompleted: boolean;
-            /** Format: int64 */
-            version: number;
-        };
-        ProgressionQueryValue: {
-            /** @enum {string} */
-            query: "progression";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["ProgressionResponse"];
-        };
-        ProgressionResponse: {
-            userId: string;
-            /** Format: int32 */
-            rating: number;
-            /** Format: int32 */
-            peakRating: number;
-            /** Format: int32 */
-            ratedGames: number;
-            badges: components["schemas"]["ProgressionResponseBadgeResponse"][];
-            /** Format: int32 */
-            gamesPlayed: number;
-            /** Format: int32 */
-            wins: number;
-            /** Format: int32 */
-            losses: number;
-            /** Format: int32 */
-            draws: number;
-            /** Format: int32 */
-            bestScore: number;
-            /** Format: int32 */
-            currentWinStreak: number;
-            /** Format: int32 */
-            bestWinStreak: number;
-            /** Format: int64 */
-            version: number;
-        };
-        ProgressionResponseBadgeResponse: {
-            code: string;
-            label: string;
-            family: string;
-            tier: string;
+            payload: components["schemas"]["PlayerSettings"];
         };
         QuestionContentRequest: {
             /** @enum {string} */
@@ -2181,22 +2840,37 @@ export interface components {
                 [key: string]: string;
             };
         };
-        RelationQueryValue: {
+        RewardGrant: {
             /** @enum {string} */
-            query: "relation";
+            code: "MICAH_AVATAR";
+            /** @enum {string} */
+            source: "BADGE";
+            /** Format: date-time */
+            unlockedAt: string;
+        };
+        RewardProgressEventRewardGrantedEvent: {
+            userId: string;
+            /** @enum {string} */
+            rewardCode: "MICAH_AVATAR";
+            /** @enum {string} */
+            source: "BADGE";
+            /** Format: date-time */
+            unlockedAt: string;
+            rewards: components["schemas"]["PlayerRewards"] | null;
+        };
+        RewardsQueryEvent: components["schemas"]["RewardsQueryEventRewardGrantedEvent"];
+        RewardsQueryEventRewardGrantedEvent: {
+            /** @enum {string} */
+            query: "rewards";
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["RelationResponse"];
-        };
-        RelationResponse: {
-            viewerId: string;
-            targetId: string;
-            following: boolean;
-            blocked: boolean;
-            blockedBy: boolean;
-            /** Format: int64 */
-            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "RewardGrantedEvent";
+            payload: components["schemas"]["RewardProgressEventRewardGrantedEvent"];
         };
         RewardsQueryValue: {
             /** @enum {string} */
@@ -2204,24 +2878,7 @@ export interface components {
             key: string;
             /** Format: int64 */
             version: number;
-            payload: components["schemas"]["RewardsResponse"];
-        };
-        RewardsResponse: {
-            userId: string;
-            rewards: components["schemas"]["RewardsResponseRewardResponse"][];
-            /** Format: int64 */
-            version: number;
-        };
-        RewardsResponseRewardResponse: {
-            code: string;
-            unlocked: boolean;
-            /** Format: date-time */
-            unlockedAt: string | null;
-            source: string | null;
-            badgeCode: string;
-            badgeLabel: string;
-            /** Format: int32 */
-            target: number;
+            payload: components["schemas"]["PlayerRewards"];
         };
         Room: {
             roomId: string;
@@ -3001,15 +3658,7 @@ export interface components {
             version: number;
             payload: components["schemas"]["TopicPopularity"];
         };
-        TopicProgressQueryValue: {
-            /** @enum {string} */
-            query: "topic-progress";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["TopicProgressResponse"];
-        };
-        TopicProgressResponse: {
+        TopicProgress: {
             userId: string;
             topicId: string;
             /** Format: int32 */
@@ -3018,6 +3667,64 @@ export interface components {
             games: number;
             /** Format: int64 */
             version: number;
+        };
+        TopicProgressEventMasteryTierReachedEvent: {
+            userId: string;
+            topicId: string;
+            /** @enum {string} */
+            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            /** Format: date-time */
+            reachedAt: string;
+            progress: components["schemas"]["TopicProgress"];
+        };
+        TopicProgressEventTopicProgressChangedEvent: {
+            userId: string;
+            topicId: string;
+            gameId: string;
+            /** Format: int32 */
+            gameXp: number;
+            /** Format: int32 */
+            gameScore: number;
+            won: boolean;
+            botGame: boolean;
+            progress: components["schemas"]["TopicProgress"];
+            /** Format: date-time */
+            changedAt: string;
+        };
+        TopicProgressQueryEvent: components["schemas"]["TopicProgressQueryEventMasteryTierReachedEvent"] | components["schemas"]["TopicProgressQueryEventTopicProgressChangedEvent"];
+        TopicProgressQueryEventMasteryTierReachedEvent: {
+            /** @enum {string} */
+            query: "topic-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MasteryTierReachedEvent";
+            payload: components["schemas"]["TopicProgressEventMasteryTierReachedEvent"];
+        };
+        TopicProgressQueryEventTopicProgressChangedEvent: {
+            /** @enum {string} */
+            query: "topic-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TopicProgressChangedEvent";
+            payload: components["schemas"]["TopicProgressEventTopicProgressChangedEvent"];
+        };
+        TopicProgressQueryValue: {
+            /** @enum {string} */
+            query: "topic-progress";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["TopicProgress"];
         };
         TopicQueryEvent: components["schemas"]["TopicQueryEventTopicCreatedEvent"] | components["schemas"]["TopicQueryEventTopicDeletedEvent"] | components["schemas"]["TopicQueryEventTopicEditedEvent"] | components["schemas"]["TopicQueryEventTopicMemberRemovedEvent"] | components["schemas"]["TopicQueryEventTopicMemberSetEvent"] | components["schemas"]["TopicQueryEventTopicStatusChangedEvent"] | components["schemas"]["TopicQueryEventTopicUnpublishedAfterAccountDeletionEvent"];
         TopicQueryEventTopicCreatedEvent: {
@@ -3119,20 +3826,116 @@ export interface components {
             version: number;
             payload: components["schemas"]["Topic"];
         };
-        UnreadNotificationsQueryValue: {
-            /** @enum {string} */
-            query: "unread-notifications";
-            key: string;
-            /** Format: int64 */
-            version: number;
-            payload: components["schemas"]["UnreadNotificationsResponse"];
-        };
-        UnreadNotificationsResponse: {
+        User: {
             userId: string;
-            /** Format: int64 */
-            count: number;
+            email: string;
+            linkedSocialAccounts: ("GOOGLE" | "FACEBOOK" | "TWITTER" | "GITHUB" | "LINKEDIN")[];
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED" | "DELETED";
+            suspension: components["schemas"]["UserSuspension"] | null;
+            premium: components["schemas"]["UserPremium"] | null;
+            /** Format: date */
+            birthDate: string | null;
+            termsVersion: string | null;
+            /** Format: date-time */
+            termsAcceptedAt: string | null;
             /** Format: int64 */
             version: number;
+        };
+        UserEventSocialProviderLinkedEvent: {
+            userId: string;
+            /** @enum {string} */
+            provider: "GOOGLE" | "FACEBOOK" | "TWITTER" | "GITHUB" | "LINKEDIN";
+            /** Format: date-time */
+            linkedAt: string;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserAccountDeletedEvent: {
+            userId: string;
+            deletionId: string;
+            /** Format: date-time */
+            deletedAt: string;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserBirthDateSetEvent: {
+            userId: string;
+            /** Format: date */
+            birthDate: string;
+            setBy: string;
+            /** Format: date-time */
+            setAt: string;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserLoggedInEvent: {
+            userId: string;
+            /** Format: date-time */
+            loggedInAt: string;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserPremiumGrantedEvent: {
+            userId: string;
+            /** @enum {string} */
+            source: "MANUAL" | "APP_STORE" | "PLAY" | "WEB";
+            /** Format: date-time */
+            premiumUntil: string | null;
+            grantedBy: string;
+            /** Format: date-time */
+            grantedAt: string;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserPremiumRevokedEvent: {
+            userId: string;
+            /** @enum {string} */
+            source: "MANUAL" | "APP_STORE" | "PLAY" | "WEB";
+            note: string | null;
+            revokedBy: string;
+            /** Format: date-time */
+            revokedAt: string;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserRegisteredEvent: {
+            userId: string;
+            email: string;
+            /** @enum {string|null} */
+            provider: "GOOGLE" | "FACEBOOK" | "TWITTER" | "GITHUB" | "LINKEDIN" | null;
+            /** Format: date-time */
+            createdAt: string;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserReinstatedEvent: {
+            userId: string;
+            email: string;
+            suspensionId: string | null;
+            /** @enum {string} */
+            reason: "MANUAL" | "EXPIRED";
+            note: string | null;
+            reinstatedBy: string;
+            /** Format: date-time */
+            reinstatedAt: string;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserSuspendedEvent: {
+            userId: string;
+            email: string;
+            suspensionId: string;
+            /** @enum {string} */
+            reason: "HARASSMENT" | "HATE_SPEECH" | "THREATS" | "IMPERSONATION" | "PRIVACY_VIOLATION" | "INAPPROPRIATE_CONTENT" | "SPAM" | "COPYRIGHT" | "CHEATING" | "EXPLOIT_ABUSE" | "MULTIPLE_ACCOUNTS" | "TERMS_VIOLATION" | "MINOR_SAFETY" | "FRAUD" | "OTHER";
+            note: string | null;
+            suspendedBy: string;
+            /** Format: date-time */
+            suspendedAt: string;
+            /** Format: date-time */
+            suspendedUntil: string | null;
+            user: components["schemas"]["User"];
+        };
+        UserEventUserTermsAcceptedEvent: {
+            userId: string;
+            version: string;
+            /** Format: date-time */
+            acceptedAt: string;
+            user: components["schemas"]["User"];
         };
         UserModerationCatalogGrantPremiumRequest: {
             userId: string;
@@ -3163,11 +3966,97 @@ export interface components {
             durationHours: number | null;
             permanent: boolean;
         };
+        UserPremium: {
+            /** @enum {string} */
+            source: "MANUAL" | "APP_STORE" | "PLAY" | "WEB";
+            /** Format: date-time */
+            premiumUntil: string | null;
+            grantedBy: string | null;
+            /** Format: date-time */
+            grantedAt: string | null;
+        };
         UserReportServiceReportPlayerRequest: {
             userId: string;
             reasons: ("HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER")[];
             comment: string | null;
             gameId: string | null;
+        };
+        UserStatus: {
+            userId: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED" | "DELETED";
+            /** Format: date-time */
+            suspendedUntil: string | null;
+            premium: boolean;
+            /** Format: date-time */
+            premiumUntil: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        UserStatusEventUserStatusChangedEvent: {
+            userId: string;
+            userStatus: components["schemas"]["UserStatus"];
+            /** Format: int64 */
+            accountVersion: number;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        UserStatusEventUserStatusDeletedEvent: {
+            userId: string;
+            /** Format: date-time */
+            deletedAt: string;
+        };
+        UserStatusQueryEvent: components["schemas"]["UserStatusQueryEventUserStatusChangedEvent"] | components["schemas"]["UserStatusQueryEventUserStatusDeletedEvent"];
+        UserStatusQueryEventUserStatusChangedEvent: {
+            /** @enum {string} */
+            query: "user-status";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserStatusChangedEvent";
+            payload: components["schemas"]["UserStatusEventUserStatusChangedEvent"];
+        };
+        UserStatusQueryEventUserStatusDeletedEvent: {
+            /** @enum {string} */
+            query: "user-status";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "UserStatusDeletedEvent";
+            payload: components["schemas"]["UserStatusEventUserStatusDeletedEvent"];
+        };
+        UserStatusQueryValue: {
+            /** @enum {string} */
+            query: "user-status";
+            key: string;
+            /** Format: int64 */
+            version: number;
+            payload: components["schemas"]["UserStatus"];
+        };
+        UserSuspension: {
+            suspensionId: string;
+            /** @enum {string} */
+            reason: "HARASSMENT" | "HATE_SPEECH" | "THREATS" | "IMPERSONATION" | "PRIVACY_VIOLATION" | "INAPPROPRIATE_CONTENT" | "SPAM" | "COPYRIGHT" | "CHEATING" | "EXPLOIT_ABUSE" | "MULTIPLE_ACCOUNTS" | "TERMS_VIOLATION" | "MINOR_SAFETY" | "FRAUD" | "OTHER";
+            note: string | null;
+            suspendedBy: string;
+            /** Format: date-time */
+            suspendedAt: string;
+            /** Format: date-time */
+            suspendedUntil: string | null;
+            /** Format: date-time */
+            reinstatedAt: string | null;
+            reinstatedBy: string | null;
+            /** @enum {string|null} */
+            reinstatementReason: "MANUAL" | "EXPIRED" | null;
+            reinstatementNote: string | null;
         };
     };
     responses: never;
@@ -3209,7 +4098,7 @@ export interface operations {
             };
         };
     };
-    queryFollowCounts: {
+    queryBadgeProgress: {
         parameters: {
             query?: never;
             header?: never;
@@ -3226,7 +4115,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FollowCountsQueryValue"];
+                    "application/json": components["schemas"]["BadgeProgressQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryDuelProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuelProgressQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -3333,7 +4253,7 @@ export interface operations {
             };
         };
     };
-    queryPlayerStatus: {
+    queryNotification: {
         parameters: {
             query?: never;
             header?: never;
@@ -3350,7 +4270,131 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlayerStatusQueryValue"];
+                    "application/json": components["schemas"]["NotificationQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryNotificationInbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationInboxQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryPlayerBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerBlockQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryPlayerFollow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerFollowQueryValue"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    queryPlayerPopularity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Valeur courante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerPopularityQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -3457,37 +4501,6 @@ export interface operations {
             };
         };
     };
-    queryProgression: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProgressionQueryValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
     queryQuestionReportThread: {
         parameters: {
             query?: never;
@@ -3506,37 +4519,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuestionReportThreadQueryValue"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    queryRelation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Valeur courante */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RelationQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -3767,7 +4749,7 @@ export interface operations {
             };
         };
     };
-    queryUnreadNotifications: {
+    queryUserStatus: {
         parameters: {
             query?: never;
             header?: never;
@@ -3784,7 +4766,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UnreadNotificationsQueryValue"];
+                    "application/json": components["schemas"]["UserStatusQueryValue"];
                 };
             };
             /** @description Problème RFC 7807 */

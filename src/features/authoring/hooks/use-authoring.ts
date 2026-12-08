@@ -5,7 +5,7 @@ import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import type { PageResponse } from '../../../core/types/common.js'
 import { isPremiumAt } from '../../profile/domain/player-resources.js'
-import { playerStatusQuery, profileQuery } from '../../profile/query/catalog.js'
+import { userStatusQuery, profileQuery } from '../../profile/query/catalog.js'
 import { cardOf } from '../../topics/domain/topic-card.js'
 import { topicPermissions } from '../../topics/domain/topic-permissions.js'
 import { roleIn } from '../../topics/domain/topic-resource.js'
@@ -71,7 +71,7 @@ export function useCreatedTopics(userId: string | undefined) {
 export function useWorkshopTodo(userId: string | undefined) {
   const { clock } = useJoutio()
   const memberships = useMyTopics(userId)
-  const status = useJoutioQuery(playerStatusQuery, userId)
+  const status = useJoutioQuery(userStatusQuery, userId)
   const premium = status.data ? isPremiumAt(status.data, clock()) : false
   const managed = useMemo(
     () =>
@@ -161,13 +161,13 @@ export function useReportQueue(topicId: string | undefined, userId: string | und
   return { data, ...statusOf(list) }
 }
 
-/** Équipe d'un sujet : rôles (`topic`), identité (`profile`) et Premium (`player-status`) de chaque membre. */
+/** Équipe d'un sujet : rôles (`topic`), identité (`profile`) et Premium (`user-status`) de chaque membre. */
 export function useTeam(topicId: string | undefined) {
   const { clock } = useJoutio()
   const topic = useJoutioQuery(topicQuery, topicId)
   const ids = useMemo(() => Object.keys(topic.data?.members ?? {}), [topic.data])
   const profiles = useJoutioQueries(profileQuery, ids)
-  const statuses = useJoutioQueries(playerStatusQuery, ids)
+  const statuses = useJoutioQueries(userStatusQuery, ids)
   const data = useMemo<TeamMember[] | undefined>(() => {
     if (!topic.data) return undefined
     const profileById = new Map(profiles.map((item) => [item.key, item.data]))

@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { useJoutio } from '../../../core/runtime/context.js'
-import { profileQuery, progressionQuery } from '../../profile/query/catalog.js'
-import { followCountsQuery } from '../../social/query/catalog.js'
+import { badgeProgressQuery, duelProgressQuery, profileQuery } from '../../profile/query/catalog.js'
+import { playerPopularityQuery } from '../../social/query/catalog.js'
 import { composeMe } from '../domain/me.js'
 import { accountQuery, profileSettingsQuery, rewardsQuery } from '../query/catalog.js'
 import { meQueries } from '../query/queries.js'
@@ -18,42 +18,63 @@ export function useProfileSettings(userId: string | undefined) {
   return useJoutioQuery(profileSettingsQuery, userId)
 }
 
-/** Les récompenses du joueur (`rewards`) : tout le catalogue, débloquées d'abord. */
+/** Les récompenses débloquées du joueur (`rewards`) ; le catalogue entier par `rewardEntriesOf`. */
 export function useRewards(userId: string | undefined) {
   return useJoutioQuery(rewardsQuery, userId)
 }
 
 /**
- * Le compte connecté, composé de ses ressources (compte, profil, réglages, progression, récompenses, compteurs), chacune
- * tenue par ses événements : aucune relecture. `data` : `undefined` tant que l'une manque.
+ * Le compte connecté, composé de ses ressources (compte et ses règles, profil, réglages, duels, badges, récompenses,
+ * popularité), chacune tenue par ses événements : aucune relecture. `data` : `undefined` tant que l'une manque.
  */
 export function useMe(userId: string | undefined) {
-  const { clock } = useJoutio()
+  const { clock, http } = useJoutio()
   const parts = [
     useJoutioQuery(accountQuery, userId),
+    useQuery(meQueries.accountPolicy(http)),
     useJoutioQuery(profileQuery, userId),
     useJoutioQuery(profileSettingsQuery, userId),
-    useJoutioQuery(progressionQuery, userId),
+    useJoutioQuery(duelProgressQuery, userId),
+    useJoutioQuery(badgeProgressQuery, userId),
     useJoutioQuery(rewardsQuery, userId),
-    useJoutioQuery(followCountsQuery, userId),
+    useJoutioQuery(playerPopularityQuery, userId),
   ] as const
-  const [account, profile, settings, progression, rewards, counts] = parts
+  const [account, policy, profile, settings, duels, badges, rewards, popularity] = parts
   const data = useMemo(
     () =>
-      account.data && profile.data && settings.data && progression.data && rewards.data && counts.data
+      account.data &&
+      policy.data &&
+      profile.data &&
+      settings.data &&
+      duels.data &&
+      badges.data &&
+      rewards.data &&
+      popularity.data !== undefined
         ? composeMe(
             {
               account: account.data,
+              policy: policy.data,
               profile: profile.data,
               settings: settings.data,
-              progression: progression.data,
+              duels: duels.data,
+              badges: badges.data,
               rewards: rewards.data,
-              counts: counts.data,
+              popularity: popularity.data,
             },
             clock(),
           )
         : undefined,
-    [account.data, profile.data, settings.data, progression.data, rewards.data, counts.data, clock],
+    [
+      account.data,
+      policy.data,
+      profile.data,
+      settings.data,
+      duels.data,
+      badges.data,
+      rewards.data,
+      popularity.data,
+      clock,
+    ],
   )
   return {
     data,

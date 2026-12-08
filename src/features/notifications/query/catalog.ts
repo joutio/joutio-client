@@ -1,7 +1,11 @@
-import { catalogCommand, catalogResource } from '../../../core/catalog/catalog.js'
+import { catalogCommand, catalogQuery } from '../../../core/catalog/catalog.js'
+import { onNotificationEvent, onNotificationInboxEvent } from '../domain/notification-resource.js'
 
-/** Pastille non lue : ressource unitaire du joueur, valeur entière à chaque changement de son inbox. */
-export const unreadNotificationsQuery = catalogResource('unread-notifications')
+/** Boîte du joueur (pastille) : non-lues, suivies par les événements de la boîte. */
+export const notificationInboxQuery = catalogQuery('notification-inbox', onNotificationInboxEvent)
+
+/** Une notification (clé `notificationKey(joueur, notification)`), suivie après la lecture de sa page. */
+export const notificationQuery = catalogQuery('notification', onNotificationEvent)
 
 export const readNotificationCommand = catalogCommand('read-notification')
 export const unreadNotificationCommand = catalogCommand('unread-notification')

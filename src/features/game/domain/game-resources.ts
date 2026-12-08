@@ -1,17 +1,25 @@
-import type { QueryPayload } from '../../../core/catalog/catalog.js'
-import type { PlayerStatusResponse } from '../../profile/domain/player-resources.js'
+import type { QueryEventOf, QueryPayload } from '../../../core/catalog/catalog.js'
+import { badgeViewOf } from '../../profile/domain/badges.js'
+import type { UserStatusResponse } from '../../profile/domain/player-resources.js'
 import { isPremiumAt, isSuspendedAt } from '../../profile/domain/player-resources.js'
 import type { ProfileResponse } from '../../profile/domain/profile-resource.js'
-import type { BadgeView } from '../../profile/types.js'
 import { masteryOf } from '../../topics/domain/mastery.js'
 import { topicRefOf, type TopicResponse } from '../../topics/domain/topic-resource.js'
 import type { ActiveGameView, GameResult, GameResultView } from '../types.js'
 import type { GameResponse } from './game-response.js'
 
-/** La récompense d'un duel vue par l'un de ses joueurs (`game-reward`, profile) : valeur entière. */
+/**
+ * Ce qu'une partie a rapporté à l'un de ses joueurs (`game-reward`, progression) : XP, Elo après la partie, badges ;
+ * `null` tant que rien n'est compté.
+ */
 export type GameRewardResponse = QueryPayload<'game-reward'>
+export type GameRewardEvent = QueryEventOf<'game-reward'>
 
-/** Clé `lecteur:partie` de la récompense d'un duel. */
+/** Réducteur de `game-reward` : chaque événement porte la récompense entière. */
+export const onGameRewardEvent = (_reward: GameRewardResponse, event: GameRewardEvent): GameRewardResponse =>
+  event.payload.reward
+
+/** Clé `joueur:partie` de la récompense d'un duel. */
 export const gameRewardKey = (userId: string, gameId: string) => `${userId}:${gameId}`
 
 /** Une partie en cours composée pour la bannière « Rejoindre » ; pas d'adversaire pour un entraînement. */
@@ -19,7 +27,7 @@ export function composeActiveGame(
   game: GameResponse,
   topic: TopicResponse | null | undefined,
   opponent: ProfileResponse | null | undefined,
-  status: PlayerStatusResponse | null | undefined,
+  status: UserStatusResponse | null | undefined,
   now: number,
 ): ActiveGameView {
   return {
@@ -40,19 +48,22 @@ export function humanOpponentOf(game: GameResponse, playerId: string): string | 
 /** Ce que le résultat lit autour de la partie : récompense, sujet et adversaire, `undefined` tant que non lus. */
 export interface GameResultParts {
   readonly reward: GameRewardResponse | null | undefined
+  /** La récompense de l'adversaire humain dans la même partie (son Elo après le duel). */
+  readonly opponentReward: GameRewardResponse | null | undefined
   readonly topic: TopicResponse | null | undefined
   readonly opponent: ProfileResponse | null | undefined
-  readonly opponentStatus: PlayerStatusResponse | null | undefined
+  readonly opponentStatus: UserStatusResponse | null | undefined
 }
 
 /**
- * Le résultat d'un duel composé pour l'écran de fin : la partie (game, figée) et sa récompense (profile, poussée
- * jusqu'à être complète). Tant que la récompense manque, `reward` vaut `null` et l'Elo est celui du départ.
+ * Le résultat d'un duel composé pour l'écran de fin : la partie (game, figée) et les récompenses des deux joueurs
+ * (progression, poussées jusqu'à être complètes). Tant que la récompense manque, `reward` vaut `null` et l'Elo est
+ * celui du départ.
  */
 export function composeGameResult(result: GameResult, parts: GameResultParts, now: number): GameResultView {
-  const { reward } = parts
+  const { reward, opponentReward } = parts
   const eloDelta = reward?.eloDelta ?? 0
-  const opponentEloDelta = reward?.opponentEloDelta ?? 0
+  const opponentEloDelta = opponentReward?.eloDelta ?? 0
   const rating = reward?.rating ?? Math.max(0, (result.rating ?? 0) + eloDelta)
   const topicXp = reward?.topicXp ?? 0
   const mastery = masteryOf(topicXp)
@@ -83,15 +94,15 @@ export function composeGameResult(result: GameResult, parts: GameResultParts, no
     },
     eloDelta,
     rated: reward?.rated ?? false,
-    opponentRating: reward?.opponentRating ?? Math.max(0, (result.opponentRating ?? 0) + opponentEloDelta),
+    opponentRating: opponentReward?.rating ?? Math.max(0, (result.opponentRating ?? 0) + opponentEloDelta),
     opponentEloDelta,
-    opponentRated: reward?.opponentRated ?? false,
+    opponentRated: opponentReward?.rated ?? false,
     topic: topicRefOf(result.topicId, parts.topic),
     opponent: result.botGame || !parts.opponent ? null : playerRef(parts.opponent, parts.opponentStatus, now),
     opponentId: result.opponentId,
     botDifficulty: result.botDifficulty,
-    opponentDeleted: !result.botGame && (parts.opponent === null || parts.opponentStatus?.status === 'DELETED'),
-    badges: (reward?.badges ?? []) as BadgeView[],
+    opponentDeleted: !result.botGame && parts.opponent === null,
+    badges: (reward?.badges ?? []).map(badgeViewOf),
     rounds: result.rounds.map((round) => ({
       round: round.round,
       questionId: round.questionId,
@@ -108,7 +119,7 @@ export function composeGameResult(result: GameResult, parts: GameResultParts, no
   }
 }
 
-const playerRef = (profile: ProfileResponse, status: PlayerStatusResponse | null | undefined, now: number) => ({
+const playerRef = (profile: ProfileResponse, status: UserStatusResponse | null | undefined, now: number) => ({
   userId: profile.userId,
   pseudonym: profile.pseudonym,
   avatarOptions: profile.avatarOptions,

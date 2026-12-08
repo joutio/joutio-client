@@ -1,10 +1,11 @@
-import { catalogCommand, catalogResource, type JoutioCommand } from '../../../core/catalog/catalog.js'
+import { catalogCommand, catalogQuery, type JoutioCommand } from '../../../core/catalog/catalog.js'
 import type { components } from '../../../core/catalog/contract.js'
+import { onAccountEvent, onProfileSettingsEvent, onRewardsEvent } from '../domain/account-resource.js'
 
 /** Les ressources privées du joueur au catalogue du BFF (ADR 0002). */
-export const accountQuery = catalogResource('account')
-export const profileSettingsQuery = catalogResource('profile-settings')
-export const rewardsQuery = catalogResource('rewards')
+export const accountQuery = catalogQuery('account', onAccountEvent)
+export const profileSettingsQuery = catalogQuery('profile-settings', onProfileSettingsEvent)
+export const rewardsQuery = catalogQuery('rewards', onRewardsEvent)
 
 type Schemas = components['schemas']
 

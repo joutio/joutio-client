@@ -4,7 +4,7 @@ import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import { isPremiumAt, isSuspendedAt } from '../../profile/domain/player-resources.js'
-import { playerStatusQuery, profileQuery, progressionQuery } from '../../profile/query/catalog.js'
+import { userStatusQuery, profileQuery, duelProgressQuery } from '../../profile/query/catalog.js'
 import { masteryOf } from '../domain/mastery.js'
 import { cardOf, overlayCard } from '../domain/topic-card.js'
 import { topicPermissions } from '../domain/topic-permissions.js'
@@ -144,11 +144,11 @@ export function useMyTopics(userId: string | undefined) {
   }
 }
 
-/** Droits du joueur sur un sujet, d'après son équipe (`topic`) et son Premium (`player-status`). */
+/** Droits du joueur sur un sujet, d'après son équipe (`topic`) et son Premium (`user-status`). */
 export function useTopicPermissions(topicId: string | undefined, userId: string | undefined) {
   const { clock } = useJoutio()
   const topic = useJoutioQuery(topicQuery, topicId)
-  const status = useJoutioQuery(playerStatusQuery, userId)
+  const status = useJoutioQuery(userStatusQuery, userId)
   const data = useMemo(() => {
     if (!topic.data || status.data === undefined || !userId) return undefined
     return topicPermissions(roleIn(topic.data, userId), status.data ? isPremiumAt(status.data, clock()) : false)
@@ -219,13 +219,13 @@ export function useTopicOverview(topicId: string | undefined, userId: string | u
   }
 }
 
-/** Entrées d'un classement composées : identité tenue par `profile`, Elo par `progression`, badges par `player-status`. */
+/** Entrées d'un classement composées : identité tenue par `profile`, Elo par `duel-progress`, badges par `user-status`. */
 function useLiveEntries(entries: readonly LeaderboardEntryResponse[]) {
   const { clock } = useJoutio()
   const ids = useMemo(() => [...new Set(entries.map((entry) => entry.userId))], [entries])
   const profiles = useJoutioQueries(profileQuery, ids)
-  const progressions = useJoutioQueries(progressionQuery, ids)
-  const statuses = useJoutioQueries(playerStatusQuery, ids)
+  const progressions = useJoutioQueries(duelProgressQuery, ids)
+  const statuses = useJoutioQueries(userStatusQuery, ids)
   return useMemo(() => {
     const profileById = new Map(profiles.map((item) => [item.key, item.data]))
     const ratingById = new Map(progressions.map((item) => [item.key, item.data?.rating]))

@@ -2,7 +2,7 @@
 import { waitFor } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { fakeHttp, renderWithJoutio } from '../../../testing/joutio.js'
-import { publicProfile, relation, seedResource } from '../../../testing/resources.js'
+import { follow, publicProfile, seedResource } from '../../../testing/resources.js'
 import { useContactCard, useContacts } from '../hooks/use-contacts.js'
 import type { ContactsList } from '../types.js'
 
@@ -25,10 +25,12 @@ it('reads pages of ids, and reads nothing without a player', async () => {
   expect(http.get).toHaveBeenCalledTimes(calls)
 })
 
-it('composes a row from the player resources and the viewer relation', async () => {
+it('composes a row from the player resources and the follow of the viewer', async () => {
   const { result, client } = renderWithJoutio(() => useContactCard('b', 'me'))
   seedResource(client, 'profile', 'b', publicProfile('b', 'Bruno'))
-  seedResource(client, 'relation', 'me:b', relation('me', 'b', { following: true }))
+  seedResource(client, 'player-follow', 'me:b', follow('me', 'b'))
+  seedResource(client, 'player-block', 'me:b', null)
+  seedResource(client, 'player-block', 'b:me', null)
   seedResource(client, 'presence', 'b', { userId: 'b', status: 'IN_GAME', lastSeenAt: null, version: 1 })
 
   await waitFor(() => expect(result.current.data?.pseudonym).toBe('Bruno'))

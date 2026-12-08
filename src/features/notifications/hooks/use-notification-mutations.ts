@@ -1,59 +1,76 @@
 import { useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import { optimistic, useJoutioCommand } from '../../../core/catalog/use-joutio-command.js'
 import type { PageResponse } from '../../../core/types/common.js'
+import { queryEntryKey, selectQueryPayload, type QueryEntry } from '../../../core/catalog/use-joutio-query.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import {
   deleteAllNotificationsCommand,
   deleteNotificationCommand,
   readAllNotificationsCommand,
   readNotificationCommand,
+  notificationInboxQuery,
+  notificationQuery,
   setNotificationPreferenceCommand,
-  unreadNotificationsQuery,
 } from '../query/catalog.js'
+import { notificationKey } from '../domain/notification-resource.js'
 import { notificationKeys } from '../query/keys.js'
 import type { NotificationResponse } from '../types.js'
 
 type Inbox = InfiniteData<PageResponse<NotificationResponse>, number>
 
 /**
- * Commandes de l'inbox (catalogue) : la pastille, ressource vivante, baisse dès l'envoi (patch optimiste) ; la page
- * affichée, REST non vivante, reçoit l'effet de la commande une fois acceptée, sans relecture.
+ * Commandes de l'inbox (catalogue) : la pastille et la notification, ressources vivantes, changent dès l'envoi (patchs
+ * optimistes) ; la page affichée, lue une fois, reçoit l'effet des commandes groupées une fois acceptées.
  */
 const editInbox = (client: QueryClient, fn: (items: NotificationResponse[]) => NotificationResponse[]) =>
   client.setQueryData<Inbox>(notificationKeys.list(), (data) =>
     data ? { ...data, pages: data.pages.map((page) => ({ ...page, content: fn(page.content) })) } : data,
   )
 
-const isUnreadIn = (client: QueryClient, notificationId: string) =>
-  client
-    .getQueryData(notificationKeys.list())
-    ?.pages.some((page) =>
-      page.content.some((item) => item.notificationId === notificationId && item.readAt === null),
-    ) ?? false
-
 /** Le joueur connecté, `null` ou absent hors session : la pastille n'est alors pas touchée. */
 type Viewer = string | null | undefined
 
+/** La notification est non lue, d'après sa ressource suivie (patchs compris), sinon d'après la page affichée. */
+const isUnreadIn = (client: QueryClient, userId: Viewer, notificationId: string) => {
+  const entry = userId
+    ? client.getQueryData<QueryEntry<NotificationResponse>>(
+        queryEntryKey(notificationQuery.name, notificationKey(userId, notificationId)),
+      )
+    : undefined
+  if (entry) return selectQueryPayload(entry)?.readAt === null
+  return (
+    client
+      .getQueryData(notificationKeys.list())
+      ?.pages.some((page) =>
+        page.content.some((item) => item.notificationId === notificationId && item.readAt === null),
+      ) ?? false
+  )
+}
+
 const lowerBadge = (userId: Viewer, by: (count: number) => number) =>
   userId
-    ? [optimistic(unreadNotificationsQuery, userId, (unread) => ({ ...unread, count: Math.max(0, by(unread.count)) }))]
+    ? [optimistic(notificationInboxQuery, userId, (inbox) => ({ ...inbox, unread: Math.max(0, by(inbox.unread)) }))]
     : []
 
-/** Lit une notification : la pastille baisse tout de suite si elle était non lue dans la page affichée. */
+const markRead = (userId: Viewer, notificationId: string, at: string) =>
+  userId
+    ? [
+        optimistic(notificationQuery, notificationKey(userId, notificationId), (notification) => ({
+          ...notification,
+          readAt: notification.readAt ?? at,
+        })),
+      ]
+    : []
+
+/** Lit une notification : elle passe lue et la pastille baisse tout de suite si elle était non lue dans la page. */
 export function useReadNotification(userId: Viewer) {
   const client = useQueryClient()
   const { clock } = useJoutio()
   return useJoutioCommand(readNotificationCommand, {
-    optimistic: ({ notificationId }) =>
-      isUnreadIn(client, notificationId) ? lowerBadge(userId, (count) => count - 1) : [],
-    accepted: ({ notificationId }) =>
-      editInbox(client, (items) =>
-        items.map((item) =>
-          item.notificationId === notificationId && item.readAt === null
-            ? { ...item, readAt: new Date(clock()).toISOString() }
-            : item,
-        ),
-      ),
+    optimistic: ({ notificationId }) => [
+      ...markRead(userId, notificationId, new Date(clock()).toISOString()),
+      ...(isUnreadIn(client, userId, notificationId) ? lowerBadge(userId, (count) => count - 1) : []),
+    ],
   })
 }
 
@@ -70,14 +87,12 @@ export function useReadAllNotifications(userId: Viewer) {
   })
 }
 
-/** Retire une notification ; une non-lue fait baisser la pastille tout de suite. */
+/** Retire une notification (elle sort de la page à son événement) ; une non-lue fait baisser la pastille tout de suite. */
 export function useRemoveNotification(userId: Viewer) {
   const client = useQueryClient()
   return useJoutioCommand(deleteNotificationCommand, {
     optimistic: ({ notificationId }) =>
-      isUnreadIn(client, notificationId) ? lowerBadge(userId, (count) => count - 1) : [],
-    accepted: ({ notificationId }) =>
-      editInbox(client, (items) => items.filter((item) => item.notificationId !== notificationId)),
+      isUnreadIn(client, userId, notificationId) ? lowerBadge(userId, (count) => count - 1) : [],
   })
 }
 

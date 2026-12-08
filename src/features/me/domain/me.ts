@@ -1,11 +1,19 @@
 import { defaultPlanLimits } from '../../premium/domain/plan.js'
+import { badgeViewOf } from '../../profile/domain/badges.js'
 import type { ProfileResponse } from '../../profile/domain/profile-resource.js'
-import { duelStatsOf, type ProgressionResponse } from '../../profile/domain/progression-resource.js'
-import type { BadgeView } from '../../profile/types.js'
-import type { FollowCountsResponse } from '../../social/domain/follow-counts-resource.js'
-import type { MeView } from '../types.js'
 import {
+  duelsOf,
+  duelStatsOf,
+  type BadgeProgressResponse,
+  type DuelProgressResponse,
+} from '../../profile/domain/progression-resource.js'
+import { countsOf, type PlayerPopularityResponse } from '../../social/domain/player-popularity-resource.js'
+import type { AccountPolicy, MeView } from '../types.js'
+import {
+  birthDateRequired,
   isPremiumActive,
+  requiredTermsVersion,
+  termsUpToDate,
   type AccountResponse,
   type ProfileSettingsResponse,
   type RewardsResponse,
@@ -14,16 +22,21 @@ import {
 /** Les ressources dont le compte connecté est composé. */
 export interface MeParts {
   account: AccountResponse
+  /** Les règles du compte en vigueur. */
+  policy: AccountPolicy
   profile: ProfileResponse
   settings: ProfileSettingsResponse
-  progression: ProgressionResponse
+  duels: DuelProgressResponse
+  badges: BadgeProgressResponse
   rewards: RewardsResponse
-  counts: FollowCountsResponse
+  /** Abonnés et abonnements ; `null` : personne n'est relié au joueur. */
+  popularity: PlayerPopularityResponse | null
 }
 
 /** Le compte connecté à l'instant `now`, composé de ses ressources. */
 export function composeMe(parts: MeParts, now: number): MeView {
-  const { account, profile, settings, progression, rewards, counts } = parts
+  const { account, policy, profile, settings, duels, badges, rewards, popularity } = parts
+  const counts = countsOf(popularity)
   const premium = isPremiumActive(account, now)
   return {
     userId: profile.userId,
@@ -36,25 +49,25 @@ export function composeMe(parts: MeParts, now: number): MeView {
     equippedTitle: profile.equippedTitle,
     followingCount: counts.following,
     followersCount: counts.followers,
-    rewards: rewards.rewards.filter((reward) => reward.unlocked).map((reward) => reward.code),
+    rewards: rewards.rewards.map((reward) => reward.code),
     language: settings.language,
     interests: settings.interests,
-    onboardingCompleted: settings.onboardingCompleted || progression.gamesPlayed > 0,
+    onboardingCompleted: settings.onboardingCompletedAt != null || duelsOf(duels) > 0,
     premium,
-    premiumUntil: account.premiumUntil,
-    premiumSource: account.premiumSource,
+    premiumUntil: account.premium?.premiumUntil ?? null,
+    premiumSource: account.premium?.source ?? null,
     limits: defaultPlanLimits(premium),
     progression: {
-      rating: progression.rating,
-      peakRating: progression.peakRating,
-      ratedGames: progression.ratedGames,
-      badges: progression.badges as BadgeView[],
+      rating: duels.rating,
+      peakRating: duels.peakRating,
+      ratedGames: duels.ratedGames,
+      badges: badges.badges.map(badgeViewOf),
     },
-    stats: duelStatsOf(progression),
+    stats: duelStatsOf(duels),
     autoTrainOnTimeout: settings.autoTrainOnTimeout,
     birthDate: account.birthDate,
-    birthDateRequired: account.birthDateRequired,
-    termsVersion: account.termsVersion,
-    termsUpToDate: account.termsUpToDate,
+    birthDateRequired: birthDateRequired(account, policy),
+    termsVersion: requiredTermsVersion(policy),
+    termsUpToDate: termsUpToDate(account, policy),
   }
 }

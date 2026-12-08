@@ -1,11 +1,14 @@
 import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import type { HttpClient } from '../../../core/http.js'
 import { READ_ON_OPEN } from '../../../core/query/client.js'
 import { pageQuery } from '../../../core/query/pages.js'
 import { parseEnvelope } from '../../../core/realtime/use-subscription.js'
 import { useJoutio } from '../../../core/runtime/context.js'
-import { unreadNotificationsQuery } from '../query/catalog.js'
+import { notificationKey } from '../domain/notification-resource.js'
+import { notificationInboxQuery, notificationQuery } from '../query/catalog.js'
 import { notificationKeys } from '../query/keys.js'
 import { getNotificationPreferences, getNotificationsPage } from '../services/notifications-query.service.js'
 import type { NotificationResponse } from '../types.js'
@@ -25,15 +28,47 @@ export const notificationQueries = {
     }),
 }
 
-/** Boîte de réception, paginée : page REST non vivante, relue à chaque ouverture de l'écran. */
-export function useNotifications() {
+/**
+ * Boîte de réception de `userId`, paginée : pages lues une fois à l'ouverture de l'écran, puis chaque notification
+ * suivie par sa requête `notification` (lue, non lue, expirée ; supprimée, elle sort de la page).
+ */
+export function useNotifications(userId: string | null | undefined) {
   const { http } = useJoutio()
-  return useInfiniteQuery(notificationQueries.list(http))
+  const pages = useInfiniteQuery(notificationQueries.list(http))
+  const snapshots = useMemo(() => pages.data?.pages.flatMap((page) => page.content) ?? [], [pages.data])
+  const keys = useMemo(
+    () => (userId ? snapshots.map((item) => notificationKey(userId, item.notificationId)) : []),
+    [snapshots, userId],
+  )
+  const initial = (key: string) => {
+    const notification = snapshots.find((item) => userId && notificationKey(userId, item.notificationId) === key)
+    return notification && { query: notificationQuery.name, key, version: notification.version, payload: notification }
+  }
+  const items = useJoutioQueries(notificationQuery, keys, { initial })
+  const data = useMemo<typeof pages.data>(() => {
+    if (!pages.data || !userId) return pages.data
+    const followed = new Map(items.map((item) => [item.key, item.data]))
+    const current = (item: NotificationResponse) => {
+      const value = followed.get(notificationKey(userId, item.notificationId))
+      return value === undefined ? item : value
+    }
+    return {
+      ...pages.data,
+      pages: pages.data.pages.map((page) => ({
+        ...page,
+        content: page.content.flatMap((item) => {
+          const value = current(item)
+          return value ? [value] : []
+        }),
+      })),
+    }
+  }, [pages.data, items, userId])
+  return { ...pages, data }
 }
 
-/** Pastille non lue de la cloche : ressource vivante `unread-notifications` du joueur connecté. */
+/** Pastille non lue de la cloche : la boîte (`notification-inbox`) du joueur connecté, `unread`. */
 export function useUnreadCount(userId: string | null | undefined) {
-  return useJoutioQuery(unreadNotificationsQuery, userId)
+  return useJoutioQuery(notificationInboxQuery, userId)
 }
 
 /** Préférences de notification du joueur, relues à l'ouverture. */

@@ -26,7 +26,8 @@ export function useRecommendations(interests: readonly string[]) {
  * d'intérêt choisis s'enregistrent avant, par `useEditSettings`.
  */
 export function useCompleteOnboarding(userId: string) {
+  const { clock } = useJoutio()
   return useJoutioCommand(completeOnboardingCommand, {
-    optimistic: () => [settingsChange(userId, { onboardingCompleted: true })],
+    optimistic: () => [settingsChange(userId, { onboardingCompletedAt: new Date(clock()).toISOString() })],
   })
 }

@@ -19,8 +19,6 @@ const parts = (userId: string, overrides: Partial<PlayerParts> = {}): PlayerPart
     rating: 640,
     peakRating: 700,
     ratedGames: 12,
-    badges: [],
-    gamesPlayed: 10,
     wins: 6,
     losses: 4,
     draws: 0,
@@ -29,7 +27,7 @@ const parts = (userId: string, overrides: Partial<PlayerParts> = {}): PlayerPart
     bestWinStreak: 3,
     version: 5,
   },
-  counts: { userId, following: 2, followers: 7, version: 1 },
+  popularity: { userId, following: 2, followers: 7, version: 1 },
   status: {
     userId,
     status: 'ACTIVE',
@@ -39,7 +37,7 @@ const parts = (userId: string, overrides: Partial<PlayerParts> = {}): PlayerPart
     version: 2,
   },
   presence: { userId, status: 'ONLINE', lastSeenAt: null, version: 1 },
-  relation: { viewerId: 'me', targetId: userId, following: true, blocked: false, blockedBy: false, version: 1 },
+  relation: { following: true, blocked: false, blockedBy: false },
   ...overrides,
 })
 

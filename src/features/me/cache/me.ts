@@ -14,14 +14,12 @@ export const profileChange = (userId: string, patch: ProfilePatch): OptimisticCh
   optimistic(profileQuery, userId, (profile) => ({ ...profile, ...shown(patch) }))
 
 /** Changement optimiste des réglages du joueur (`profile-settings`). */
-export const settingsChange = (userId: string, patch: SettingsPatch & { onboardingCompleted?: boolean }) =>
+export const settingsChange = (userId: string, patch: SettingsPatch & { onboardingCompletedAt?: string }) =>
   optimistic(profileSettingsQuery, userId, (settings) => ({
     ...settings,
     ...(defined(patch) as Partial<typeof settings>),
   }))
 
 /** Changement optimiste du compte privé (`account`). */
-export const accountChange = (
-  userId: string,
-  fields: { birthDate?: string; birthDateRequired?: boolean; termsUpToDate?: boolean },
-) => optimistic(accountQuery, userId, (account) => ({ ...account, ...fields }))
+export const accountChange = (userId: string, fields: { birthDate?: string; termsVersion?: string }) =>
+  optimistic(accountQuery, userId, (account) => ({ ...account, ...fields }))

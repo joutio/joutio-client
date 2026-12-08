@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { queryEntryKey, selectQueryPayload, type QueryEntry } from '../../../core/catalog/use-joutio-query.js'
 import { deferred, fakeHttp, fakeRealtime, NOW, renderWithJoutio } from '../../../testing/joutio.js'
 import type { ProfileResponse } from '../../profile/domain/profile-resource.js'
-import type { ProgressionResponse } from '../../profile/domain/progression-resource.js'
-import type { FollowCountsResponse } from '../../social/domain/follow-counts-resource.js'
+import type { BadgeProgressResponse, DuelProgressResponse } from '../../profile/domain/progression-resource.js'
+import type { PlayerPopularityResponse } from '../../social/domain/player-popularity-resource.js'
 import type { AccountResponse, ProfileSettingsResponse, RewardsResponse } from '../domain/account-resource.js'
 import { useMe, usePseudonymAvailability } from '../hooks/use-me.js'
 import { useEditProfile, useEditSettings } from '../hooks/use-me-mutations.js'
@@ -14,14 +14,14 @@ import { useEditProfile, useEditSettings } from '../hooks/use-me-mutations.js'
 const account: AccountResponse = {
   userId: 'u1',
   email: 'nadia@joutio.dev',
+  linkedSocialAccounts: [],
+  createdAt: '2026-01-01T00:00:00Z',
   status: 'ACTIVE',
-  suspendedUntil: null,
-  premiumSource: 'MANUAL',
-  premiumUntil: null,
+  suspension: null,
+  premium: { source: 'MANUAL', premiumUntil: null, grantedBy: 'admin', grantedAt: '2026-01-02T00:00:00Z' },
   birthDate: null,
-  birthDateRequired: false,
   termsVersion: '2026-11-15',
-  termsUpToDate: true,
+  termsAcceptedAt: '2026-01-01T00:00:00Z',
   version: 3,
 }
 const profile: ProfileResponse = {
@@ -39,48 +39,55 @@ const settings: ProfileSettingsResponse = {
   language: 'fr',
   interests: ['HISTORY'],
   autoTrainOnTimeout: true,
-  onboardingCompleted: false,
+  onboardingCompletedAt: null,
   version: 4,
 }
-const progression: ProgressionResponse = {
+const duels: DuelProgressResponse = {
   userId: 'u1',
   rating: 640,
   peakRating: 700,
   ratedGames: 12,
-  badges: [],
-  gamesPlayed: 10,
   wins: 7,
-  losses: 3,
   draws: 0,
-  bestScore: 1200,
+  losses: 3,
   currentWinStreak: 2,
   bestWinStreak: 4,
+  bestScore: 1200,
   version: 9,
+}
+const badges: BadgeProgressResponse = {
+  userId: 'u1',
+  humanDuels: 10,
+  humanWins: 7,
+  currentWinStreak: 2,
+  bestWinStreak: 4,
+  perfectDuels: 0,
+  fastAnswersTotal: 0,
+  imageCorrectTotal: 0,
+  xpByTopic: {},
+  currentDayStreak: 7,
+  longestDayStreak: 7,
+  lastActiveDay: '2026-11-25',
+  followersGained: 0,
+  challengesSent: 0,
+  badges: ['FIRST_WIN', 'ASSIDUITY_BRONZE'],
+  version: 11,
 }
 const rewards: RewardsResponse = {
   userId: 'u1',
-  rewards: [
-    {
-      code: 'MICAH_AVATAR',
-      unlocked: true,
-      unlockedAt: null,
-      source: null,
-      badgeCode: 'B',
-      badgeLabel: 'B',
-      target: 7,
-    },
-  ],
+  rewards: [{ code: 'MICAH_AVATAR', source: 'BADGE', unlockedAt: '2026-11-25T10:00:00Z' }],
   version: 1,
 }
-const counts: FollowCountsResponse = { userId: 'u1', following: 2, followers: 5, version: 6 }
+const popularity: PlayerPopularityResponse = { userId: 'u1', following: 2, followers: 5, version: 6 }
 
 const VALUES: Record<string, { version: number }> = {
   account,
   profile,
   'profile-settings': settings,
-  progression,
+  'duel-progress': duels,
+  'badge-progress': badges,
   rewards,
-  'follow-counts': counts,
+  'player-popularity': popularity,
 }
 const valueOf = (name: string) => ({
   query: name,
@@ -88,7 +95,9 @@ const valueOf = (name: string) => ({
   version: VALUES[name]?.version ?? 0,
   payload: VALUES[name],
 })
-const resources = () => fakeHttp({ get: (path) => valueOf(path.split('/')[3] ?? '') })
+const POLICY = { birthDateRequiredSince: null, termsVersion: '2026-11-15' }
+const resources = () =>
+  fakeHttp({ get: (path) => (path === '/api/me/account-policy' ? POLICY : valueOf(path.split('/')[3] ?? '')) })
 
 const seed = (client: QueryClient) =>
   Object.keys(VALUES).forEach((name) =>
@@ -112,38 +121,57 @@ describe('useMe', () => {
       followersCount: 5,
       rewards: ['MICAH_AVATAR'],
       onboardingCompleted: true,
-      progression: { rating: 640 },
+      progression: {
+        rating: 640,
+        badges: [{ code: 'FIRST_WIN', label: 'Première victoire' }, { code: 'ASSIDUITY_BRONZE' }],
+      },
+      termsUpToDate: true,
+      birthDateRequired: false,
       stats: { played: 10, winPercent: 70 },
       limits: { pendingChallenges: 20 },
     })
-    expect(http.get).toHaveBeenCalledTimes(6)
+    expect(http.get).toHaveBeenCalledTimes(8)
   })
 
-  it('follows a whole value pushed by the server without reading again', async () => {
+  it('follows the events pushed by the server without reading again', async () => {
     const realtime = fakeRealtime()
     const http = resources()
     const { result } = renderWithJoutio(() => useMe('u1'), { http, realtime: realtime.transport })
     await waitFor(() => expect(result.current.data).toBeDefined())
 
     act(() =>
-      realtime.push('/topic/queries/follow-counts/u1', {
-        query: 'follow-counts',
+      realtime.push('/topic/queries/player-popularity/u1', {
+        query: 'player-popularity',
         key: 'u1',
         version: 7,
-        payload: { ...counts, followers: 6, version: 7 },
+        type: 'PlayerPopularityChangedEvent',
+        payload: {
+          userId: 'u1',
+          source: 'FOLLOWER',
+          sourceId: 'u9',
+          counted: true,
+          followers: 6,
+          following: 2,
+          changedAt: '2026-12-01T10:00:00Z',
+        },
       }),
     )
     await waitFor(() => expect(result.current.data?.followersCount).toBe(6))
-    expect(http.get).toHaveBeenCalledTimes(6)
+    expect(http.get).toHaveBeenCalledTimes(8)
   })
 
   it('reads the Premium right at the clock of the runtime', async () => {
     const http = fakeHttp({
       get: (path) => {
+        if (path === '/api/me/account-policy') return POLICY
         const name = path.split('/')[3] ?? ''
-        return name === 'account'
-          ? { ...valueOf(name), payload: { ...account, premiumUntil: new Date(NOW - 1000).toISOString() } }
-          : valueOf(name)
+        const premium = {
+          source: 'MANUAL',
+          premiumUntil: new Date(NOW - 1000).toISOString(),
+          grantedBy: null,
+          grantedAt: null,
+        }
+        return name === 'account' ? { ...valueOf(name), payload: { ...account, premium } } : valueOf(name)
       },
     })
     const { result } = renderWithJoutio(() => useMe('u1'), { http, realtime: fakeRealtime().transport })

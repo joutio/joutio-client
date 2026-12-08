@@ -16,14 +16,14 @@ import { requestDeletionCode } from '../services/me-command.service.js'
 /** Date de naissance privée (`AAAA-MM-JJ`) : la demande de date disparaît tout de suite. */
 export function useSetBirthDate(userId: string) {
   return useJoutioCommand(setBirthDateCommand, {
-    optimistic: ({ birthDate }) => [accountChange(userId, { birthDate, birthDateRequired: false })],
+    optimistic: ({ birthDate }) => [accountChange(userId, { birthDate })],
   })
 }
 
 /** Acceptation des CGU en vigueur (`version` du compte) : la demande disparaît tout de suite. */
 export function useAcceptTerms(userId: string) {
   return useJoutioCommand(acceptTermsCommand, {
-    optimistic: () => [accountChange(userId, { termsUpToDate: true })],
+    optimistic: ({ version }) => [accountChange(userId, { termsVersion: version })],
   })
 }
 
