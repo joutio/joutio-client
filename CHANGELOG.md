@@ -1,3 +1,13 @@
+## [0.3.0](https://github.com/joutio/joutio-client/compare/v0.2.0...v0.3.0) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+* follow accounts, progression and notifications through their domain queries
+
+### Features
+
+* follow accounts, progression and notifications through their domain queries ([55e2aed](https://github.com/joutio/joutio-client/commit/55e2aedb552276098175671ccf81c1f78a14467a))
+
 ## [0.2.0](https://github.com/joutio/joutio-client/compare/v0.1.0...v0.2.0) (2026-12-03)
 
 ### ⚠ BREAKING CHANGES
