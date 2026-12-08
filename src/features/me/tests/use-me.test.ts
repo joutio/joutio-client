@@ -101,7 +101,7 @@ const resources = () =>
 
 const seed = (client: QueryClient) =>
   Object.keys(VALUES).forEach((name) =>
-    client.setQueryData<QueryEntry<unknown>>(queryEntryKey(name, 'u1'), { value: valueOf(name), patches: [] }),
+    client.setQueryData<QueryEntry<unknown>>(queryEntryKey(name, 'u1'), () => valueOf(name)),
   )
 const visible = <Payload>(client: QueryClient, name: string) => {
   const entry = client.getQueryData<QueryEntry<Payload>>(queryEntryKey(name, 'u1'))
@@ -221,7 +221,7 @@ describe('useEditProfile', () => {
 })
 
 describe('useEditSettings', () => {
-  it('switches the setting before the answer, and only this one goes back on error', async () => {
+  it('switches the setting before the answer; refused after another change, the settings are read again', async () => {
     const refused = deferred()
     const http = fakeHttp({
       post: (_path, options) =>
@@ -245,6 +245,6 @@ describe('useEditSettings', () => {
 
     await act(async () => refused.reject(new Error('refused')))
     await waitFor(() => expect(result.current.train.isError).toBe(true))
-    expect(visible(client, 'profile-settings')).toMatchObject({ autoTrainOnTimeout: true, language: 'en' })
+    expect(client.getQueryState(queryEntryKey('profile-settings', 'u1'))?.isInvalidated).toBe(true)
   })
 })

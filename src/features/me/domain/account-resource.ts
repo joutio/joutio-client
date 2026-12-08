@@ -30,13 +30,8 @@ export type RewardsResponse = QueryPayload<'rewards'>
 export type RewardsEvent = QueryEventOf<'rewards'>
 export type RewardCode = RewardsResponse['rewards'][number]['code']
 
-/** Réducteur de `rewards` : l'état entier quand l'événement le porte, sinon la récompense accordée s'ajoute en tête. */
-export const onRewardsEvent = (rewards: RewardsResponse, event: RewardsEvent): RewardsResponse => {
-  if (event.payload.rewards) return event.payload.rewards
-  const { rewardCode: code, source, unlockedAt } = event.payload
-  if (rewards.rewards.some((reward) => reward.code === code)) return rewards
-  return { ...rewards, rewards: [{ code, source, unlockedAt }, ...rewards.rewards] }
-}
+/** Réducteur de `rewards` : chaque événement porte les récompenses entières. */
+export const onRewardsEvent = (_rewards: RewardsResponse, event: RewardsEvent): RewardsResponse => event.payload.rewards
 
 /** Catalogue des récompenses, miroir de `RewardRules` (progression) : le badge qui débloque chacune. */
 export const REWARDS: Record<RewardCode, { badge: BadgeCode }> = {

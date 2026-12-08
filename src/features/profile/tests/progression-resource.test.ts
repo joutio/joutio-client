@@ -24,15 +24,14 @@ const progress: BadgeProgressResponse = {
 const event = { query: 'badge-progress', key: 'u1', version: 2 } as const
 
 describe('badge-progress', () => {
-  it('adds an earned badge once when the event does not carry the progress', () => {
+  it('takes the whole progress an earned badge carries', () => {
+    const after = { ...progress, badges: ['FIRST_WIN' as const], version: 2 }
     const earned = {
       ...event,
       type: 'BadgeEarnedEvent',
-      payload: { userId: 'u1', badge: 'FIRST_WIN', earnedAt: '2026-12-01T10:00:00Z', gameId: 'g1', progress: null },
+      payload: { userId: 'u1', badge: 'FIRST_WIN', earnedAt: '2026-12-01T10:00:00Z', gameId: 'g1', progress: after },
     } as const
-    const once = onBadgeProgressEvent(progress, earned)
-    expect(once.badges).toEqual(['FIRST_WIN'])
-    expect(onBadgeProgressEvent(once, earned)).toBe(once)
+    expect(onBadgeProgressEvent(progress, earned)).toBe(after)
   })
 
   it('names a badge from the catalog', () => {

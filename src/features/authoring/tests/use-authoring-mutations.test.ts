@@ -16,7 +16,7 @@ import type { QuestionEditorView } from '../types.js'
 const question = (questionId: string, status: QuestionEditorView['status']) =>
   ({ questionId, status, contents: [], openReportCount: 0 }) as unknown as QuestionEditorView
 
-const entry = (payload: unknown, version = 1) => ({ value: { query: '', key: '', version, payload }, patches: [] })
+const entry = (payload: unknown, version = 1) => ({ query: '', key: '', version, payload })
 
 describe('authoring mutations', () => {
   it('renaming a topic shows the new name at once through its resource, and takes it back on refusal', async () => {
@@ -39,8 +39,8 @@ describe('authoring mutations', () => {
     expect(http.get).not.toHaveBeenCalled()
   })
 
-  it('approving a pending question sends the catalogue command, the list follows once accepted', async () => {
-    const pending = deferred<{ id: null; version: null }>()
+  it('approving a pending question sends the catalogue command and shows it approved at once', async () => {
+    const pending = deferred<{ id: null }>()
     const http = fakeHttp({ post: () => pending.promise })
     const { result, client } = renderWithJoutio(() => useModerateQuestion('t1'), { http })
     client.setQueryData(authoringKeys.questions('t1'), [question('q1', 'PENDING'), question('q2', 'APPROVED')])
@@ -51,14 +51,15 @@ describe('authoring mutations', () => {
         body: { questionId: 'q1', note: null },
       }),
     )
-    expect(client.getQueryData(authoringKeys.questions('t1'))?.[0]?.status).toBe('PENDING')
+    expect(client.getQueryData(authoringKeys.questions('t1'))?.[0]?.status).toBe('APPROVED')
 
-    await act(async () => pending.resolve({ id: null, version: null }))
-    await waitFor(() => expect(client.getQueryData(authoringKeys.questions('t1'))?.[0]?.status).toBe('APPROVED'))
+    await act(async () => pending.resolve({ id: null }))
+    expect(client.getQueryData(authoringKeys.questions('t1'))?.[0]?.status).toBe('APPROVED')
+    expect(http.get).not.toHaveBeenCalled()
   })
 
   it('saving a question sends one patch, then resolves each open report of the question', async () => {
-    const http = fakeHttp({ post: () => Promise.resolve({ id: null, version: null }) })
+    const http = fakeHttp({ post: () => Promise.resolve({ id: null }) })
     const { result, client } = renderWithJoutio(() => useSaveQuestion('t1', 'u1'), { http })
     client.setQueryData(authoringKeys.questions('t1'), [{ ...question('q1', 'APPROVED'), openReportCount: 2 }])
     client.setQueryData(

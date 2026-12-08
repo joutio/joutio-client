@@ -1,13 +1,19 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { optimistic, sendJoutioCommand, sending, useJoutioSend } from '../../../core/catalog/use-joutio-command.js'
-import { readQueryValue } from '../../../core/catalog/use-joutio-query.js'
+import {
+  optimistic,
+  optimisticPage,
+  sendJoutioCommand,
+  sending,
+  useJoutioSend,
+} from '../../../core/catalog/use-joutio-command.js'
+import { queryEntryKey, readQueryValue, type QueryEntry } from '../../../core/catalog/use-joutio-query.js'
 import type { HttpClient } from '../../../core/http.js'
 import { useCommand } from '../../../core/query/use-command.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import type { Language } from '../../../core/types/common.js'
 import { topicQuery } from '../../topics/query/catalog.js'
 import { topicKeys } from '../../topics/query/keys.js'
-import { applyOperations, changeQuestion, removeQuestion } from '../cache/workshop.js'
+import { applyOperations, changeQuestion, questionChange, questionRemoval } from '../cache/workshop.js'
 import type { QuestionOperation } from '../domain/question-draft.js'
 import { applyTopicEdit, topicEdit, type TopicEdit } from '../domain/topic-edit.js'
 import type { TopicTitles } from '../domain/titles.js'
@@ -86,12 +92,12 @@ const useTopicStatus = (topicId: string, command: typeof publishTopic, status: '
 export const usePublishTopic = (topicId: string) => useTopicStatus(topicId, publishTopic, 'PUBLISHED')
 export const useDraftTopic = (topicId: string) => useTopicStatus(topicId, unpublishTopic, 'DRAFT')
 
-/** Supprime un brouillon : il quitte Mes sujets (et « À traiter ») dès que la commande est acceptée. */
+/** Supprime un brouillon : il quitte Mes sujets (et « À traiter ») tout de suite. */
 export function useDeleteTopic(topicId: string, userId: string) {
-  const client = useQueryClient()
   return useJoutioSend<void>(() => sending(deleteTopic, { topicId }), {
-    accepted: () =>
-      client.setQueryData(topicKeys.mine(userId), (list) => list?.filter((topic) => topic.topicId !== topicId)),
+    optimistic: () => [
+      optimisticPage(topicKeys.mine(userId), (list) => list.filter((topic) => topic.topicId !== topicId)),
+    ],
   })
 }
 
@@ -114,11 +120,9 @@ export interface QuestionSaved {
 /** Les signalements ouverts d'une question, lus dans son fil (`question-report-thread`) en cache ou relu. */
 async function openReportIds(http: HttpClient, client: QueryClient, userId: string, questionId: string) {
   const key = questionReportThreadKey(userId, questionId)
-  const cached = client.getQueryData<{ value: { payload: ReportThread } | null }>([
-    'joutio-query',
-    questionReportThreadQuery.name,
-    key,
-  ])?.value?.payload
+  const cached = client.getQueryData<QueryEntry<ReportThread>>(
+    queryEntryKey(questionReportThreadQuery.name, key),
+  )?.payload
   const thread = cached ?? (await readQueryValue<ReportThread>(http, questionReportThreadQuery.name, key))?.payload
   return thread?.reports.filter((report) => report.status === 'OPEN').map((report) => report.reportId) ?? []
 }
@@ -181,44 +185,43 @@ function reopenIfRejected(client: QueryClient, topicId: string, questionId: stri
 
 /** Approuve ou rejette une question en attente ; « À traiter » et les compteurs suivent par leurs ressources. */
 export function useModerateQuestion(topicId: string) {
-  const client = useQueryClient()
   return useJoutioSend(
     ({ questionId, decision, reason }: { questionId: string; decision: 'approve' | 'reject'; reason?: string }) =>
       decision === 'approve'
         ? sending(approveQuestion, { questionId, note: null })
         : sending(rejectQuestion, { questionId, reason: reason ?? '' }),
     {
-      accepted: ({ questionId, decision }) =>
-        changeQuestion(client, topicId, questionId, {
+      optimistic: ({ questionId, decision }) => [
+        questionChange(topicId, questionId, {
           status: decision === 'approve' ? 'APPROVED' : 'REJECTED',
           suspended: false,
           archived: false,
         }),
+      ],
     },
   )
 }
 
 /** Archive une question, ou la restaure (retour en attente). */
 export function useArchiveQuestion(topicId: string) {
-  const client = useQueryClient()
   return useJoutioSend(
     ({ questionId, restore }: { questionId: string; restore?: boolean }) =>
       sending(restore ? restoreQuestion : archiveQuestion, { questionId, note: null }),
     {
-      accepted: ({ questionId, restore }) =>
-        changeQuestion(client, topicId, questionId, {
+      optimistic: ({ questionId, restore }) => [
+        questionChange(topicId, questionId, {
           status: restore ? 'PENDING' : 'ARCHIVED',
           archived: !restore,
           suspended: false,
         }),
+      ],
     },
   )
 }
 
 export function useDeleteQuestion(topicId: string) {
-  const client = useQueryClient()
   return useJoutioSend((questionId: string) => sending(deleteQuestion, { questionId, note: null }), {
-    accepted: (questionId) => removeQuestion(client, topicId, questionId),
+    optimistic: (questionId) => [questionRemoval(topicId, questionId)],
   })
 }
 

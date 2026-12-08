@@ -13,16 +13,11 @@ export const onDuelProgressEvent = (_progress: DuelProgressResponse, event: Duel
 export type BadgeProgressResponse = QueryPayload<'badge-progress'>
 export type BadgeProgressEvent = QueryEventOf<'badge-progress'>
 
-/** Réducteur de `badge-progress` : l'état entier quand l'événement le porte, sinon le badge gagné s'ajoute. */
+/** Réducteur de `badge-progress` : chaque événement porte la progression entière. */
 export const onBadgeProgressEvent = (
-  progress: BadgeProgressResponse,
+  _progress: BadgeProgressResponse,
   event: BadgeProgressEvent,
-): BadgeProgressResponse => {
-  if (event.type === 'BadgeProgressChangedEvent') return event.payload.progress
-  if (event.payload.progress) return event.payload.progress
-  const badge = event.payload.badge
-  return progress.badges.includes(badge) ? progress : { ...progress, badges: [...progress.badges, badge] }
-}
+): BadgeProgressResponse => event.payload.progress
 
 /** Nombre de duels humains joués. */
 export const duelsOf = (progress: DuelProgressResponse) => progress.wins + progress.draws + progress.losses

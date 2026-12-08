@@ -1,12 +1,13 @@
 import type { QueryClient } from '@tanstack/react-query'
+import { optimisticPage } from '../../../core/catalog/use-joutio-command.js'
 import { applyQuestionOperations } from '../domain/question-cache.js'
 import type { QuestionOperation } from '../domain/question-draft.js'
 import { authoringKeys } from '../query/keys.js'
 import type { QuestionEditorView } from '../types.js'
 
 /**
- * Les questions d'un sujet dans l'éditeur : page REST relue à l'ouverture, qui reçoit l'effet d'une commande acceptée
- * sans relecture.
+ * Les questions d'un sujet dans l'éditeur : page REST relue à l'ouverture. Une commande du catalogue la change en
+ * optimiste (`questionChange`, `questionRemoval`) ; l'enregistrement d'une question (REST) y reporte sa réponse.
  */
 
 /** Seuil de questions approuvées sous lequel un sujet publié repasse en brouillon. */
@@ -48,8 +49,14 @@ export function applyOperations(
   )
 }
 
-/** Retire une question affichée. */
-export const removeQuestion = (client: QueryClient, topicId: string, questionId: string) =>
-  client.setQueryData(authoringKeys.questions(topicId), (questions) =>
-    questions?.filter((question) => !isQuestion(questionId)(question)),
+/** Changement optimiste des champs d'une question affichée. */
+export const questionChange = (topicId: string, questionId: string, fields: Partial<QuestionEditorView>) =>
+  optimisticPage(authoringKeys.questions(topicId), (questions) =>
+    questions.map((question) => (isQuestion(questionId)(question) ? { ...question, ...fields } : question)),
+  )
+
+/** Retrait optimiste d'une question affichée. */
+export const questionRemoval = (topicId: string, questionId: string) =>
+  optimisticPage(authoringKeys.questions(topicId), (questions) =>
+    questions.filter((question) => !isQuestion(questionId)(question)),
   )

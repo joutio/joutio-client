@@ -1,28 +1,14 @@
 // @vitest-environment jsdom
 import { act, waitFor } from '@testing-library/react'
-import type { QueryClient } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
-import { queryEntryKey, type QueryEntry } from '../../../core/catalog/use-joutio-query.js'
 import { PartialFailure } from '../../../core/catalog/use-joutio-command.js'
 import { deferred, fakeHttp, NOW, renderWithJoutio } from '../../../testing/joutio.js'
+import { seedResource as seed, visibleResource as visible } from '../../../testing/resources.js'
 import type { RoomResponse } from '../domain/room-resource.js'
 import { useAcceptInvitation, useDeclineInvitations, useRemindRoom } from '../hooks/use-room-mutations.js'
 import { room as fixture } from './room-fixture.js'
 
 const room = (roomId: string, overrides: Partial<RoomResponse> = {}) => fixture({ roomId, ...overrides })
-
-const seed = <Payload>(client: QueryClient, name: string, key: string, payload: Payload, version = 1) =>
-  client.setQueryData<QueryEntry<Payload>>(queryEntryKey(name, key), {
-    value: { query: name, key, version, payload },
-    patches: [],
-  })
-
-const visible = <Payload>(client: QueryClient, name: string, key: string) => {
-  const entry = client.getQueryData<QueryEntry<Payload>>(queryEntryKey(name, key))
-  return entry?.value?.payload == null
-    ? null
-    : entry.patches.reduce<Payload>((payload, patch) => patch.apply(payload), entry.value.payload as Payload)
-}
 
 describe('room commands', () => {
   it('accepting puts the room in waiting before the response, and back on a refusal', async () => {

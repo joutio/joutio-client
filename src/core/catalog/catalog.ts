@@ -1,3 +1,4 @@
+import type { InvalidateQueryFilters } from '@tanstack/react-query'
 import type { components, paths } from './contract.js'
 
 /**
@@ -39,6 +40,17 @@ export interface QueryEvent<Type extends string = string, Payload = unknown> {
 export interface JoutioQuery<Payload, Event extends QueryEvent = QueryEvent> {
   readonly name: string
   readonly reduce: (payload: Payload, event: Event) => Payload | null
+  /**
+   * Les lectures REST qu'un changement de la ressource `key` rend périmées (listes, lectures calculées) : relues tout de
+   * suite si elles sont affichées, à leur prochaine ouverture sinon. `event` : l'événement reçu, absent pour une valeur
+   * entière poussée.
+   */
+  readonly invalidates?: (key: string, event?: Event) => readonly InvalidateQueryFilters[]
+}
+
+/** Options d'une requête du catalogue. */
+export interface CatalogQueryOptions<Event extends QueryEvent> {
+  readonly invalidates?: (key: string, event?: Event) => readonly InvalidateQueryFilters[]
 }
 
 /** Une commande du catalogue ; `Body` = `void` sans corps, `Result` : sa réponse. */
@@ -49,10 +61,7 @@ export interface JoutioCommand<Body, Result extends CommandResult = CommandResul
   readonly result?: Result
 }
 
-/**
- * Réponse d'une commande : `id` de l'agrégat créé (salle, ticket, sujet, question), `version` atteinte ; `null` quand
- * le bus ne les renvoie pas.
- */
+/** Réponse d'une commande : `id` de l'agrégat créé (salle, ticket, sujet, question), `null` sinon. */
 export type CommandResult = Schemas['CommandResult']
 
 /** Noms des requêtes du contrat. */
@@ -96,19 +105,24 @@ export type CommandBody<N extends CommandName> = `/api/commands/${N}` extends ke
 /** Type d'erreur du BFF (`BffError`), à comparer au `type` d'un `ApiError`. */
 export type BffErrorType = Schemas['BffErrorType']
 
-/** Requête typée par le contrat : la feature fournit son réducteur. */
+/** Requête typée par le contrat : la feature fournit son réducteur et les lectures que ses changements touchent. */
 export const catalogQuery = <N extends QueryName>(
   name: N,
   reduce: (payload: QueryPayload<N>, event: QueryEventOf<N>) => QueryPayload<N> | null,
-): JoutioQuery<QueryPayload<N>, QueryEventOf<N>> => ({ name, reduce })
+  options: CatalogQueryOptions<QueryEventOf<N>> = {},
+): JoutioQuery<QueryPayload<N>, QueryEventOf<N>> => ({ name, reduce, invalidates: options.invalidates })
 
 /**
  * Ressource unitaire typée par le contrat (avenant ADR 0002 du 2026-12-01) : le serveur pousse sa valeur entière à
  * chaque changement, aucun événement à appliquer.
  */
-export const catalogResource = <N extends QueryName>(name: N): JoutioQuery<QueryPayload<N>, never> => ({
+export const catalogResource = <N extends QueryName>(
+  name: N,
+  options: CatalogQueryOptions<never> = {},
+): JoutioQuery<QueryPayload<N>, never> => ({
   name,
   reduce: (payload) => payload,
+  invalidates: options.invalidates,
 })
 
 /** Commande typée par le contrat. */

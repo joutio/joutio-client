@@ -1,30 +1,40 @@
-import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient, type DataTag, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { segment, type HttpClient } from '../http.js'
 import { useJoutio } from '../runtime/context.js'
 import type { CommandResult, JoutioCommand, JoutioQuery, QueryEvent } from './catalog.js'
-import { prune, queryEntryKey, type QueryEntry, type QueryPatch } from './use-joutio-query.js'
+import { queryEntryKey, type QueryEntry } from './use-joutio-query.js'
 
-/** Changement optimiste d'une ressource, superposé à sa valeur le temps de la commande ; créé par `optimistic`. */
+/** Changement optimiste d'une donnée en cache, écrit dès l'envoi de la commande ; créé par `optimistic` ou `optimisticPage`. */
 export interface OptimisticChange {
-  readonly query: string
-  readonly key: string
-  readonly apply: (payload: unknown) => unknown
+  readonly queryKey: QueryKey
+  readonly apply: (data: unknown) => unknown
 }
 
-/** Changement optimiste d'une ressource, typé par sa requête. */
+/**
+ * Changement optimiste d'une ressource du catalogue, typé par sa requête : écrit dans sa valeur, sans toucher à sa
+ * version, puis remplacé par l'événement que la commande produit. Sans effet sur une ressource absente du cache.
+ */
 export const optimistic = <Payload, Event extends QueryEvent>(
   query: JoutioQuery<Payload, Event>,
   key: string,
   apply: (payload: NoInfer<Payload>) => NoInfer<Payload>,
-): OptimisticChange => ({ query: query.name, key, apply: apply as (payload: unknown) => unknown })
+): OptimisticChange => ({
+  queryKey: queryEntryKey(query.name, key),
+  apply: (data) => {
+    const entry = data as QueryEntry<Payload> | undefined
+    return entry?.payload == null ? entry : { ...entry, payload: apply(entry.payload) }
+  },
+})
+
+/** Changement optimiste d'une lecture REST affichée (page, préférences), par sa clé typée. */
+export const optimisticPage = <Data>(
+  queryKey: DataTag<QueryKey, Data, Error>,
+  apply: (data: NoInfer<Data>) => NoInfer<Data>,
+): OptimisticChange => ({ queryKey, apply: (data) => (data === undefined ? data : apply(data as Data)) })
 
 export interface JoutioCommandOptions<Body> {
-  /** Changements visibles dès l'envoi, sur les ressources que la commande écrit. */
+  /** Changements visibles dès l'envoi, sur les données que la commande écrit. */
   readonly optimistic?: (body: Body) => readonly OptimisticChange[]
-  /**
-   * Commande acceptée : reporte son effet sur une page REST non vivante affichée (inbox, préférences), sans la relire.
-   */
-  readonly accepted?: (body: Body, result: CommandResult) => void
 }
 
 /** Échec partiel d'un lot : seuls `failed` ont été refusés, les autres sont acquis. */
@@ -40,20 +50,7 @@ export class PartialFailure extends Error {
   }
 }
 
-let nextPatchId = 0
-
-type Placed = { readonly change: OptimisticChange; readonly id: number }
-
-const editPatches = (
-  client: QueryClient,
-  change: OptimisticChange,
-  edit: (patches: readonly QueryPatch<unknown>[], entry: QueryEntry<unknown>) => readonly QueryPatch<unknown>[],
-) =>
-  client.setQueryData<QueryEntry<unknown>>(queryEntryKey(change.query, change.key), (entry) =>
-    entry ? prune({ ...entry, patches: edit(entry.patches, entry) }) : entry,
-  )
-
-/** Envoie une commande du catalogue : `POST /api/commands/<nom>`, réponse `{ id, version }`. */
+/** Envoie une commande du catalogue : `POST /api/commands/<nom>`, réponse `{ id }`. */
 export const sendJoutioCommand = <Body, Result extends CommandResult = CommandResult>(
   http: HttpClient,
   command: JoutioCommand<Body, Result>,
@@ -62,40 +59,46 @@ export const sendJoutioCommand = <Body, Result extends CommandResult = CommandRe
 
 const send = sendJoutioCommand
 
-/** Superpose les changements optimistes d'une commande. */
-function place<Body>(client: QueryClient, options: JoutioCommandOptions<Body>, body: Body): readonly Placed[] {
-  return (options.optimistic?.(body) ?? []).map((change) => {
-    const placed = { change, id: ++nextPatchId }
-    editPatches(client, change, (patches) => [...patches, { id: placed.id, apply: change.apply, until: null }])
-    return placed
+/** Un changement écrit : la donnée d'avant (pour le retour arrière) et celle écrite. */
+interface Placed {
+  readonly queryKey: QueryKey
+  readonly previous: unknown
+  readonly written: unknown
+}
+
+/**
+ * Écrit les changements optimistes d'une commande (`onMutate`) : les lectures en vol des données touchées sont annulées
+ * pour ne pas les écraser, la donnée d'avant est gardée pour le retour arrière. Une donnée encore jamais lue n'est ni
+ * annulée ni changée.
+ */
+async function place<Body>(client: QueryClient, options: JoutioCommandOptions<Body>, body: Body) {
+  const changes = (options.optimistic?.(body) ?? []).filter(
+    (change) => client.getQueryData(change.queryKey) !== undefined,
+  )
+  await Promise.all(changes.map((change) => client.cancelQueries({ queryKey: change.queryKey, exact: true })))
+  return changes.map((change): Placed => {
+    const previous = client.getQueryData(change.queryKey)
+    return { queryKey: change.queryKey, previous, written: client.setQueryData(change.queryKey, change.apply) }
   })
 }
 
-/** Retire les patchs d'une commande refusée : la valeur du serveur réapparaît telle quelle. */
-const drop = (client: QueryClient, placed: readonly Placed[] | undefined) =>
-  placed?.forEach(({ change, id }) =>
-    editPatches(client, change, (patches) => patches.filter((patch) => patch.id !== id)),
-  )
-
 /**
- * Commande acceptée : chaque patch reste jusqu'à la `version` renvoyée ; sans version (le bus ne la renvoie pas
- * encore), jusqu'à la première valeur plus récente que celle détenue au succès.
+ * Commande refusée : chaque donnée reprend sa valeur d'avant. Si elle a changé depuis (un événement, une autre commande),
+ * elle est relue plutôt que d'écraser ce changement.
  */
-const settle = (client: QueryClient, placed: readonly Placed[], result: CommandResult | undefined) =>
-  placed.forEach(({ change, id }) =>
-    editPatches(client, change, (patches, entry) =>
-      patches.map((patch) =>
-        patch.id === id ? { ...patch, until: result?.version ?? (entry.value?.version ?? 0) + 1 } : patch,
-      ),
-    ),
-  )
+const restore = (client: QueryClient, placed: readonly Placed[] | undefined) =>
+  placed?.forEach(({ queryKey, previous, written }) => {
+    if (client.getQueryData(queryKey) === written) client.setQueryData(queryKey, previous)
+    else void client.invalidateQueries({ queryKey, exact: true })
+  })
 
 /**
- * Une commande du catalogue du BFF (ADR 0002) : `POST /api/commands/<nom>`, réponse `{ id, version }`.
+ * Une commande du catalogue du BFF (ADR 0002) : `POST /api/commands/<nom>`, réponse `{ id }`.
  *
- * Optimisme sans retour arrière à écrire : chaque changement est un patch superposé à la valeur du serveur de la
- * ressource (`useJoutioQuery`), jamais écrit dedans. Échec : le patch est retiré. Succès : il reste jusqu'à ce que la
- * ressource atteigne la version de la commande. Aucune relecture au succès. L'app passe ses callbacks à `mutate`.
+ * Mutation optimiste standard de TanStack Query : le changement est écrit dans le cache dès l'envoi (`onMutate`). Échec :
+ * retour à la valeur d'avant (`onError`). Succès : rien, l'événement que la commande produit remplace le changement par l'état
+ * du serveur ; les listes qu'il touche sont rendues périmées par la requête de la ressource (`invalidates`). L'app passe
+ * ses callbacks à `mutate`.
  */
 export function useJoutioCommand<Body, Result extends CommandResult = CommandResult>(
   command: JoutioCommand<Body, Result>,
@@ -133,17 +136,14 @@ export function useJoutioSend<Value, Result extends CommandResult = CommandResul
       return send(http, command, body)
     },
     onMutate: (value) => place(client, options, value),
-    onError: (_error, _value, placed) => drop(client, placed),
-    onSuccess: (result, value, placed) => {
-      settle(client, placed, result)
-      options.accepted?.(value, result)
-    },
+    onError: (_error, _value, placed) => restore(client, placed),
   })
 }
 
 /**
  * La même commande sur un lot d'ids (« Tout refuser ») : une commande par id (`toBody`), en parallèle, chacune avec ses
- * patchs. Seuls les refusés reviennent ; s'il y en a, la mutation échoue en `PartialFailure` (`failed` : leurs ids).
+ * changements optimistes. Seuls les refusés reviennent ; s'il y en a, la mutation échoue en `PartialFailure` (`failed` :
+ * leurs ids).
  */
 export function useJoutioCommands<Body>(
   command: JoutioCommand<Body>,
@@ -158,13 +158,11 @@ export function useJoutioCommands<Body>(
       const results = await Promise.allSettled(
         ids.map(async (id) => {
           const body = toBody(id)
-          const placed = place(client, options, body)
+          const placed = await place(client, options, body)
           try {
-            const result = await send(http, command, body)
-            settle(client, placed, result)
-            options.accepted?.(body, result)
+            await send(http, command, body)
           } catch (error) {
-            drop(client, placed)
+            restore(client, placed)
             throw error
           }
         }),

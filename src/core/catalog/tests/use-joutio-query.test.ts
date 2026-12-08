@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, waitFor } from '@testing-library/react'
+import { useQuery } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
 import { deferred, fakeHttp, fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
 import type { JoutioQuery, QueryEvent, QueryValue } from '../catalog.js'
@@ -120,5 +121,31 @@ describe('useJoutioQuery', () => {
     const idle = renderWithJoutio(() => useJoutioQuery(score, undefined), { http, realtime: realtime.transport })
     expect(idle.result.current.fetchStatus).toBe('idle')
     expect(http.get).toHaveBeenCalledTimes(1)
+  })
+
+  it('makes the reads it touches stale on a change, never on the first value', async () => {
+    const realtime = fakeRealtime()
+    let reads = 0
+    const http = fakeHttp({ get: (path) => (path === PATH ? value(3, 10) : { reads: ++reads }) })
+    const touching: JoutioQuery<Score, ScoreEvent> = {
+      ...score,
+      invalidates: (key) => [{ queryKey: ['history', key] }],
+    }
+    const { result } = renderWithJoutio(
+      () => ({
+        score: useJoutioQuery(touching, 'u1'),
+        history: useQuery({
+          queryKey: ['history', 'u1'],
+          queryFn: () => http.get('/history') as Promise<{ reads: number }>,
+        }),
+      }),
+      { http, realtime: realtime.transport },
+    )
+    await waitFor(() => expect(result.current.score.data?.points).toBe(10))
+    await waitFor(() => expect(result.current.history.data?.reads).toBe(1))
+
+    act(() => realtime.push(TOPIC, scored(2, 1)))
+    act(() => realtime.push(TOPIC, scored(4, 5)))
+    await waitFor(() => expect(result.current.history.data?.reads).toBe(2))
   })
 })

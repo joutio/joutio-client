@@ -21,6 +21,8 @@ export const topicKeys = {
   facets: (query: string, scope: TopicScope) => typed<TopicFacetsView>()(['topics', 'facets', { query, scope }]),
   /** Suivis en cours du joueur (`/api/topics/followed`), lus à l'ouverture. */
   followed: (userId: string | undefined) => typed<TopicFollowResponse[]>()(['topics', 'followed', userId]),
+  /** Tous les « Mes sujets » en cache (préfixe). */
+  mines: () => ['topics', 'mine'] as const,
   /** Sujets dont le joueur est membre (`/api/topics/mine`), lus à l'ouverture. */
   mine: (userId: string | undefined) => typed<TopicResponse[]>()(['topics', 'mine', userId]),
   /** Tout ce qui concerne un sujet (préfixe). */

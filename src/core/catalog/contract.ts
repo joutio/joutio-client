@@ -1,4 +1,4 @@
-// Généré par `npm run contract` depuis l'OpenAPI du catalogue du BFF (dev). Ne pas éditer.
+// Généré par `npm run contract` depuis l'OpenAPI du catalogue du BFF (0.5.0). Ne pas éditer.
 
 export interface paths {
     "/api/queries/account/{key}": {
@@ -1474,7 +1474,7 @@ export interface components {
             /** Format: date-time */
             earnedAt: string;
             gameId: string | null;
-            progress: components["schemas"]["BadgeProgress"] | null;
+            progress: components["schemas"]["BadgeProgress"];
         };
         BadgeProgressEventBadgeProgressChangedEvent: {
             userId: string;
@@ -1528,8 +1528,6 @@ export interface components {
         };
         CommandResult: {
             id: string | null;
-            /** Format: int64 */
-            version: number | null;
         };
         CreateQuestionRequest: {
             topicId: string;
@@ -2856,7 +2854,7 @@ export interface components {
             source: "BADGE";
             /** Format: date-time */
             unlockedAt: string;
-            rewards: components["schemas"]["PlayerRewards"] | null;
+            rewards: components["schemas"]["PlayerRewards"];
         };
         RewardsQueryEvent: components["schemas"]["RewardsQueryEventRewardGrantedEvent"];
         RewardsQueryEventRewardGrantedEvent: {
@@ -4793,7 +4791,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4826,7 +4824,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4859,7 +4857,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4892,7 +4890,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4925,7 +4923,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4958,7 +4956,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4991,7 +4989,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5024,7 +5022,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5057,7 +5055,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5090,7 +5088,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5119,7 +5117,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5152,7 +5150,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5185,7 +5183,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5218,7 +5216,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5251,7 +5249,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5284,7 +5282,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5317,7 +5315,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5350,7 +5348,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5379,7 +5377,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5412,7 +5410,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5445,7 +5443,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5478,7 +5476,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5511,7 +5509,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5544,7 +5542,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5577,7 +5575,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5610,7 +5608,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5643,7 +5641,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5676,7 +5674,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5709,7 +5707,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5742,7 +5740,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5775,7 +5773,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5804,7 +5802,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5837,7 +5835,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5870,7 +5868,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5903,7 +5901,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5936,7 +5934,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5969,7 +5967,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6002,7 +6000,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6035,7 +6033,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6068,7 +6066,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6101,7 +6099,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6134,7 +6132,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6167,7 +6165,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6200,7 +6198,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6233,7 +6231,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6266,7 +6264,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6299,7 +6297,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6332,7 +6330,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6365,7 +6363,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6398,7 +6396,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6431,7 +6429,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6464,7 +6462,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6497,7 +6495,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6530,7 +6528,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6563,7 +6561,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6596,7 +6594,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6629,7 +6627,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Version atteinte */
+            /** @description Commande acceptée */
             200: {
                 headers: {
                     [name: string]: unknown;

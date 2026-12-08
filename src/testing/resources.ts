@@ -3,13 +3,10 @@ import { queryEntryKey, selectQueryPayload, type QueryEntry } from '../core/cata
 
 /** Pose la valeur d'une ressource du catalogue en cache, comme après sa lecture. */
 export function seedResource<Payload>(client: QueryClient, name: string, key: string, payload: Payload, version = 1) {
-  client.setQueryData<QueryEntry<Payload>>(queryEntryKey(name, key), {
-    value: { query: name, key, version, payload },
-    patches: [],
-  })
+  client.setQueryData<QueryEntry<Payload>>(queryEntryKey(name, key), () => ({ query: name, key, version, payload }))
 }
 
-/** La valeur visible d'une ressource en cache, patchs optimistes compris. */
+/** La valeur d'une ressource en cache, changements optimistes compris. */
 export function visibleResource<Payload>(client: QueryClient, name: string, key: string): Payload | null | undefined {
   const entry = client.getQueryData<QueryEntry<Payload>>(queryEntryKey(name, key))
   return entry ? selectQueryPayload(entry) : undefined

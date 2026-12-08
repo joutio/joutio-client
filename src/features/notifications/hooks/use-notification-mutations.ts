@@ -1,7 +1,11 @@
-import { useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
-import { optimistic, useJoutioCommand } from '../../../core/catalog/use-joutio-command.js'
-import type { PageResponse } from '../../../core/types/common.js'
-import { queryEntryKey, selectQueryPayload, type QueryEntry } from '../../../core/catalog/use-joutio-query.js'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { optimistic, optimisticPage, useJoutioCommand } from '../../../core/catalog/use-joutio-command.js'
+import {
+  queryEntriesKey,
+  queryEntryKey,
+  selectQueryPayload,
+  type QueryEntry,
+} from '../../../core/catalog/use-joutio-query.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import {
   deleteAllNotificationsCommand,
@@ -16,21 +20,15 @@ import { notificationKey } from '../domain/notification-resource.js'
 import { notificationKeys } from '../query/keys.js'
 import type { NotificationResponse } from '../types.js'
 
-type Inbox = InfiniteData<PageResponse<NotificationResponse>, number>
-
 /**
- * Commandes de l'inbox (catalogue) : la pastille et la notification, ressources vivantes, changent dès l'envoi (patchs
- * optimistes) ; la page affichée, lue une fois, reçoit l'effet des commandes groupées une fois acceptées.
+ * Commandes de l'inbox (catalogue) : la pastille et les notifications, ressources vivantes, changent dès l'envoi ; leurs
+ * événements les remplacent par l'état du serveur, et la page est relue par `notification-inbox` (`invalidates`).
  */
-const editInbox = (client: QueryClient, fn: (items: NotificationResponse[]) => NotificationResponse[]) =>
-  client.setQueryData<Inbox>(notificationKeys.list(), (data) =>
-    data ? { ...data, pages: data.pages.map((page) => ({ ...page, content: fn(page.content) })) } : data,
-  )
 
 /** Le joueur connecté, `null` ou absent hors session : la pastille n'est alors pas touchée. */
 type Viewer = string | null | undefined
 
-/** La notification est non lue, d'après sa ressource suivie (patchs compris), sinon d'après la page affichée. */
+/** La notification est non lue, d'après sa ressource suivie (changements optimistes compris), sinon d'après la page affichée. */
 const isUnreadIn = (client: QueryClient, userId: Viewer, notificationId: string) => {
   const entry = userId
     ? client.getQueryData<QueryEntry<NotificationResponse>>(
@@ -74,15 +72,32 @@ export function useReadNotification(userId: Viewer) {
   })
 }
 
-/** Tout lire : la pastille tombe à zéro tout de suite. */
+/** Les clés des notifications non lues de `userId` en cache. */
+const unreadInCache = (client: QueryClient, userId: string) =>
+  client
+    .getQueriesData<QueryEntry<NotificationResponse>>({ queryKey: queryEntriesKey(notificationQuery.name) })
+    .flatMap(([queryKey, entry]) => {
+      const key = queryKey[2]
+      return typeof key === 'string' && key.startsWith(`${userId}:`) && entry?.payload?.readAt === null ? [key] : []
+    })
+
+/** Tout lire : la pastille tombe à zéro et les notifications affichées passent lues tout de suite. */
 export function useReadAllNotifications(userId: Viewer) {
   const client = useQueryClient()
   const { clock } = useJoutio()
   return useJoutioCommand(readAllNotificationsCommand, {
-    optimistic: () => lowerBadge(userId, () => 0),
-    accepted: () => {
+    optimistic: () => {
+      if (!userId) return []
       const at = new Date(clock()).toISOString()
-      editInbox(client, (items) => items.map((item) => (item.readAt === null ? { ...item, readAt: at } : item)))
+      return [
+        ...lowerBadge(userId, () => 0),
+        ...unreadInCache(client, userId).map((key) =>
+          optimistic(notificationQuery, key, (notification) => ({
+            ...notification,
+            readAt: notification.readAt ?? at,
+          })),
+        ),
+      ]
     },
   })
 }
@@ -96,22 +111,26 @@ export function useRemoveNotification(userId: Viewer) {
   })
 }
 
-/** Tout supprimer : la pastille tombe à zéro tout de suite, la boîte se vide à l'acceptation. */
+/** Tout supprimer : la pastille tombe à zéro et la page affichée se vide tout de suite. */
 export function useRemoveAllNotifications(userId: Viewer) {
-  const client = useQueryClient()
   return useJoutioCommand(deleteAllNotificationsCommand, {
-    optimistic: () => lowerBadge(userId, () => 0),
-    accepted: () => editInbox(client, () => []),
+    optimistic: () => [
+      ...lowerBadge(userId, () => 0),
+      optimisticPage(notificationKeys.list(), (data) => ({
+        ...data,
+        pages: data.pages.map((page) => ({ ...page, content: [] })),
+      })),
+    ],
   })
 }
 
-/** Active ou coupe une catégorie de notifications. */
+/** Active ou coupe une catégorie de notifications, tout de suite dans les préférences affichées. */
 export function useSetNotificationPreference() {
-  const client = useQueryClient()
   return useJoutioCommand(setNotificationPreferenceCommand, {
-    accepted: ({ category, enabled }) =>
-      client.setQueryData(notificationKeys.preferences(), (items) =>
-        items?.map((item) => (item.category === category ? { ...item, enabled } : item)),
+    optimistic: ({ category, enabled }) => [
+      optimisticPage(notificationKeys.preferences(), (items) =>
+        items.map((item) => (item.category === category ? { ...item, enabled } : item)),
       ),
+    ],
   })
 }

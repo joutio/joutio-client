@@ -102,7 +102,7 @@ export function useJoutioQueries<Payload, Event extends QueryEvent>(
         queryKey: queryEntryKey(query.name, key),
         queryFn: ({ signal }: { signal: AbortSignalLike }) =>
           readQueryEntry(http, client, queryRef.current, key, earlyOf(key), signal),
-        initialData: initial ? ({ value: initial, patches: [] } satisfies QueryEntry<Payload>) : undefined,
+        initialData: initial satisfies QueryEntry<Payload> | undefined,
         select: (entry: QueryEntry<Payload>) => selectQueryPayload(entry),
       }
     }),
