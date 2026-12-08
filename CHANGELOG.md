@@ -1,3 +1,15 @@
+## [0.5.0](https://github.com/joutio/joutio-client/compare/v0.4.1...v0.5.0) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+* **catalog:** the accepted option, QueryPatch and patch layering are removed;
+QueryEntry is the served value itself; CommandResult is { id } (BFF 0.5.0).
+
+### Bug Fixes
+
+* **catalog:** export Placed so the mutation hooks can be declared ([f67bfc8](https://github.com/joutio/joutio-client/commit/f67bfc8f8d2875e2f9bd382847119d6ad96a8c0c))
+* **catalog:** standard TanStack optimism and event-driven list invalidation ([6b31636](https://github.com/joutio/joutio-client/commit/6b3163649edfe61bf09168f82afbcbee80b57720))
+
 ## [0.4.1](https://github.com/joutio/joutio-client/compare/v0.4.0...v0.4.1) (2026-12-08)
 
 ### Performance Improvements

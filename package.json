@@ -1,6 +1,6 @@
 {
   "name": "@joutio/client",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Domaine client partagé de Joutio (web, mobile) : logique métier, lectures et hooks TanStack Query, sans DOM ni plateforme.",
   "license": "UNLICENSED",
   "type": "module",
