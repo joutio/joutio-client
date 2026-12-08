@@ -1,5 +1,6 @@
 import js from '@eslint/js'
 import pluginQuery from '@tanstack/eslint-plugin-query'
+import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 /** Garde-fous de l'ADR 0001 (avenant 2026-11-22) : `react` et `@tanstack/react-query` seulement, aucune plateforme. */
@@ -13,6 +14,12 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   pluginQuery.configs['flat/recommended'],
+  {
+    // Les hooks de la lib suivent les règles de React : même ordre à chaque rendu, dépendances complètes.
+    files: ['src/**/*.ts'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
+  },
   {
     files: ['src/**/*.ts'],
     rules: {

@@ -317,22 +317,7 @@ export function useCatalogue(filters: CatalogueFilters, userId: string | undefin
       },
     [mine.data, filters],
   )
-  if (filters.mine) {
-    return {
-      data: minePage,
-      isPending: mine.memberships.isPending,
-      isError: mine.memberships.isError,
-      isFetching: mine.memberships.isFetching,
-      isRefetching: mine.memberships.isRefetching,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      isPlaceholderData: false,
-      isSuccess: minePage !== undefined,
-      hasNextPage: false,
-      fetchNextPage: query.fetchNextPage,
-      refetch: mine.memberships.refetch,
-    }
-  }
+  // Tous les hooks avant le choix « Mes sujets » : leur ordre ne change jamais d'un rendu à l'autre.
   const cards = useMemo(() => query.data?.pages.flatMap((page) => page.topics) ?? [], [query.data])
   const live = useLiveCards(cards, userId)
   const data = useMemo(
@@ -349,6 +334,22 @@ export function useCatalogue(filters: CatalogueFilters, userId: string | undefin
       },
     [query.data, live, filters.hideFollowed],
   )
+  if (filters.mine) {
+    return {
+      data: minePage,
+      isPending: mine.memberships.isPending,
+      isError: mine.memberships.isError,
+      isFetching: mine.memberships.isFetching,
+      isRefetching: mine.memberships.isRefetching,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      isPlaceholderData: false,
+      isSuccess: minePage !== undefined,
+      hasNextPage: false,
+      fetchNextPage: query.fetchNextPage,
+      refetch: mine.memberships.refetch,
+    }
+  }
   return {
     data,
     isPending: query.isPending,

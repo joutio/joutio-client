@@ -106,6 +106,8 @@ L'entrée racine réexporte tout, sauf `i18n` (sous-chemin `@joutio/client/core/
 - `core` n'importe aucune feature (ESLint) ; une feature qui écrit dans le cache d'une autre importe ses
   `query/keys.ts`, son `query/catalog.ts` ou son `cache/`.
 - Aucun composant d'affichage (`.tsx`), aucun store, aucune navigation dans la lib.
+- Règles des hooks vérifiées par ESLint (`react-hooks/rules-of-hooks`, `exhaustive-deps`) : jamais de hook après un
+  `return` anticipé ; un hook à plusieurs modes (`useCatalogue` et « Mes sujets ») appelle tous ses hooks, puis choisit.
 - Un service ne porte **aucun type** : le vocabulaire vit dans `types.ts`, les fonctions d'endpoints dans les
   services.
 - Le serveur reste autoritaire (score, Elo, XP) : le client projette et affiche.

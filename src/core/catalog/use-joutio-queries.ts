@@ -1,5 +1,5 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { AbortSignalLike } from '../http.js'
 import { useJoutio } from '../runtime/context.js'
 import type { JoutioQuery, QueryEvent, QueryValue } from './catalog.js'
@@ -44,13 +44,13 @@ export function useJoutioQueries<Payload, Event extends QueryEvent>(
     queryRef.current = query
   })
   const early = useRef(new Map<string, Event[]>())
-  const earlyOf = (key: string) => {
+  const earlyOf = useCallback((key: string) => {
     const known = early.current.get(key)
     if (known) return known
     const created: Event[] = []
     early.current.set(key, created)
     return created
-  }
+  }, [])
   const unique = useMemo(() => [...new Set(keys)].sort(), [keys])
   const signature = unique.join('\n')
   const subscriptions = useRef(new Map<string, () => void>())
@@ -83,7 +83,7 @@ export function useJoutioQueries<Payload, Event extends QueryEvent>(
         ),
       )
     }
-  }, [realtime, client, query.name, signature])
+  }, [realtime, client, query.name, signature, earlyOf])
 
   useEffect(() => {
     const current = subscriptions.current

@@ -1,5 +1,5 @@
 import { skipToken, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { segment, type AbortSignalLike, type HttpClient } from '../http.js'
 import { useSubscription } from '../realtime/use-subscription.js'
 import { useJoutio } from '../runtime/context.js'
@@ -176,7 +176,7 @@ export function useJoutioQuery<Payload, Event extends QueryEvent>(
 ) {
   const { http } = useJoutio()
   const client = useQueryClient()
-  const queryKey = queryEntryKey(query.name, key)
+  const queryKey = useMemo(() => queryEntryKey(query.name, key), [query.name, key])
   const early = useRef<Event[]>([])
   const queryRef = useRef(query)
   useEffect(() => {
@@ -185,8 +185,7 @@ export function useJoutioQuery<Payload, Event extends QueryEvent>(
 
   const receive = useCallback(
     (message: QueryMessage<Payload>) => receiveQueryMessage(client, queryRef.current, queryKey, message, early.current),
-    // La clé de cache est recréée à chaque rendu ; son contenu suit `query.name` et `key`.
-    [client, query.name, key],
+    [client, queryKey],
   )
 
   useSubscription(
