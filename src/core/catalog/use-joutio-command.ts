@@ -60,7 +60,7 @@ export const sendJoutioCommand = <Body, Result extends CommandResult = CommandRe
 const send = sendJoutioCommand
 
 /** Un changement écrit : la donnée d'avant (pour le retour arrière) et celle écrite. */
-interface Placed {
+export interface Placed {
   readonly queryKey: QueryKey
   readonly previous: unknown
   readonly written: unknown
