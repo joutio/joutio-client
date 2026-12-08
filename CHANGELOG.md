@@ -1,3 +1,9 @@
+## [0.4.1](https://github.com/joutio/joutio-client/compare/v0.4.0...v0.4.1) (2026-12-08)
+
+### Performance Improvements
+
+* **notifications:** return only the fields the inbox screens read ([9e7b021](https://github.com/joutio/joutio-client/commit/9e7b021927a4d0ddf3b0e89488d9995273bbf9d6))
+
 ## [0.4.0](https://github.com/joutio/joutio-client/compare/v0.3.0...v0.4.0) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES
