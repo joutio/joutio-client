@@ -242,9 +242,8 @@ export interface TopicProgressEntry {
   games: number
 }
 
-/** `GET /api/profiles/{id}/titles` (progression) : titres débloqués, le sujet par son id. */
+/** `GET /api/profiles/{id}/titles` (progression) : titres débloqués, le sujet par son id ; le titre porté est dans `profile`. */
 export interface TitlesResponse {
-  equippedKey: string | null
   titles: Omit<TitleView, 'topic'>[]
 }
 

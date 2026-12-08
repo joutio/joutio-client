@@ -1,7 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useJoutioCommand } from '../../../core/catalog/use-joutio-command.js'
 import { useCommand } from '../../../core/query/use-command.js'
-import { profileKeys } from '../../profile/query/keys.js'
 import { accountChange, profileChange, settingsChange } from '../cache/me.js'
 import {
   acceptTermsCommand,
@@ -29,18 +27,11 @@ export function useAcceptTerms(userId: string) {
 
 /**
  * Édition du profil (`edit-profile`) : pseudonyme, bio, pays, avatar, bannière, titre porté, en un correctif tout ou
- * rien. La ressource `profile` change tout de suite ; le titre porté passe aussi dans la liste des titres affichée.
+ * rien. La ressource `profile` change tout de suite, et avec elle le titre porté des listes de titres (`useTitles`).
  */
 export function useEditProfile(userId: string) {
-  const client = useQueryClient()
   return useJoutioCommand(editProfileCommand, {
     optimistic: (patch) => [profileChange(userId, patch)],
-    accepted: ({ equippedTitle }) => {
-      if (equippedTitle === undefined || equippedTitle === null) return
-      client.setQueryData(profileKeys.titles(userId), (titles) =>
-        titles ? { ...titles, equippedKey: equippedTitle === '' ? null : equippedTitle } : titles,
-      )
-    },
   })
 }
 

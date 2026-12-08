@@ -1,6 +1,6 @@
 import { typed } from '../../../core/query/keys.js'
-import type { SuggestionView } from '../types.js'
+import type { Suggestions } from '../types.js'
 
 export const searchKeys = {
-  suggestions: (term: string, limit: number) => typed<SuggestionView[]>()(['search', 'suggestions', { term, limit }]),
+  suggestions: (term: string, limit: number) => typed<Suggestions>()(['search', 'suggestions', { term, limit }]),
 }

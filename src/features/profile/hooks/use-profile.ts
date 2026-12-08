@@ -152,22 +152,23 @@ export function usePlayedTopics(userId: string | undefined) {
   }
 }
 
-/** Titres débloqués et titre porté, chacun composé avec sa ressource `topic`. */
+/** Titres débloqués, chacun composé avec sa ressource `topic`, et titre porté lu dans `profile`. */
 export function useTitles(userId: string | undefined) {
   const { http } = useJoutio()
   const query = useQuery(profileQueries.titles(http, userId))
+  const equippedKey = useJoutioQuery(profileQuery, userId).data?.equippedTitle ?? null
   const topicIds = useMemo(() => query.data?.titles.map((title) => title.topicId) ?? [], [query.data])
   const topics = useTopicsById(topicIds)
   const data = useMemo<TitlesView | undefined>(
     () =>
       query.data && {
-        equippedKey: query.data.equippedKey,
+        equippedKey,
         titles: query.data.titles.map((title) => ({
           ...title,
           topic: topicRefOf(title.topicId, topics.get(title.topicId)),
         })),
       },
-    [query.data, topics],
+    [query.data, topics, equippedKey],
   )
   return {
     data,
