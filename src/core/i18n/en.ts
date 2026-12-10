@@ -1328,7 +1328,6 @@ export const en: Messages = {
   'mobile.profile.micahFailed': "Couldn't load Micah",
   'mobile.profile.noPlayedTopicText': 'Play your first duels to track your mastery topic by topic.',
   'mobile.profile.premiumStats': 'Wins and response times topic by topic with Premium.',
-  'streak.nextAssiduity': 'Consistency · {tier} · {done} / {target} days',
   'settings.yourAddress': 'your address',
   'mobile.settings.deletePremium': "Your Premium subscription isn't cancelled: do it from your store.",
   'mobile.settings.haptics': 'Vibrations',

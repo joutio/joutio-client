@@ -64,7 +64,7 @@ describe('useHome', () => {
     const http = fakeHttp({
       get: (path, options) => {
         const query = options?.query as Record<string, unknown>
-        if (path === '/api/topics' && query.sort === 'TRENDING')
+        if (path === '/api/queries/topics' && query.sort === 'TRENDING')
           return {
             content: [card('t1', 'MUSIC'), card('t2', 'MUSIC')],
             page: 0,
@@ -72,10 +72,10 @@ describe('useHome', () => {
             totalElements: 2,
             last: true,
           }
-        if (path === '/api/topics' && query.sort === 'RECENT')
+        if (path === '/api/queries/topics' && query.sort === 'RECENT')
           return { content: [card('t3', 'SCIENCE')], page: 0, size: 10, totalElements: 1, last: true }
-        if (path === '/api/topics/followed') return [follow('f1', true)]
-        if (path === '/api/topics/recommended')
+        if (path === '/api/queries/followed-topics') return [follow('f1', true)]
+        if (path === '/api/queries/recommended-topics')
           return [card('h1', 'HISTORY'), card('h2', 'HISTORY'), card('s1', 'SCIENCE')]
         throw new Error(`unexpected GET ${path}`)
       },
@@ -110,7 +110,7 @@ describe('useHome', () => {
     expect(ids(result.current.data?.newTopics)).toEqual(['t3'])
     expect(ids(result.current.data?.recommendedTopics)).toEqual(['h1', 's1', 'h2'])
     expect(http.get).toHaveBeenCalledWith(
-      '/api/topics/recommended',
+      '/api/queries/recommended-topics',
       expect.objectContaining({
         query: expect.objectContaining({ interests: 'HISTORY,SCIENCE', exclude: 'f1', perCategory: 10 }),
       }),

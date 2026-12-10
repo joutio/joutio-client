@@ -41,7 +41,6 @@ import {
   resolveQuestionReport,
   restoreQuestion,
   unpublishTopic,
-  updateTopicBanner,
   updateTopicCategory,
   updateTopicDescription,
   updateTopicImage,
@@ -103,7 +102,6 @@ function useUpdateTopicMedia(topicId: string, command: typeof updateTopicImage, 
 }
 
 export const useUpdateTopicImage = (topicId: string) => useUpdateTopicMedia(topicId, updateTopicImage, 'imageUrl')
-export const useUpdateTopicBanner = (topicId: string) => useUpdateTopicMedia(topicId, updateTopicBanner, 'bannerUrl')
 export const useUpdateTopicPictogram = (topicId: string) =>
   useUpdateTopicMedia(topicId, updateTopicPictogram, 'pictogramUrl')
 

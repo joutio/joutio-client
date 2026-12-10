@@ -1,3 +1,4 @@
+import { combinedStatusOf } from '../../../core/query/status.js'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
@@ -7,11 +8,6 @@ import { playerPopularityQuery } from '../../social/query/catalog.js'
 import { composeMe } from '../domain/me.js'
 import { accountQuery, profileSettingsQuery, rewardsQuery } from '../query/catalog.js'
 import { meQueries } from '../query/queries.js'
-
-/** Le compte privé du joueur (`account`). */
-export function useAccount(userId: string | undefined) {
-  return useJoutioQuery(accountQuery, userId)
-}
 
 /** Les réglages privés du joueur (`profile-settings`). */
 export function useProfileSettings(userId: string | undefined) {
@@ -25,7 +21,7 @@ export function useRewards(userId: string | undefined) {
 
 /**
  * Le compte connecté, composé de ses ressources (compte et ses règles, profil, réglages, duels, badges, récompenses,
- * popularité), chacune tenue par ses événements : aucune relecture. `data` : `undefined` tant que l'une manque.
+ * popularité), chacune tenue à jour : aucune relecture. `data` : `undefined` tant que l'une manque.
  */
 export function useMe(userId: string | undefined) {
   const { clock, http } = useJoutio()
@@ -79,10 +75,7 @@ export function useMe(userId: string | undefined) {
   return {
     data,
     isPending: parts.some((part) => part.isPending),
-    isError: parts.some((part) => part.isError),
-    isFetching: parts.some((part) => part.isFetching),
-    isRefetching: parts.some((part) => part.isRefetching),
-    refetch: () => Promise.all(parts.map((part) => part.refetch())),
+    ...combinedStatusOf(parts),
   }
 }
 

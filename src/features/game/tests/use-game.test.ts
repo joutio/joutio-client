@@ -7,7 +7,7 @@ import type { DuelProgressResponse } from '../../profile/domain/progression-reso
 import type { TopicProgressResponse } from '../../topics/domain/topic-resource.js'
 import type { GameRewardResponse } from '../domain/game-resources.js'
 import { useActiveGames, useGame, useGameResult } from '../hooks/use-game.js'
-import { createdGame, event, participant, players } from './game-fixture.js'
+import { createdGame, participant, players } from './game-fixture.js'
 
 const finished = createdGame({
   status: 'FINISHED',
@@ -86,40 +86,27 @@ describe('useActiveGames', () => {
       }),
       createdGame({ gameId: 'g2', version: 5 }),
     ]
-    const http = fakeHttp({ get: (path) => (path === '/api/games/active' ? games : notFound()) })
+    const http = fakeHttp({ get: (path) => (path === '/api/queries/active-games' ? games : notFound()) })
     const { result: hook } = renderWithJoutio(() => useActiveGames('u1'), { http, realtime: realtime.transport })
     await waitFor(() => expect(hook.current.data?.map((game) => game.gameId)).toEqual(['g1', 'g2']))
     expect(hook.current.data?.[0]?.opponent).toBeNull()
 
-    act(() =>
-      realtime.push(
-        '/topic/queries/game/g1',
-        event('GameCancelledEvent', 4, {
-          gameId: 'g1',
-          reason: 'PLAYER_CANCELLED',
-          cancelledAt: '2026-12-01T10:01:00Z',
-        }),
-      ),
-    )
+    const cancelled = createdGame({ gameId: 'g1', status: 'CANCELED', cancelReason: 'PLAYER_CANCELLED', version: 4 })
+    act(() => realtime.push('/topic/queries/game/g1', value('game', 'g1', cancelled, 4)))
     await waitFor(() => expect(hook.current.data?.map((game) => game.gameId)).toEqual(['g2']))
-    expect(http.get.mock.calls.filter(([path]) => path === '/api/games/active')).toHaveLength(1)
+    expect(http.get.mock.calls.filter(([path]) => path === '/api/queries/active-games')).toHaveLength(1)
     expect(http.get.mock.calls.filter(([path]) => path.startsWith('/api/queries/game/'))).toHaveLength(0)
   })
 })
 
 describe('useGame', () => {
-  it('reads a game unknown at opening again when its creation arrives', async () => {
+  it('shows a game unknown at opening once its value is pushed', async () => {
     const realtime = fakeRealtime()
-    let projected = false
-    const http = fakeHttp({
-      get: (path) =>
-        path === '/api/queries/game/g1' && projected ? value('game', 'g1', createdGame(), 1) : notFound(),
-    })
+    const http = fakeHttp({ get: () => notFound() })
     const { result: hook } = renderWithJoutio(() => useGame('g1'), { http, realtime: realtime.transport })
     await waitFor(() => expect(hook.current.data).toBeNull())
 
-    projected = true
-    act(() => realtime.push('/topic/queries/game/g1', event('GameCreatedEvent', 1, {} as never)))
+    act(() => realtime.push('/topic/queries/game/g1', value('game', 'g1', createdGame())))
     await waitFor(() => expect(hook.current.data?.player2Name).toBe('Alan'))
   })
 })

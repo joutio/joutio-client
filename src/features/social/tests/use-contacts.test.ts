@@ -27,8 +27,8 @@ it('reads pages of ids, and reads nothing without a player', async () => {
   const { result, rerender } = renderWithJoutio(() => useContacts(current), { http })
 
   await waitFor(() => expect(result.current.isSuccess).toBe(true))
-  expect(http.get).toHaveBeenCalledWith('/api/profiles/a/followers', {
-    query: { page: 0, size: 20 },
+  expect(http.get).toHaveBeenCalledWith('/api/queries/followers', {
+    query: { userId: 'a', page: 0, size: 20 },
     signal: expect.anything(),
   })
   expect(result.current.data?.pages[0]).toMatchObject({ content: ['b', 'c'], totalElements: 2, last: true })

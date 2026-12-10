@@ -1,3 +1,4 @@
+import type { ReadResult } from '../../core/catalog/catalog.js'
 import type { MasteryTier } from '../profile/types.js'
 import type { SearchResponse } from '../../core/types/common.js'
 
@@ -33,11 +34,8 @@ export interface TopicCardView {
   titles?: Record<string, Record<string, string>>
 }
 
-/** `GET /api/topics/facets` : nombre de sujets par univers pour une recherche. */
-export interface TopicFacetsView {
-  total: number
-  categories: { category: string; label: string; count: number }[]
-}
+/** Lecture `topic-facets` : nombre de sujets par univers pour une recherche. */
+export type TopicFacetsView = ReadResult<'topic-facets'>
 
 /** En-tête et onglet Progression de la Fiche sujet, composés par `useTopicOverview`. */
 export interface TopicOverviewView {
@@ -66,7 +64,7 @@ export interface TopicProgressView {
 export type LeaderboardPeriod = 'ALL_TIME' | 'MONTHLY'
 export type LeaderboardScope = 'WORLD' | 'FOLLOWING' | 'COUNTRY'
 
-/** `GET /api/topics/{id}/leaderboard`. */
+/** Lecture `topic-leaderboard`. */
 export interface TopicLeaderboardView {
   entries: SearchResponse<LeaderboardEntryView>
   me: LeaderboardEntryView | null
@@ -135,43 +133,11 @@ export interface TopicPage {
   page: number
 }
 
-/** `GET /api/topics` (theme) : une carte des pages du catalogue, sans le suivi du lecteur. */
-export interface TopicCardResponse {
-  topicId: string
-  names: TopicNames
-  descriptions: TopicNames
-  category: string | null
-  imageUrl: string | null
-  bannerUrl: string | null
-  pictogramUrl: string | null
-  followers: number
-  games: number
-  approvedQuestions: number
-  status: TopicStatus
-  official: boolean
-  creatorId: string
-  titles: Record<string, Record<string, string>>
-}
+/** Une carte du catalogue (`TopicCard`, theme), sans le suivi du lecteur. */
+export type TopicCardResponse = ReadResult<'recommended-topics'>[number]
 
-/**
- * Entrée brute du classement (`LeaderboardEntry`, leaderboard) : joueur, pays (filtre « pays ») et XP de la période ;
- * l'identité vient de `profile`.
- */
-export interface LeaderboardEntryResponse {
-  topicId: string
-  playerId: string
-  xp: number
-  country: string | null
-}
+/** Entrée du classement : joueur, pays et XP de la période ; l'identité vient de `profile`. */
+export type LeaderboardEntryResponse = ReadResult<'topic-leaderboard'>['page']['content'][number]
 
-/** Le rang d'un joueur dans un classement (`LeaderboardRank`). */
-export interface LeaderboardRankResponse {
-  entry: LeaderboardEntryResponse
-  rank: number
-}
-
-/** `GET /api/topics/{id}/leaderboard` : une page du classement et le rang du lecteur. */
-export interface TopicBoardResponse {
-  page: SearchResponse<LeaderboardEntryResponse>
-  me: LeaderboardRankResponse | null
-}
+/** Lecture `topic-leaderboard` : une page du classement et le rang du lecteur. */
+export type TopicBoardResponse = ReadResult<'topic-leaderboard'>

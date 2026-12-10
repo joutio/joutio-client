@@ -8,120 +8,12 @@ import {
 } from '../domain/room-view.js'
 import { afterInvitationReminder, invitationReminderDelay } from '../domain/reminder.js'
 import { joinRefusalOf } from '../hooks/use-join-refusal.js'
-import { preparationComplete, preparationStep, waitingStatusLabel } from '../domain/preparation.js'
-import { onMatchmakingEvent } from '../domain/matchmaking-resource.js'
-import {
-  canCancel,
-  initiatorOf,
-  onRoomEvent,
-  opponentIdOf,
-  reminderState,
-  roomFailureKind,
-  type RoomEvent,
-  type RoomResponse,
-} from '../domain/room-resource.js'
-import { participant, room, roomEvent, ticket, ticketEvent } from './room-fixture.js'
+import { preparationStep, waitingStatusLabel } from '../domain/preparation.js'
+import { canCancel, opponentIdOf, reminderState, roomFailureKind, type RoomResponse } from '../domain/room-resource.js'
+import { participant, room } from './room-fixture.js'
 
 const resource = (overrides: Partial<RoomResponse>) =>
   room({ createdAt: '2026-11-16T10:00:00Z', expiresAt: '2026-11-16T11:00:00Z', ...overrides })
-
-const fold = (start: RoomResponse, events: RoomEvent[]) => events.reduce(onRoomEvent, start)
-
-const AT = '2026-11-11T10:00:00Z'
-
-describe('onRoomEvent', () => {
-  it('tracks presence, then each preparation step up to the game', () => {
-    const shared = room({ origin: 'SHARED', status: 'WAITING_PLAYERS', participants: [participant('p1', 'INITIATOR')] })
-    const ready = fold(shared, [
-      roomEvent('RoomEnteredEvent', {
-        roomId: 'r1',
-        playerId: 'p1',
-        player: null,
-        enteredAt: AT,
-        roomPlayerIds: ['p1'],
-      }),
-      roomEvent('RoomEnteredEvent', {
-        roomId: 'r1',
-        playerId: 'p2',
-        player: null,
-        enteredAt: AT,
-        roomPlayerIds: ['p1', 'p2'],
-      }),
-    ])
-    expect(ready.participants).toEqual([
-      participant('p1', 'INITIATOR', { present: true }),
-      participant('p2', 'GUEST', { present: true }),
-    ])
-
-    const launched = fold(ready, [
-      roomEvent('RoomAllPlayersPresentEvent', { roomId: 'r1', presentAt: AT }),
-      roomEvent('RoomPlayersLoadedEvent', { roomId: 'r1', loadedAt: AT }),
-      roomEvent('RoomPlayedQuestionsLoadedEvent', { roomId: 'r1', playedQuestions: [], loadedAt: AT }),
-      roomEvent('RoomQuestionsLoadedEvent', { roomId: 'r1', questions: [], loadedAt: AT }),
-      roomEvent('RoomGameCreatedEvent', { roomId: 'r1', gameId: 'g1', gameCreatedAt: AT }),
-    ])
-    expect(launched).toMatchObject({ status: 'GAME_CREATED', gameId: 'g1' })
-    expect(preparationComplete(launched.status)).toBe(true)
-  })
-
-  it('keeps the room open when a player leaves', () => {
-    const present = room({
-      status: 'WAITING_PLAYERS',
-      participants: [
-        participant('bob', 'INITIATOR', { present: true }),
-        participant('me', 'INVITEE', { present: true }),
-      ],
-    })
-    const left = onRoomEvent(
-      present,
-      roomEvent('RoomLeftEvent', {
-        roomId: 'r1',
-        playerId: 'bob',
-        leftAt: AT,
-        reason: 'LEFT',
-        roomPlayerIds: ['bob', 'me'],
-      }),
-    )
-    expect(left.status).toBe('WAITING_PLAYERS')
-    expect(left.participants).toEqual([
-      participant('bob', 'INITIATOR', { present: false }),
-      participant('me', 'INVITEE', { present: true }),
-    ])
-  })
-
-  it('waits for the players once the invitation is accepted, and ends on a refusal', () => {
-    const accepted = onRoomEvent(
-      room({ remindableAt: AT }),
-      roomEvent('RoomAcceptedEvent', {
-        roomId: 'r1',
-        topicId: 't1',
-        initiatorId: 'bob',
-        inviteeId: 'me',
-        origin: 'CHALLENGE',
-        expiresAt: '2026-11-11T10:10:00Z',
-        acceptedAt: AT,
-      }),
-    )
-    expect(accepted).toMatchObject({ status: 'WAITING_PLAYERS', expiresAt: '2026-11-11T10:10:00Z', remindableAt: null })
-    const declined = onRoomEvent(
-      room(),
-      roomEvent('RoomDeclinedEvent', {
-        roomId: 'r1',
-        topicId: 't1',
-        initiatorId: 'bob',
-        inviteeId: 'me',
-        origin: 'CHALLENGE',
-        declinedAt: AT,
-      }),
-    )
-    expect(declined.status).toBe('DECLINED')
-  })
-
-  it('keeps the terminal state of a purged room on screen', () => {
-    const expired = room({ status: 'EXPIRED' })
-    expect(onRoomEvent(expired, roomEvent('RoomPurgedEvent', { roomId: 'r1', purgedAt: AT }))).toBe(expired)
-  })
-})
 
 describe('reminderState', () => {
   const waiting = room({
@@ -131,25 +23,16 @@ describe('reminderState', () => {
 
   it('lets a present player call the absent opponent, then waits for the cadence', () => {
     expect(reminderState(waiting, 'p1', 0)).toEqual({ available: true, cooldownEndsAt: null })
-    const reminded = onRoomEvent(
-      waiting,
-      roomEvent('RoomRemindedEvent', {
-        roomId: 'r1',
-        playerId: 'p1',
-        targetId: 'p2',
-        stage: 'PRESENCE',
-        topicId: 't1',
-        sourceGameId: null,
-        expiresAt: '2026-11-11T10:10:00Z',
-        remindedAt: AT,
-        remindableAt: '2026-11-11T10:00:10Z',
-      }),
-    )
+    const reminded = room({
+      status: 'WAITING_PLAYERS',
+      participants: [
+        participant('p1', 'INITIATOR', { present: true, remindableAt: '2026-11-11T10:00:10Z' }),
+        participant('p2', 'INVITEE'),
+      ],
+    })
     const cooldownEndsAt = Date.parse('2026-11-11T10:00:10Z')
     expect(reminderState(reminded, 'p1', cooldownEndsAt - 1)).toEqual({ available: false, cooldownEndsAt })
     expect(reminderState(reminded, 'p1', cooldownEndsAt).available).toBe(true)
-    expect(reminded.remindableAt).toBeNull()
-    expect(initiatorOf(reminded)?.remindableAt).toBe('2026-11-11T10:00:10Z')
   })
 
   it('is unavailable while the room is still an invitation', () => {
@@ -161,14 +44,6 @@ describe('reminderState', () => {
 })
 
 describe('room failure', () => {
-  it('keeps the server reason of a failed room', () => {
-    const failed = onRoomEvent(
-      room(),
-      roomEvent('RoomFailedEvent', { roomId: 'r1', reason: 'TOPIC_NOT_AVAILABLE_IN_LANGUAGE', failedAt: AT }),
-    )
-    expect(failed).toMatchObject({ status: 'FAILED', failureReason: 'TOPIC_NOT_AVAILABLE_IN_LANGUAGE' })
-  })
-
   it('maps reasons to the message to show', () => {
     expect(roomFailureKind('TOPIC_NOT_AVAILABLE_IN_LANGUAGE')).toBe('language')
     expect(roomFailureKind('TOPIC_UNAVAILABLE')).toBe('topic')
@@ -196,24 +71,6 @@ describe('preparation', () => {
     expect(waitingStatusLabel({ playerPresent: true, opponentPresent: false, opponentLabel: null })).toBe(
       "En attente d'un adversaire",
     )
-  })
-})
-
-describe('onMatchmakingEvent', () => {
-  it('goes from searching to completed with its room and opponent', () => {
-    const matched = onMatchmakingEvent(
-      ticket(),
-      ticketEvent('MatchmakingMatchedEvent', {
-        matchmakingId: 'm1',
-        opponentId: 'p2',
-        roomId: 'r1',
-        matchedAt: AT,
-      }),
-    )
-    expect(matched).toMatchObject({ status: 'COMPLETED', roomId: 'r1', opponentId: 'p2' })
-    expect(
-      onMatchmakingEvent(ticket(), ticketEvent('MatchmakingExpiredEvent', { matchmakingId: 'm1', expiredAt: AT })),
-    ).toMatchObject({ status: 'EXPIRED' })
   })
 })
 

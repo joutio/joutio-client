@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { masteryOf } from '../domain/mastery.js'
 import { cardOf, overlayCard } from '../domain/topic-card.js'
 import { topicPermissions } from '../domain/topic-permissions.js'
-import {
-  onTopicEvent,
-  onTopicFollowEvent,
-  type TopicEvent,
-  type TopicFollowResponse,
-  type TopicPopularityResponse,
-  type TopicResponse,
-} from '../domain/topic-resource.js'
+import { type TopicPopularityResponse, type TopicResponse } from '../domain/topic-resource.js'
 import type { TopicCardView } from '../types.js'
 
 const card = {
@@ -46,52 +39,6 @@ const stats: TopicPopularityResponse = {
   freshAt: null,
   version: 2,
 }
-const topicEvent = (type: string, payload: object) =>
-  ({ query: 'topic', key: 't1', version: 5, type, payload }) as TopicEvent
-
-describe('onTopicEvent', () => {
-  it('applies the events of the topic as theme does, and drops a deleted topic', () => {
-    const at = '2026-12-02T10:00:00Z'
-    const added = onTopicEvent(
-      topic,
-      topicEvent('TopicMemberAddedEvent', { topicId: 't1', memberId: 'w', role: 'WRITER', addedBy: 'u1', addedAt: at }),
-    )
-    expect(added?.team).toEqual({ u1: 'CREATOR', w: 'WRITER' })
-    const removed = onTopicEvent(
-      added!,
-      topicEvent('TopicMemberRemovedEvent', { topicId: 't1', memberId: 'w', removedBy: 'u1', removedAt: at }),
-    )
-    expect(removed?.team).toEqual({ u1: 'CREATOR' })
-    const closed = onTopicEvent(
-      topic,
-      topicEvent('TopicClosedEvent', { topicId: 't1', reason: 'Copie', closedBy: 'a', closedAt: at }),
-    )
-    expect(closed).toMatchObject({ status: 'DRAFT', closed: true, closedReason: 'Copie', updatedAt: at })
-    expect(
-      onTopicEvent(topic, topicEvent('TopicDeletedEvent', { topicId: 't1', deletedBy: 'u1', deletedAt: at })),
-    ).toBeNull()
-  })
-})
-
-describe('onTopicFollowEvent', () => {
-  it('keeps the follow after an unfollow, unfollowed', () => {
-    const follow: TopicFollowResponse = {
-      playerId: 'u1',
-      topicId: 't1',
-      followed: true,
-      changedAt: 'a',
-      version: 0,
-    }
-    const event = {
-      query: 'topic-follow',
-      key: 'u1:t1',
-      version: 1,
-      type: 'TopicUnfollowedEvent',
-      payload: { playerId: 'u1', topicId: 't1', unfollowedAt: 'b' },
-    } as const
-    expect(onTopicFollowEvent(follow, event)).toMatchObject({ followed: false, changedAt: 'b' })
-  })
-})
 
 describe('cardOf', () => {
   it('composes the card from the topic, its popularity and the follow of the reader', () => {

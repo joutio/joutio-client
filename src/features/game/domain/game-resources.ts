@@ -1,4 +1,4 @@
-import type { QueryEventOf, QueryPayload } from '../../../core/catalog/catalog.js'
+import type { QueryPayload } from '../../../core/catalog/catalog.js'
 import { badgeViewOf } from '../../profile/domain/badges.js'
 import type { UserStatusResponse } from '../../profile/domain/player-resources.js'
 import { isPremiumAt, isSuspendedAt } from '../../profile/domain/player-resources.js'
@@ -14,11 +14,6 @@ import { isBotGame, opponentOf, type GameResponse } from './game-response.js'
  * `null` tant que rien n'est compté.
  */
 export type GameRewardResponse = QueryPayload<'game-reward'>
-export type GameRewardEvent = QueryEventOf<'game-reward'>
-
-/** Réducteur de `game-reward` : chaque événement porte la récompense entière. */
-export const onGameRewardEvent = (_reward: GameRewardResponse, event: GameRewardEvent): GameRewardResponse =>
-  event.payload.reward
 
 /** Clé `joueur:partie` de la récompense d'un duel. */
 export const gameRewardKey = (userId: string, gameId: string) => `${userId}:${gameId}`

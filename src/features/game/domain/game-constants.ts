@@ -55,25 +55,8 @@ export const MATCH_INTRO_MS = VS_DURATION_MS + SWOOSH_DURATION_MS + ROUND_INTRO_
  */
 export const LATE_JOIN_MS = 500
 
-/**
- * Révélation d'un score en duel (jauges latérales **et** compteurs, solidaires) : montée posée et
- * **linéaire** (`height 0.9s linear` sur `.qu-gauge`, `index.css`) — la salve de tics
- * d'accumulation progresse au même rythme (`features/game/domain/accumulation.ts`).
- */
-export const SCORE_REVEAL_MS = 900
-
-/**
- * Reveal de la récompense sur la page résultat (remplissage de l'anneau de maîtrise **et**
- * compteur « XP gagnée », solidaires) : ample et **linéaire**, la salve d'XP progressant au même
- * rythme (`features/game/domain/accumulation.ts`).
- */
-export const RING_REVEAL_MS = 1600
-
 /** Grâce (ms) avant de considérer une transition serveur attendue comme manquée. */
 export const TRANSITION_GRACE_MS = 1_500
-
-/** Intervalle de rattrapage tant qu'une transition serveur attendue reste en retard. */
-export const CATCH_UP_INTERVAL_MS = 2_500
 
 /** Délai sans écho serveur après envoi d'une réponse → rejouer l'historique REST. */
 export const PENDING_ECHO_GRACE_MS = 3_000

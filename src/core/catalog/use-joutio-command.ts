@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, type DataTag, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { segment, type HttpClient } from '../http.js'
 import { useJoutio } from '../runtime/context.js'
-import type { CommandResult, JoutioCommand, JoutioQuery, QueryEvent } from './catalog.js'
+import type { CommandResult, JoutioCommand, JoutioQuery } from './catalog.js'
 import { queryEntryKey, type QueryEntry } from './use-joutio-query.js'
 
 /** Changement optimiste d'une donnée en cache, écrit dès l'envoi de la commande ; créé par `optimistic` ou `optimisticPage`. */
@@ -12,10 +12,10 @@ export interface OptimisticChange {
 
 /**
  * Changement optimiste d'une ressource du catalogue, typé par sa requête : écrit dans sa valeur, sans toucher à sa
- * version, puis remplacé par l'événement que la commande produit. Sans effet sur une ressource absente du cache.
+ * version, puis remplacé par la valeur que la commande produit. Sans effet sur une ressource absente du cache.
  */
-export const optimistic = <Payload, Event extends QueryEvent>(
-  query: JoutioQuery<Payload, Event>,
+export const optimistic = <Payload>(
+  query: JoutioQuery<Payload>,
   key: string,
   apply: (payload: NoInfer<Payload>) => NoInfer<Payload>,
 ): OptimisticChange => ({
@@ -83,7 +83,7 @@ async function place<Body>(client: QueryClient, options: JoutioCommandOptions<Bo
 }
 
 /**
- * Commande refusée : chaque donnée reprend sa valeur d'avant. Si elle a changé depuis (un événement, une autre commande),
+ * Commande refusée : chaque donnée reprend sa valeur d'avant. Si elle a changé depuis (une valeur poussée, une autre commande),
  * elle est relue plutôt que d'écraser ce changement.
  */
 const restore = (client: QueryClient, placed: readonly Placed[] | undefined) =>
@@ -96,7 +96,7 @@ const restore = (client: QueryClient, placed: readonly Placed[] | undefined) =>
  * Une commande du catalogue du BFF (ADR 0002) : `POST /api/commands/<nom>`, réponse `{ id }`.
  *
  * Mutation optimiste standard de TanStack Query : le changement est écrit dans le cache dès l'envoi (`onMutate`). Échec :
- * retour à la valeur d'avant (`onError`). Succès : rien, l'événement que la commande produit remplace le changement par l'état
+ * retour à la valeur d'avant (`onError`). Succès : rien, la valeur que la commande produit remplace le changement par l'état
  * du serveur ; les listes qu'il touche sont rendues périmées par la requête de la ressource (`invalidates`). L'app passe
  * ses callbacks à `mutate`.
  */

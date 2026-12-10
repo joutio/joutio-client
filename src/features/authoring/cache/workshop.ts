@@ -10,9 +10,6 @@ import type { QuestionEditorView } from '../types.js'
  * optimiste (`questionChange`, `questionRemoval`) ; l'enregistrement d'une question (REST) y reporte sa réponse.
  */
 
-/** Seuil de questions approuvées sous lequel un sujet publié repasse en brouillon. */
-export const MIN_APPROVED_QUESTIONS = 7
-
 const isQuestion = (questionId: string) => (question: QuestionEditorView) => question.questionId === questionId
 
 /** Change des champs d'une question affichée. */

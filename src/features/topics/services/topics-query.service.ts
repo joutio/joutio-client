@@ -1,13 +1,11 @@
+import type { ReadParams } from '../../../core/catalog/catalog.js'
+import { readCatalog } from '../../../core/catalog/read-catalog.js'
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
-import { segment } from '../../../core/http.js'
-import type { SearchResponse } from '../../../core/types/common.js'
 import { cardViewOf } from '../domain/topic-card.js'
-import type { TopicFollowResponse, TopicResponse } from '../domain/topic-resource.js'
 import type {
   CatalogueFilters,
   RankingFilters,
   TopicBoardResponse,
-  TopicCardResponse,
   TopicCardView,
   TopicFacetsView,
   TopicPage,
@@ -26,29 +24,14 @@ export const DEFAULT_TOPIC_SORT: TopicSort = 'POPULAR'
 /** Tous les classements : depuis toujours, monde entier par défaut, comme l'onglet de la Fiche sujet (2026-11-06). */
 export const DEFAULT_RANKING_FILTERS: Pick<RankingFilters, 'period' | 'scope'> = { period: 'ALL_TIME', scope: 'WORLD' }
 
-/** Suivis en cours du joueur connecté, les plus récents d'abord ; chacun se suit ensuite par `topic-follow`. */
-export async function getFollowedTopics(http: HttpClient, signal?: AbortSignalLike): Promise<TopicFollowResponse[]> {
-  return http.get<TopicFollowResponse[]>('/api/topics/followed', { signal })
-}
-
-/** Sujets dont le joueur connecté est membre, brouillons compris ; chacun se suit ensuite par `topic`. */
-export async function getMyTopics(http: HttpClient, signal?: AbortSignalLike): Promise<TopicResponse[]> {
-  return http.get<TopicResponse[]>('/api/topics/mine', { signal })
-}
-
 /** Rang du joueur dans le classement depuis toujours du sujet ; `null` s'il n'y figure pas (`204`). */
 export async function getTopicRank(
   http: HttpClient,
   topicId: string,
   signal?: AbortSignalLike,
 ): Promise<number | null> {
-  const rank = await http.get<{ rank: number } | null | undefined>(`/api/topics/${segment(topicId)}/rank`, { signal })
+  const rank = await readCatalog(http, 'topic-rank', { topicId }, signal)
   return rank?.rank ?? null
-}
-
-/** Questions distinctes du sujet auxquelles le joueur a répondu. */
-export async function getTopicCompletion(http: HttpClient, topicId: string, signal?: AbortSignalLike): Promise<number> {
-  return http.get<number>(`/api/topics/${segment(topicId)}/completion`, { signal })
 }
 
 /** Classement de la Fiche sujet : depuis toujours, monde entier, les dix premiers. */
@@ -57,21 +40,25 @@ export async function getTopicLeaderboard(
   topicId: string,
   signal?: AbortSignalLike,
 ): Promise<TopicBoardResponse> {
-  return http.get<TopicBoardResponse>(`/api/topics/${segment(topicId)}/leaderboard`, {
-    query: { period: 'ALL_TIME', scope: 'WORLD', page: 0, size: 10 },
+  return readCatalog(
+    http,
+    'topic-leaderboard',
+    { topicId, period: 'ALL_TIME', scope: 'WORLD', page: 0, size: 10 },
     signal,
-  })
+  )
 }
 
 const page = (
   http: HttpClient,
   filters: CatalogueFilters,
-  category: string | undefined,
+  category: ReadParams<'topics'>['category'],
   index: number,
   signal?: AbortSignalLike,
 ) =>
-  http.get<SearchResponse<TopicCardResponse>>('/api/topics', {
-    query: {
+  readCatalog(
+    http,
+    'topics',
+    {
       q: filters.query || undefined,
       category,
       followed: filters.followed || undefined,
@@ -80,7 +67,7 @@ const page = (
       size: filters.size ?? PAGE_SIZE,
     },
     signal,
-  })
+  )
 
 /** Ordre d'une page fusionnée quand le tri est connu côté client ; sinon on garde l'alternance du serveur. */
 const compare: Partial<Record<TopicSort, (a: TopicCardView, b: TopicCardView) => number>> = {
@@ -88,7 +75,7 @@ const compare: Partial<Record<TopicSort, (a: TopicCardView, b: TopicCardView) =>
 }
 
 /**
- * Une page du catalogue. **Écarts BFF mockés** (`sujets.md` § 5) : `GET /api/topics` ne prend qu'un univers et ne
+ * Une page du catalogue. **Écarts BFF mockés** (`sujets.md` § 5) : la lecture `topics` ne prend qu'un univers et ne
  * sait pas exclure les sujets suivis. Plusieurs univers : une requête par univers, fusionnées page par page.
  * « Masquer les sujets suivis » s'applique au rendu (`useCatalogue`), avec le suivi du lecteur.
  */
@@ -98,7 +85,9 @@ export async function getCataloguePage(
   index: number,
   signal?: AbortSignalLike,
 ): Promise<TopicPage> {
-  const categories = filters.categories.length > 0 ? filters.categories : [undefined]
+  const categories = (
+    filters.categories.length > 0 ? filters.categories : [undefined]
+  ) as ReadParams<'topics'>['category'][]
   const pages = await Promise.all(categories.map((category) => page(http, filters, category, index, signal)))
   let topics = pages.flatMap((result) => result.content.map(cardViewOf))
   const sorter = compare[filters.sort]
@@ -113,11 +102,13 @@ export async function getFacets(
   scope: TopicScope,
   signal?: AbortSignalLike,
 ): Promise<TopicFacetsView> {
-  return http.get<TopicFacetsView>('/api/topics/facets', {
-    query: { q: query || undefined, followed: scope === 'FOLLOWED' || undefined },
-    // « Mes sujets » se compte côté client (`myTopicsFacets`).
+  // « Mes sujets » se compte côté client (`myTopicsFacets`).
+  return readCatalog(
+    http,
+    'topic-facets',
+    { q: query || undefined, followed: scope === 'FOLLOWED' || undefined },
     signal,
-  })
+  )
 }
 
 /** Page complète des classements (`classements.md`) : période, portée et pagination. */
@@ -128,8 +119,11 @@ export async function getLeaderboardPage(
   pageIndex: number,
   signal?: AbortSignalLike,
 ): Promise<TopicBoardResponse> {
-  return http.get<TopicBoardResponse>(`/api/topics/${segment(topicId)}/leaderboard`, {
-    query: {
+  return readCatalog(
+    http,
+    'topic-leaderboard',
+    {
+      topicId,
       period: filters.period,
       scope: filters.scope,
       month: filters.period === 'MONTHLY' ? filters.month : undefined,
@@ -137,5 +131,5 @@ export async function getLeaderboardPage(
       size: RANKING_SIZE,
     },
     signal,
-  })
+  )
 }

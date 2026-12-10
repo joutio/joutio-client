@@ -1,87 +1,10 @@
-import type { QueryEventOf, QueryPayload } from '../../../core/catalog/catalog.js'
+import type { QueryPayload } from '../../../core/catalog/catalog.js'
 import type { ReminderState, RoomFailureKind } from '../types.js'
 
-/** La salle telle que matchmaking la sert (`room`), versionnée par la séquence de son dernier événement. */
+/** La salle telle que matchmaking la sert (`room`), versionnée. */
 export type RoomResponse = QueryPayload<'room'>
-/** Un événement de la salle (`type` : le nom de l'événement du domaine), poussé après la valeur. */
-export type RoomEvent = QueryEventOf<'room'>
 /** Un joueur de la salle : rôle (`INITIATOR`, `INVITEE`, `GUEST` entré par le lien), présence, prochaine relance. */
 export type RoomParticipantResponse = RoomResponse['participants'][number]
-
-/**
- * La salle après `event` : la même application que `Room.apply` côté serveur. La création n'arrive jamais après la
- * valeur (une salle inconnue est relue), elle la laisse donc intacte. La purge ne suit qu'un état terminal : l'écran
- * garde cet état plutôt que de perdre la salle.
- */
-export function onRoomEvent(room: RoomResponse, event: RoomEvent): RoomResponse {
-  switch (event.type) {
-    case 'RoomCreatedEvent':
-    case 'RoomPurgedEvent':
-      return room
-    case 'RoomTopicAvailableEvent':
-      return { ...room, updatedAt: event.payload.checkedAt }
-    case 'RoomAcceptedEvent':
-      return {
-        ...room,
-        status: 'WAITING_PLAYERS',
-        expiresAt: event.payload.expiresAt,
-        remindableAt: null,
-        updatedAt: event.payload.acceptedAt,
-      }
-    case 'RoomDeclinedEvent':
-      return { ...room, status: 'DECLINED', updatedAt: event.payload.declinedAt }
-    case 'RoomRemindedEvent': {
-      const { stage, playerId, remindableAt, remindedAt } = event.payload
-      if (stage === 'INVITATION') {
-        return { ...room, remindableAt, updatedAt: remindedAt }
-      }
-      const reminded = withParticipant(room, playerId, (participant) => ({ ...participant, remindableAt }))
-      return { ...reminded, updatedAt: remindedAt }
-    }
-    case 'RoomEnteredEvent': {
-      const { playerId, enteredAt } = event.payload
-      const known = room.participants.some((participant) => participant.playerId === playerId)
-      const guest: RoomParticipantResponse = { playerId, role: 'GUEST', present: false, remindableAt: null }
-      const joined = known ? room : { ...room, participants: [...room.participants, guest] }
-      const entered = withParticipant(joined, playerId, (participant) => ({ ...participant, present: true }))
-      return { ...entered, updatedAt: enteredAt }
-    }
-    case 'RoomLeftEvent': {
-      const { playerId, leftAt } = event.payload
-      const left = withParticipant(room, playerId, (participant) => ({ ...participant, present: false }))
-      return { ...left, updatedAt: leftAt }
-    }
-    case 'RoomAllPlayersPresentEvent':
-      return { ...room, status: 'FETCHING_PLAYERS', updatedAt: event.payload.presentAt }
-    case 'RoomPlayersLoadedEvent':
-      return { ...room, status: 'FETCHING_PLAYED_QUESTIONS', updatedAt: event.payload.loadedAt }
-    case 'RoomPlayedQuestionsLoadedEvent':
-      return { ...room, status: 'FETCHING_QUESTIONS', updatedAt: event.payload.loadedAt }
-    case 'RoomQuestionsLoadedEvent':
-      return { ...room, status: 'CREATING_GAME', updatedAt: event.payload.loadedAt }
-    case 'RoomGameCreatedEvent':
-      return { ...room, status: 'GAME_CREATED', gameId: event.payload.gameId, updatedAt: event.payload.gameCreatedAt }
-    case 'RoomCompletedEvent':
-      return { ...room, status: 'COMPLETED', gameId: event.payload.gameId, updatedAt: event.payload.completedAt }
-    case 'RoomCancelledEvent':
-      return { ...room, status: 'CANCELLED', updatedAt: event.payload.cancelledAt }
-    case 'RoomExpiredEvent':
-      return { ...room, status: 'EXPIRED', updatedAt: event.payload.expiredAt }
-    case 'RoomFailedEvent':
-      return { ...room, status: 'FAILED', failureReason: event.payload.reason, updatedAt: event.payload.failedAt }
-  }
-}
-
-function withParticipant(
-  room: RoomResponse,
-  playerId: string,
-  change: (participant: RoomParticipantResponse) => RoomParticipantResponse,
-): RoomResponse {
-  const participants = room.participants.map((participant) =>
-    participant.playerId === playerId ? change(participant) : participant,
-  )
-  return { ...room, participants }
-}
 
 /** L'initiateur de la salle : celui qui l'a ouverte. */
 export function initiatorOf(room: RoomResponse): RoomParticipantResponse | null {

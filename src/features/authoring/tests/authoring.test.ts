@@ -107,13 +107,20 @@ describe('authoring', () => {
     const played = question().contents[0]
     const answers = Object.fromEntries(played.answers.map((answer) => [answer.choice, answer.text]))
     const same: ReportSnapshot = {
-      contents: { fr: { text: 'En quelle année meurt Louis XIV ?', answers } },
+      contents: { fr: { language: 'fr', text: 'En quelle année meurt Louis XIV ?', answers, imageAlt: null } },
       correctAnswer: 'A',
       imageUrl: null,
     }
     const otherAnswer: ReportSnapshot = {
       ...same,
-      contents: { fr: { text: 'En quelle année meurt Louis XIV ?', answers: { ...answers, A: '1714' } } },
+      contents: {
+        fr: {
+          language: 'fr',
+          text: 'En quelle année meurt Louis XIV ?',
+          answers: { ...answers, A: '1714' },
+          imageAlt: null,
+        },
+      },
     }
     expectEqual(snapshotDiffers(question(), same, 'fr'), false)
     expectEqual(snapshotDiffers(question(), { ...same, correctAnswer: 'B' }, 'fr'), true)

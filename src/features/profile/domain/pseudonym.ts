@@ -1,7 +1,7 @@
 /**
  * Règles du pseudonyme (2026-11-12), miroir de `ProfileRules` (joutio-profile) : 3 à 20 caractères, lettres ASCII,
  * chiffres ou tiret bas, commençant par une lettre ; unique sans tenir compte de la casse. Le serveur reste
- * autoritaire (`GET /api/profiles/pseudonym-availability`, `urn:joutio:profile:pseudonymInvalid|pseudonymTaken`).
+ * autoritaire (lecture `pseudonym-availability`, `urn:joutio:profile:pseudonymInvalid|pseudonymTaken`).
  * Les pseudonymes antérieurs aux règles sont conservés tels quels jusqu'à leur prochain changement.
  */
 export const MIN_PSEUDONYM = 3

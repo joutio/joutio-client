@@ -105,15 +105,6 @@ export function questionActions(
   return mine && (question.status === 'PENDING' || question.status === 'REJECTED') ? ['archive', 'delete'] : []
 }
 
-/** Statut affiché d'une question (`creation.md` § 1, Questions). */
-export const QUESTION_STATUS_LABEL: Record<QuestionStatus, string> = {
-  archived: 'Archivée',
-  approved: 'Approuvée',
-  pending: 'En attente de validation',
-  suspended: 'Suspendue après signalements',
-  rejected: 'Rejetée',
-}
-
 export function questionStatus(question: QuestionEditorView): QuestionStatus {
   if (question.status === 'ARCHIVED') return 'archived'
   if (question.status === 'SUSPENDED') return 'suspended'

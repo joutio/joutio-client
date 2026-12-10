@@ -95,7 +95,7 @@ const valueOf = (name: string) => ({
 })
 const POLICY = { birthDateRequiredSince: null, termsVersion: '2026-11-15' }
 const resources = () =>
-  fakeHttp({ get: (path) => (path === '/api/me/account-policy' ? POLICY : valueOf(path.split('/')[3] ?? '')) })
+  fakeHttp({ get: (path) => (path === '/api/queries/account-policy' ? POLICY : valueOf(path.split('/')[3] ?? '')) })
 
 const seed = (client: QueryClient) =>
   Object.keys(VALUES).forEach((name) =>
@@ -153,7 +153,7 @@ describe('useMe', () => {
   it('reads the Premium right at the clock of the runtime', async () => {
     const http = fakeHttp({
       get: (path) => {
-        if (path === '/api/me/account-policy') return POLICY
+        if (path === '/api/queries/account-policy') return POLICY
         const name = path.split('/')[3] ?? ''
         const premium = {
           premiumId: 'p1',

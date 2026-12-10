@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { QueryEventOf } from '../../../core/catalog/catalog.js'
 import type { TopicResponse } from '../../topics/domain/topic-resource.js'
 import { contentsOf } from '../authoring.js'
 import { applyQuestionOperations } from '../domain/question-cache.js'
 import { withTopicDescription, withTopicMedia, withTopicName, withTopicTitles } from '../domain/topic-edit.js'
-import {
-  onQuestionReportThreadEvent,
-  reportedQuestionOf,
-  type QuestionReportThreadResponse,
-} from '../domain/workshop-lists.js'
+import { reportedQuestionOf, type QuestionReportThreadResponse } from '../domain/workshop-lists.js'
 import type { QuestionEditorView } from '../types.js'
 
 const topic: TopicResponse = {
@@ -46,7 +41,7 @@ describe('topic edits', () => {
   })
 })
 
-describe('onQuestionReportThreadEvent', () => {
+describe('reportedQuestionOf', () => {
   const report = (
     reportId: string,
     status: 'OPEN' | 'RESOLVED',
@@ -72,47 +67,6 @@ describe('onQuestionReportThreadEvent', () => {
     ],
     version: 4,
   }
-  const event = (type: string, payload: object) =>
-    ({
-      query: 'question-report-thread',
-      key: 'u1:q1',
-      version: 5,
-      type,
-      payload,
-    }) as QueryEventOf<'question-report-thread'>
-
-  it('puts a new report first, without its reporter, and closes a reviewed one', () => {
-    const reported = onQuestionReportThreadEvent(
-      thread,
-      event('QuestionReportedEvent', {
-        reportId: 'r3',
-        reporterId: 'secret',
-        reasons: ['IMAGE', 'ANSWERS'],
-        comment: 'Faux',
-        language: 'fr',
-        snapshot: {
-          contents: { fr: { text: 'Q ?', answers: { A: 'a', B: 'b', C: 'c', D: 'd' } } },
-          correctAnswer: 'A',
-          imageUrl: null,
-        },
-        reportedAt: '2026-12-01T12:00:00Z',
-      }),
-    )
-    expect(reported.reports[0]).toMatchObject({ reportId: 'r3', status: 'OPEN', reasons: ['ANSWERS', 'IMAGE'] })
-    expect(reported.reports[0]?.snapshot.contents.fr?.text).toBe('Q ?')
-    expect(JSON.stringify(reported)).not.toContain('secret')
-    const reviewed = onQuestionReportThreadEvent(
-      thread,
-      event('QuestionReportDismissedEvent', {
-        reportId: 'r2',
-        note: null,
-        dismissedBy: 'u1',
-        dismissedAt: 'x',
-      }),
-    )
-    expect(reviewed.reports[0]).toMatchObject({ status: 'DISMISSED', reviewedAt: 'x' })
-  })
-
   it('composes the queue entry: open reports and the history of the closed ones, none once all are closed', () => {
     const question = { questionId: 'q1' } as QuestionEditorView
     expect(reportedQuestionOf(question, thread)).toMatchObject({

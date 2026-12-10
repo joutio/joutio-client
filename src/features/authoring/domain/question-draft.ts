@@ -28,12 +28,6 @@ export interface QuestionDraft {
 
 export type TranslationStatus = 'none' | 'partial' | 'complete'
 
-export const TRANSLATION_STATUS_LABEL: Record<TranslationStatus, string> = {
-  none: 'Facultative',
-  partial: 'À terminer',
-  complete: 'Complète',
-}
-
 export function emptyDraft(): QuestionDraft {
   return { texts: { fr: '', en: '' }, answers: { fr: EMPTY_ANSWERS, en: EMPTY_ANSWERS }, alt: { fr: '', en: '' } }
 }

@@ -1331,7 +1331,6 @@ export const fr = {
   'mobile.profile.micahFailed': 'Impossible de charger Micah',
   'mobile.profile.noPlayedTopicText': 'Joue tes premiers duels pour suivre ta maîtrise sujet par sujet.',
   'mobile.profile.premiumStats': 'Victoires et temps de réponse sujet par sujet avec Premium.',
-  'streak.nextAssiduity': 'Assiduité · {tier} · {done} / {target} jours',
   'settings.yourAddress': 'ton adresse',
   'mobile.settings.deletePremium': "Ton abonnement Premium n'est pas résilié : fais-le depuis ton store.",
   'mobile.settings.haptics': 'Vibrations',

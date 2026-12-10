@@ -4,14 +4,20 @@ import type { HttpClient } from '../../../core/http.js'
 import { useJoutio } from '../../../core/runtime/context.js'
 import { settingsChange } from '../../me/cache/me.js'
 import { completeOnboardingCommand } from '../../me/query/catalog.js'
-import { getRecommendations } from '../services/onboarding-query.service.js'
+import { getRecommendedTopics } from '../../home/services/home-query.service.js'
 import { onboardingKeys } from '../query/keys.js'
 
-export const onboardingQueries = {
+/** Premier thème de l'onboarding : 3 sujets par univers choisi, groupés dans l'ordre des intérêts (le premier est proposé). */
+const ONBOARDING_TOPICS_PER_CATEGORY = 3
+
+const onboardingQueries = {
   recommendations: (http: HttpClient, interests: readonly string[]) =>
     queryOptions({
       queryKey: onboardingKeys.recommendations(interests),
-      queryFn: interests.length > 0 ? ({ signal }) => getRecommendations(http, interests, signal) : skipToken,
+      queryFn:
+        interests.length > 0
+          ? ({ signal }) => getRecommendedTopics(http, interests, [], ONBOARDING_TOPICS_PER_CATEGORY, signal)
+          : skipToken,
     }),
 }
 

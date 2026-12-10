@@ -1,3 +1,5 @@
+import { useFollowedValues } from '../../../core/catalog/use-followed-values.js'
+import { combinedStatusOf, pagesStatusOf, statusOf } from '../../../core/query/status.js'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
@@ -30,7 +32,7 @@ import {
 } from '../query/catalog.js'
 import { topicQueries } from '../query/queries.js'
 
-/** Un sujet (`topic`) : détails, statut, fermeture et équipe, tenus par ses événements. */
+/** Un sujet (`topic`) : détails, statut, fermeture et équipe, tenus à jour. */
 export function useTopic(topicId: string | null | undefined) {
   return useJoutioQuery(topicQuery, topicId)
 }
@@ -40,39 +42,20 @@ export function useTopicPopularity(topicId: string | null | undefined) {
   return useJoutioQuery(topicPopularityQuery, topicId)
 }
 
+const followKeyOf = (follow: { playerId: string; topicId: string }) => topicFollowKey(follow.playerId, follow.topicId)
+const topicKeyOf = (topic: { topicId: string }) => topic.topicId
+
 /**
- * Les suivis en cours du joueur : la liste lue à l'ouverture (`GET /api/topics/followed`), puis chaque suivi tenu par
+ * Les suivis en cours du joueur : la liste lue à l'ouverture (lecture `followed-topics`), puis chaque suivi tenu par
  * `topic-follow`. `data` : les ids des sujets suivis, les plus récents d'abord ; `undefined` tant que la liste n'est
  * pas lue.
  */
 export function useFollowedTopics(userId: string | undefined) {
   const { http } = useJoutio()
   const list = useQuery(topicQueries.followed(http, userId))
-  const snapshots = list.data
-  const keys = useMemo(
-    () => snapshots?.map((follow) => topicFollowKey(follow.playerId, follow.topicId)) ?? [],
-    [snapshots],
-  )
-  const initial = (key: string) => {
-    const follow = snapshots?.find((entry) => topicFollowKey(entry.playerId, entry.topicId) === key)
-    return follow && { query: topicFollowQuery.name, key, version: follow.version, payload: follow }
-  }
-  const items = useJoutioQueries(topicFollowQuery, keys, { initial })
-  const data = useMemo(() => {
-    if (snapshots === undefined) return undefined
-    const byKey = new Map(items.map((item) => [item.key, item.data]))
-    return snapshots.flatMap((snapshot) => {
-      const follow = byKey.get(topicFollowKey(snapshot.playerId, snapshot.topicId)) ?? snapshot
-      return follow.followed ? [follow.topicId] : []
-    })
-  }, [snapshots, items])
-  return { data, isPending: list.isPending, isError: list.isError, isFetching: list.isFetching, refetch: list.refetch }
-}
-
-/** Les sujets suivis du joueur, en ensemble d'ids ; `undefined` tant qu'ils ne sont pas lus. */
-export function useFollowedTopicIds(userId: string | undefined) {
-  const followed = useFollowedTopics(userId)
-  return useMemo(() => (followed.data ? new Set(followed.data) : undefined), [followed.data])
+  const follows = useFollowedValues(topicFollowQuery, list.data, followKeyOf)
+  const data = useMemo(() => follows?.flatMap((follow) => (follow?.followed ? [follow.topicId] : [])), [follows])
+  return { data, ...statusOf(list) }
 }
 
 /** Parmi ces sujets, ceux que le joueur suit (`topic-follow` de chacun) ; `undefined` sans joueur. */
@@ -115,36 +98,19 @@ export function useTopicCards(topicIds: readonly string[], userId: string | unde
 }
 
 /**
- * Les sujets dont le joueur est membre, brouillons compris : la liste lue à l'ouverture (`GET /api/topics/mine`), puis
+ * Les sujets dont le joueur est membre, brouillons compris : la liste lue à l'ouverture (lecture `my-topics`), puis
  * chaque sujet tenu par `topic` ; un sujet supprimé, ou dont le joueur a quitté l'équipe, en sort. `data` :
  * `undefined` tant que la liste n'est pas lue.
  */
 export function useMyTopics(userId: string | undefined) {
   const { http } = useJoutio()
   const list = useQuery(topicQueries.mine(http, userId))
-  const snapshots = list.data
-  const ids = useMemo(() => snapshots?.map((topic) => topic.topicId) ?? [], [snapshots])
-  const initial = (topicId: string) => {
-    const topic = snapshots?.find((entry) => entry.topicId === topicId)
-    return topic && { query: topicQuery.name, key: topicId, version: topic.version, payload: topic }
-  }
-  const items = useJoutioQueries(topicQuery, ids, { initial })
-  const data = useMemo<TopicResponse[] | undefined>(() => {
-    if (snapshots === undefined) return undefined
-    const byId = new Map(items.map((item) => [item.key, item.data]))
-    return snapshots.flatMap((snapshot) => {
-      const topic = byId.has(snapshot.topicId) ? byId.get(snapshot.topicId) : snapshot
-      return topic && roleIn(topic, userId) ? [topic === undefined ? snapshot : topic] : []
-    })
-  }, [snapshots, items, userId])
-  return {
-    data,
-    isPending: list.isPending,
-    isError: list.isError,
-    isFetching: list.isFetching,
-    isRefetching: list.isRefetching,
-    refetch: list.refetch,
-  }
+  const topics = useFollowedValues(topicQuery, list.data, topicKeyOf)
+  const data = useMemo<TopicResponse[] | undefined>(
+    () => topics?.flatMap((topic) => (topic && roleIn(topic, userId) ? [topic] : [])),
+    [topics, userId],
+  )
+  return { data, ...statusOf(list) }
 }
 
 /** Droits du joueur sur un sujet, d'après son équipe (`topic`) et son Premium (`user-status`). */
@@ -163,9 +129,6 @@ export function useTopicPermissions(topicId: string | undefined, userId: string 
   }
 }
 
-/** Classement montré sur la fiche d'un sujet : depuis toujours, monde entier, les dix premiers. */
-export const TOPIC_BOARD = { period: 'ALL_TIME', scope: 'WORLD', size: 10 } as const
-
 /**
  * En-tête et progression de la Fiche sujet, composés des ressources `topic` (équipe comprise), `topic-popularity` et
  * `topic-follow`, et des lectures du joueur `userId` (rang, progression, complétion).
@@ -182,7 +145,7 @@ export function useTopicOverview(topicId: string | undefined, userId: string | u
   const rank = useQuery(topicQueries.rank(http, topicId))
   const progress = useJoutioQuery(topicProgressQuery, userId && topicId ? topicProgressKey(userId, topicId) : undefined)
   const completion = useQuery(topicQueries.completion(http, topicId))
-  const reads = [rank, progress, completion] as const
+  const reads = [topic, rank, progress, completion] as const
   const data = useMemo<TopicOverviewView | undefined>(() => {
     const playedRead = !userId || progress.data !== undefined
     if (!topic.data || !playedRead || completion.data === undefined || !permissions.data) return undefined
@@ -211,15 +174,9 @@ export function useTopicOverview(topicId: string | undefined, userId: string | u
       canManage: permissions.data.canManage,
     }
   }, [topic.data, popularity.data, followed, rank.data, progress.data, completion.data, permissions.data, userId])
-  const isError = topic.isError || permissions.isError || reads.some((part) => part.isError)
-  return {
-    data,
-    isPending: data === undefined && !isError,
-    isError,
-    isFetching: topic.isFetching || reads.some((part) => part.isFetching),
-    isRefetching: reads.some((part) => part.isRefetching),
-    refetch: () => Promise.all([topic.refetch(), ...reads.map((part) => part.refetch())]),
-  }
+  const status = combinedStatusOf(reads)
+  const isError = status.isError || permissions.isError
+  return { ...status, data, isPending: data === undefined && !isError, isError }
 }
 
 /** Entrées d'un classement composées : identité tenue par `profile`, Elo par `duel-progress`, badges par `user-status`. */
@@ -275,14 +232,7 @@ export function useTopicLeaderboard(topicId: string | undefined) {
   const query = useQuery(topicQueries.leaderboard(http, topicId))
   const entry = useLiveEntries(useMemo(() => boardEntries(query.data), [query.data]))
   const data = useMemo(() => query.data && boardView(query.data, entry), [query.data, entry])
-  return {
-    data,
-    isPending: query.isPending,
-    isError: query.isError,
-    isFetching: query.isFetching,
-    isRefetching: query.isRefetching,
-    refetch: query.refetch,
-  }
+  return { data, ...statusOf(query) }
 }
 
 /** Mes sujets publiés dont je suis le créateur, en cartes ; `undefined` tant que la liste n'est pas lue. */
@@ -335,34 +285,17 @@ export function useCatalogue(filters: CatalogueFilters, userId: string | undefin
   )
   if (filters.mine) {
     return {
+      ...statusOf(mine.memberships),
       data: minePage,
-      isPending: mine.memberships.isPending,
-      isError: mine.memberships.isError,
-      isFetching: mine.memberships.isFetching,
-      isRefetching: mine.memberships.isRefetching,
+      isSuccess: minePage !== undefined,
+      isPlaceholderData: false,
       isFetchingNextPage: false,
       isFetchNextPageError: false,
-      isPlaceholderData: false,
-      isSuccess: minePage !== undefined,
       hasNextPage: false,
       fetchNextPage: query.fetchNextPage,
-      refetch: mine.memberships.refetch,
     }
   }
-  return {
-    data,
-    isPending: query.isPending,
-    isError: query.isError,
-    isFetching: query.isFetching,
-    isRefetching: query.isRefetching,
-    isFetchingNextPage: query.isFetchingNextPage,
-    isFetchNextPageError: query.isFetchNextPageError,
-    isPlaceholderData: query.isPlaceholderData,
-    isSuccess: query.isSuccess,
-    hasNextPage: query.hasNextPage,
-    fetchNextPage: query.fetchNextPage,
-    refetch: query.refetch,
-  }
+  return { data, ...pagesStatusOf(query) }
 }
 
 /** Facettes de recherche du catalogue ; celles de « Mes sujets » sont comptées sur mes sujets publiés. */
@@ -391,17 +324,5 @@ export function useTopicBoard(topicId: string | undefined, filters: RankingFilte
     () => query.data && { ...query.data, pages: query.data.pages.map((page) => boardView(page, entry)) },
     [query.data, entry],
   )
-  return {
-    data,
-    isPending: query.isPending,
-    isError: query.isError,
-    isFetching: query.isFetching,
-    isRefetching: query.isRefetching,
-    isFetchingNextPage: query.isFetchingNextPage,
-    isFetchNextPageError: query.isFetchNextPageError,
-    isPlaceholderData: query.isPlaceholderData,
-    hasNextPage: query.hasNextPage,
-    fetchNextPage: query.fetchNextPage,
-    refetch: query.refetch,
-  }
+  return { data, ...pagesStatusOf(query) }
 }

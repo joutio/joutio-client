@@ -81,7 +81,7 @@ export type GamePlayerType = 'HUMAN' | 'BOT'
 export type GameOutcome = 'WIN' | 'LOSS' | 'DRAW' | 'WAITING' | 'IN_PROGRESS' | 'CANCELLED'
 
 /**
- * Partie en cours du joueur — bannière « Rejoindre » : une partie de `GET /api/games/active`, suivie par `game`,
+ * Partie en cours du joueur — bannière « Rejoindre » : une partie de lecture `active-games`, suivie par `game`,
  * composée avec le sujet et l'adversaire. `opponent` vaut `null` pour un duel contre le bot.
  */
 export interface ActiveGameView {

@@ -1,8 +1,6 @@
 import type { InvalidateQueryFilters } from '@tanstack/react-query'
 import { catalogCommand, catalogQuery } from '../../../core/catalog/catalog.js'
 import { meKeys } from '../../me/query/keys.js'
-import { onPlayerPopularityEvent } from '../domain/player-popularity-resource.js'
-import { onPlayerBlockEvent, onPlayerFollowEvent } from '../domain/relation-resource.js'
 import { contactKeys } from './keys.js'
 
 /** Les listes de personnes en cache (abonnés, abonnements) des joueurs `userIds`. */
@@ -21,13 +19,13 @@ const pair = (key: string) => key.split(':')
  * La popularité, les suivis et les blocages au catalogue du BFF (ADR 0002). Un changement fait relire les listes de
  * personnes des joueurs concernés, et les bloqués pour un blocage.
  */
-export const playerPopularityQuery = catalogQuery('player-popularity', onPlayerPopularityEvent, {
+export const playerPopularityQuery = catalogQuery('player-popularity', {
   invalidates: (userId) => [contactListsOf(userId)],
 })
-export const playerFollowQuery = catalogQuery('player-follow', onPlayerFollowEvent, {
+export const playerFollowQuery = catalogQuery('player-follow', {
   invalidates: (key) => [contactListsOf(...pair(key))],
 })
-export const playerBlockQuery = catalogQuery('player-block', onPlayerBlockEvent, {
+export const playerBlockQuery = catalogQuery('player-block', {
   invalidates: (key) => [contactListsOf(...pair(key)), { queryKey: meKeys.blocked() }],
 })
 

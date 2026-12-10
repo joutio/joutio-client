@@ -1,20 +1,18 @@
 import { catalogCommand, catalogQuery, catalogCreation } from '../../../core/catalog/catalog.js'
-import { onQuestionReportThreadEvent, onTopicModerationEvent } from '../domain/workshop-lists.js'
 
 /** Ce qui attend l'équipe d'un sujet (`topic-moderation`) : à valider, signalées, suspendues. */
-export const topicModerationQuery = catalogQuery('topic-moderation', onTopicModerationEvent)
+export const topicModerationQuery = catalogQuery('topic-moderation')
 
 /**
  * Le fil des signalements d'une question (`question-report-thread`), clé `lecteur:question`, réservé au créateur et
  * aux administrateurs du sujet.
  */
-export const questionReportThreadQuery = catalogQuery('question-report-thread', onQuestionReportThreadEvent)
+export const questionReportThreadQuery = catalogQuery('question-report-thread')
 
 export const updateTopicName = catalogCommand('update-topic-name')
 export const updateTopicDescription = catalogCommand('update-topic-description')
 export const updateTopicCategory = catalogCommand('update-topic-category')
 export const updateTopicImage = catalogCommand('update-topic-image')
-export const updateTopicBanner = catalogCommand('update-topic-banner')
 export const updateTopicPictogram = catalogCommand('update-topic-pictogram')
 export const updateTopicTitles = catalogCommand('update-topic-titles')
 export const publishTopic = catalogCommand('publish-topic')

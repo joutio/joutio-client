@@ -14,7 +14,7 @@ import {
 
 /**
  * Suivi et blocage (catalogue) : le suivi, le blocage et la popularité changent dès l'envoi (sauf sur une ressource
- * jamais lue ou jamais créée), puis leurs événements, qui portent l'état entier, les remplacent. Les listes de personnes
+ * jamais lue ou jamais créée), puis les valeurs poussées les remplacent. Les listes de personnes
  * et les bloqués sont relus par les requêtes de ces ressources (`invalidates`).
  */
 const followChange = (meId: string, userId: string, followed: boolean) => {

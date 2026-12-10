@@ -1,3 +1,4 @@
+import { readCatalog } from '../../../core/catalog/read-catalog.js'
 import { nextPage } from '../../../core/query/pages.js'
 import { infiniteQueryOptions, keepPreviousData, queryOptions, skipToken } from '@tanstack/react-query'
 import type { HttpClient } from '../../../core/http.js'
@@ -7,10 +8,7 @@ import type { CatalogueFilters, RankingFilters, TopicScope } from '../types.js'
 import {
   getCataloguePage,
   getFacets,
-  getFollowedTopics,
-  getMyTopics,
   getLeaderboardPage,
-  getTopicCompletion,
   getTopicLeaderboard,
   getTopicRank,
 } from '../services/topics-query.service.js'
@@ -22,14 +20,14 @@ export const topicQueries = {
     queryOptions({
       queryKey: topicKeys.followed(userId),
       ...READ_ON_OPEN,
-      queryFn: userId ? ({ signal }) => getFollowedTopics(http, signal) : skipToken,
+      queryFn: userId ? ({ signal }) => readCatalog(http, 'followed-topics', {}, signal) : skipToken,
     }),
   /** Sujets dont le joueur est membre, lus à l'ouverture ; chacun est ensuite suivi par `topic`. */
   mine: (http: HttpClient, userId: string | undefined) =>
     queryOptions({
       queryKey: topicKeys.mine(userId),
       ...READ_ON_OPEN,
-      queryFn: userId ? ({ signal }) => getMyTopics(http, signal) : skipToken,
+      queryFn: userId ? ({ signal }) => readCatalog(http, 'my-topics', {}, signal) : skipToken,
     }),
   rank: (http: HttpClient, topicId: string | undefined) =>
     queryOptions({
@@ -41,7 +39,7 @@ export const topicQueries = {
     queryOptions({
       queryKey: topicKeys.completion(topicId),
       ...READ_ON_OPEN,
-      queryFn: topicId ? ({ signal }) => getTopicCompletion(http, topicId, signal) : skipToken,
+      queryFn: topicId ? ({ signal }) => readCatalog(http, 'topic-completion', { topicId }, signal) : skipToken,
     }),
   leaderboard: (http: HttpClient, topicId: string | undefined) =>
     queryOptions({

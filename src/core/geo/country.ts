@@ -90,7 +90,3 @@ export function suggestedCountries(
   const first = isCountryCode(device) ? [device] : []
   return [...new Set<CountryCode>([...first, ...popular])]
 }
-
-export const COUNTRY_PROBLEMS = {
-  invalid: 'urn:joutio:profile:invalidCountry',
-} as const

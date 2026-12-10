@@ -12,7 +12,7 @@ describe('useCatalogue', () => {
   it('switches between the catalogue and « Mes sujets » without changing its hooks', async () => {
     const http = fakeHttp({
       get: (path) =>
-        path === '/api/topics/mine'
+        path === '/api/queries/my-topics'
           ? []
           : { content: [], last: true, number: 0, size: 20, totalElements: 0, totalPages: 0 },
     })

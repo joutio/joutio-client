@@ -3,8 +3,7 @@ import type { components, paths } from './contract.js'
 
 /**
  * Le catalogue du BFF (ADR 0002), typé depuis son OpenAPI (`contract.ts`, généré par `npm run contract`) : une requête
- * sert une ressource (sa valeur, puis chaque nouvelle valeur entière, ou les événements d'une liste), une commande
- * l'écrit.
+ * sert une ressource (sa valeur, puis chaque nouvelle valeur entière), une commande l'écrit.
  */
 
 type Schemas = components['schemas']
@@ -14,43 +13,25 @@ export type Pascal<S extends string> = S extends `${infer Head}-${infer Tail}`
   ? `${Capitalize<Head>}${Pascal<Tail>}`
   : Capitalize<S>
 
-/** Valeur d'une requête : `GET /api/queries/<requête>/{key}`, et message de sa destination à l'ouverture. */
+/** Valeur d'une requête : `GET /api/queries/<requête>/{key}`, et message de sa destination à chaque changement. */
 export interface QueryValue<Payload> {
   query: string
   key: string
-  /** Séquence du dernier événement appliqué (compteur pour une liste). */
+  /** Séquence du dernier événement appliqué par le service (compteur sans agrégat). */
   version: number
   payload: Payload
 }
 
-/** Événement d'une requête, poussé sur `/topic/queries/<requête>/{key}` ; `type` discrimine `payload`. */
-export interface QueryEvent<Type extends string = string, Payload = unknown> {
-  query: string
-  key: string
-  /** `sequenceNumber` de l'événement : peut sauter (événements internes non publiés). */
-  version: number
-  type: Type
-  payload: Payload
-}
-
-/**
- * Une requête du catalogue et son réducteur, pur, défini par la feature propriétaire. Le réducteur renvoie `null` quand
- * l'événement supprime la ressource (`Deleted`).
- */
-export interface JoutioQuery<Payload, Event extends QueryEvent = QueryEvent> {
+/** Une requête du catalogue. */
+export interface JoutioQuery<Payload> {
   readonly name: string
-  readonly reduce: (payload: Payload, event: Event) => Payload | null
+  /** Type fantôme : jamais lu à l'exécution. */
+  readonly payload?: Payload
   /**
    * Les lectures REST qu'un changement de la ressource `key` rend périmées (listes, lectures calculées) : relues tout de
-   * suite si elles sont affichées, à leur prochaine ouverture sinon. `event` : l'événement reçu, absent pour une valeur
-   * entière poussée.
+   * suite si elles sont affichées, à leur prochaine ouverture sinon.
    */
-  readonly invalidates?: (key: string, event?: Event) => readonly InvalidateQueryFilters[]
-}
-
-/** Options d'une requête du catalogue. */
-export interface CatalogQueryOptions<Event extends QueryEvent> {
-  readonly invalidates?: (key: string, event?: Event) => readonly InvalidateQueryFilters[]
+  readonly invalidates?: (key: string) => readonly InvalidateQueryFilters[]
 }
 
 /** Une commande du catalogue ; `Body` = `void` sans corps, `Result` : sa réponse. */
@@ -69,6 +50,23 @@ export type QueryName = {
   [P in keyof paths]: P extends `/api/queries/${infer Name}/{key}` ? Name : never
 }[keyof paths]
 
+/** Noms des lectures ponctuelles du contrat. */
+export type ReadName = {
+  [P in keyof paths]: P extends `/api/queries/${infer Name}` ? (Name extends `${string}/{key}` ? never : Name) : never
+}[keyof paths]
+
+/** Paramètres d'une lecture, `Record<string, never>` sans paramètre. */
+export type ReadParams<N extends ReadName> = paths[`/api/queries/${N}`] extends {
+  get: { parameters: { query?: infer Params } }
+}
+  ? [NonNullable<Params>] extends [never]
+    ? Record<string, never>
+    : NonNullable<Params>
+  : never
+
+/** Réponse d'une lecture : un record, une liste ou une page ; absente (`204`) quand il n'y a rien à lire. */
+export type ReadResult<N extends ReadName> = SchemaOf<`${Pascal<N>}QueryResult`>
+
 /** Noms des commandes du contrat. */
 export type CommandName = {
   [P in keyof paths]: P extends `/api/commands/${infer Name}` ? Name : never
@@ -76,12 +74,9 @@ export type CommandName = {
 
 type SchemaOf<Name extends string> = Name extends keyof Schemas ? Schemas[Name] : never
 
-/** `*Response` d'une requête du contrat. */
+/** La valeur d'une requête du contrat. */
 export type QueryPayload<N extends QueryName> =
   SchemaOf<`${Pascal<N>}QueryValue`> extends { payload?: infer Payload } ? NonNullable<Payload> : never
-
-/** Union des événements d'une requête du contrat. */
-export type QueryEventOf<N extends QueryName> = Extract<SchemaOf<`${Pascal<N>}QueryEvent`>, QueryEvent>
 
 /**
  * Un corps du contrat où chaque champ nullable devient facultatif, à toute profondeur : absent, il part `null`
@@ -102,28 +97,11 @@ export type CommandBody<N extends CommandName> = `/api/commands/${N}` extends ke
     : void
   : never
 
-/** Type d'erreur du BFF (`BffError`), à comparer au `type` d'un `ApiError`. */
-export type BffErrorType = Schemas['BffErrorType']
-
-/** Requête typée par le contrat : la feature fournit son réducteur et les lectures que ses changements touchent. */
+/** Requête typée par le contrat : la feature déclare les lectures que ses changements touchent. */
 export const catalogQuery = <N extends QueryName>(
   name: N,
-  reduce: (payload: QueryPayload<N>, event: QueryEventOf<N>) => QueryPayload<N> | null,
-  options: CatalogQueryOptions<QueryEventOf<N>> = {},
-): JoutioQuery<QueryPayload<N>, QueryEventOf<N>> => ({ name, reduce, invalidates: options.invalidates })
-
-/**
- * Ressource unitaire typée par le contrat (avenant ADR 0002 du 2026-12-01) : le serveur pousse sa valeur entière à
- * chaque changement, aucun événement à appliquer.
- */
-export const catalogResource = <N extends QueryName>(
-  name: N,
-  options: CatalogQueryOptions<never> = {},
-): JoutioQuery<QueryPayload<N>, never> => ({
-  name,
-  reduce: (payload) => payload,
-  invalidates: options.invalidates,
-})
+  options: Pick<JoutioQuery<QueryPayload<N>>, 'invalidates'> = {},
+): JoutioQuery<QueryPayload<N>> => ({ name, invalidates: options.invalidates })
 
 /** Commande typée par le contrat. */
 export const catalogCommand = <N extends CommandName>(name: N): JoutioCommand<CommandBody<N>> => ({ name })

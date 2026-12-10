@@ -1,4 +1,4 @@
-import type { QueryEventOf, QueryPayload } from '../../../core/catalog/catalog.js'
+import type { QueryPayload } from '../../../core/catalog/catalog.js'
 import { BADGES, type BadgeCode } from '../../profile/domain/badges.js'
 import type { AccountPolicy } from '../types.js'
 
@@ -7,70 +7,16 @@ import type { AccountPolicy } from '../types.js'
  * date de naissance, CGU acceptées. Jugé au client avec les règles en vigueur (`AccountPolicy`).
  */
 export type AccountResponse = QueryPayload<'account'>
-export type AccountEvent = QueryEventOf<'account'>
-
-/** Réducteur de `account` : la part privée de chaque fait du compte, comme `UserProjection` côté serveur. */
-export function onAccountEvent(account: AccountResponse, event: AccountEvent): AccountResponse {
-  switch (event.type) {
-    case 'UserAccountRegisteredEvent':
-      return account
-    case 'UserAccountProviderLinkedEvent': {
-      const { provider } = event.payload
-      if (account.linkedSocialAccounts.includes(provider)) return account
-      return { ...account, linkedSocialAccounts: [...account.linkedSocialAccounts, provider] }
-    }
-    case 'UserAccountBirthDateUpdatedEvent':
-      return { ...account, birthDate: event.payload.birthDate }
-    case 'UserAccountTermsAcceptedEvent':
-      return { ...account, termsVersion: event.payload.version, termsAcceptedAt: event.payload.acceptedAt }
-    case 'UserAccountSuspendedEvent': {
-      const { suspensionId, reason, suspendedAt, suspendedUntil } = event.payload
-      return { ...account, status: 'SUSPENDED', suspension: { suspensionId, reason, suspendedAt, suspendedUntil } }
-    }
-    case 'UserAccountReinstatedEvent':
-      return { ...account, status: 'ACTIVE', suspension: null }
-    case 'UserAccountPremiumGrantedEvent': {
-      const { premiumId, source, premiumUntil, grantedAt } = event.payload
-      return { ...account, premium: { premiumId, source, premiumUntil, grantedAt } }
-    }
-    case 'UserAccountPremiumRevokedEvent':
-      return { ...account, premium: null }
-    case 'UserAccountDeletedEvent':
-      return { ...account, status: 'DELETED' }
-  }
-}
 
 /**
  * Les réglages privés (`profile-settings`, player) : langue, centres d'intérêt, entraînement auto, fin de l'onboarding ;
  * valeurs par défaut à la version -1 avant tout réglage.
  */
 export type ProfileSettingsResponse = QueryPayload<'profile-settings'>
-export type ProfileSettingsEvent = QueryEventOf<'profile-settings'>
-
-/** Réducteur de `profile-settings` : la même application que `PlayerSettings.apply` côté serveur. */
-export function onProfileSettingsEvent(
-  settings: ProfileSettingsResponse,
-  event: ProfileSettingsEvent,
-): ProfileSettingsResponse {
-  switch (event.type) {
-    case 'PlayerLanguageUpdatedEvent':
-      return { ...settings, language: event.payload.language }
-    case 'PlayerInterestsUpdatedEvent':
-      return { ...settings, interests: event.payload.interests }
-    case 'PlayerAutoTrainUpdatedEvent':
-      return { ...settings, autoTrainOnTimeout: event.payload.autoTrainOnTimeout }
-    case 'PlayerOnboardingCompletedEvent':
-      return { ...settings, onboardingCompletedAt: event.payload.completedAt }
-  }
-}
 
 /** Les récompenses débloquées du joueur (`rewards`, progression), plus récentes d'abord ; vides à la version -1. */
 export type RewardsResponse = QueryPayload<'rewards'>
-export type RewardsEvent = QueryEventOf<'rewards'>
 export type RewardCode = RewardsResponse['rewards'][number]['code']
-
-/** Réducteur de `rewards` : chaque événement porte les récompenses entières. */
-export const onRewardsEvent = (_rewards: RewardsResponse, event: RewardsEvent): RewardsResponse => event.payload.rewards
 
 /** Catalogue des récompenses, miroir de `RewardRules` (progression) : le badge qui débloque chacune. */
 export const REWARDS: Record<RewardCode, { badge: BadgeCode }> = {

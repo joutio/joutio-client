@@ -11,6 +11,9 @@ export type MessageKey = keyof Messages
 
 export type MessageValues = Record<string, string | number>
 
+/** Le `t` d'une app, dans la langue affichée : les modules purs qui composent un texte le reçoivent. */
+export type Translator = (key: MessageKey, values?: MessageValues) => string
+
 export const LANGUAGES: readonly Language[] = ['fr', 'en']
 
 export const dictionaries: Record<Language, Messages> = { fr, en }

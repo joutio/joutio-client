@@ -27,7 +27,7 @@ export function useAnswerQuestion(gameId: string) {
 
 /**
  * Abandonne la partie (`{ gameId }`) : elle est tout de suite finie, abandonnée par `userId` (et quitte les parties en
- * cours), jusqu'à ses événements poussés.
+ * cours), jusqu'à la valeur poussée.
  */
 export function useAbandonGame(userId: string) {
   return useJoutioCommand(abandonGameCommand, {

@@ -14,8 +14,8 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 
 /**
  * Politique de fraîcheur des deux apps (`docs/frontend/donnees-et-etat.md`) : une donnée ne se relit jamais d'elle-même.
- * Elle change par le premier chargement, les mutations optimistes, les événements temps réel et le tiré pour
- * rafraîchir. Une vue qu'un événement a rendue périmée (`refetchType: 'none'`) est relue à sa prochaine ouverture
+ * Elle change par le premier chargement, les mutations optimistes, les valeurs temps réel et le tiré pour
+ * rafraîchir. Une vue qu'un changement a rendue périmée (`refetchType: 'none'`) est relue à sa prochaine ouverture
  * (`refetchOnMount` par défaut : seulement si périmée).
  */
 export const queryClientDefaults = {

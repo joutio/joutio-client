@@ -12,7 +12,7 @@ import { getRecommendedTopics, getTopicRail } from '../services/home-query.servi
 import { homeKeys } from '../query/keys.js'
 import type { HomeView } from '../types.js'
 
-export const homeQueries = {
+const homeQueries = {
   rail: (http: HttpClient, sort: TopicSort) =>
     queryOptions({
       queryKey: homeKeys.rail(sort),
@@ -37,7 +37,7 @@ const EMPTY: readonly string[] = []
 
 /**
  * Les rails de l'Accueil, composés ici : « En ce moment » et Nouveautés sont des pages du catalogue relues à
- * l'ouverture ; les sujets suivis viennent de `GET /api/topics/followed`, chacun tenu par `topic-follow` ; « Pour toi » est demandé avec les intérêts
+ * l'ouverture ; les sujets suivis viennent de lecture `followed-topics`, chacun tenu par `topic-follow` ; « Pour toi » est demandé avec les intérêts
  * (`profile-settings`) et les suivis à exclure. Chaque carte est tenue par ses ressources `topic` et `topic-popularity` :
  * un sujet repassé en brouillon quitte les rails sans relecture. « Pour toi » est un bonus : son échec laisse le rail
  * vide sans faire échouer l'Accueil.

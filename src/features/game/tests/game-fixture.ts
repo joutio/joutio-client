@@ -1,5 +1,4 @@
 import type {
-  GameEvent,
   GameParticipantResponse,
   GameResponse,
   GameRoundResponse,
@@ -14,7 +13,9 @@ export const round = (index: number): GameRoundResponse => ({
   round: ROUND_NAMES[index]!,
   questionId: `q${index + 1}`,
   correctAnswer: 'B',
-  translations: { fr: { text: `Question ${index + 1}`, answers: { A: 'a', B: 'b', C: 'c', D: 'd' } } },
+  translations: {
+    fr: { language: 'fr', text: `Question ${index + 1}`, answers: { A: 'a', B: 'b', C: 'c', D: 'd' }, imageAlt: null },
+  },
   imageUrl: null,
   difficulty: 'EASY',
   status: 'CREATED',
@@ -74,10 +75,3 @@ export const createdGame = (overrides: Partial<GameResponse> = {}): GameResponse
   rounds: ROUND_NAMES.map((_, index) => round(index)),
   ...overrides,
 })
-
-/** Un événement de la partie g1. */
-export const event = <T extends GameEvent['type']>(
-  type: T,
-  version: number,
-  payload: Extract<GameEvent, { type: T }>['payload'],
-) => ({ query: 'game', key: 'g1', version, type, payload }) as Extract<GameEvent, { type: T }>

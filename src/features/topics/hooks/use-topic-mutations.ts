@@ -13,9 +13,9 @@ const followNow = (client: QueryClient, userId: string, topicId: string) => {
 }
 
 /**
- * Le suivi bascule et le compteur d'abonnés bouge d'autant ; l'événement du serveur, qui porte l'état entier, les
+ * Le suivi bascule et le compteur d'abonnés bouge d'autant ; la valeur du serveur les
  * remplace. Un sujet jamais suivi n'a pas de ressource `topic-follow` à changer : son premier suivi se voit à
- * l'arrivée de l'événement. Les listes (suivis, catalogue filtré) sont relues par `topic-follow` (`invalidates`).
+ * l'arrivée de cette valeur. Les listes (suivis, catalogue filtré) sont relues par `topic-follow` (`invalidates`).
  */
 const flipFollow = (client: QueryClient, userId: string, topicId: string, follow: boolean) =>
   followNow(client, userId, topicId) === follow

@@ -1,3 +1,4 @@
+import { combinedStatusOf, pagesStatusOf, statusOf } from '../../../core/query/status.js'
 import { titleKeyOf } from '../domain/profile-resource.js'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
@@ -11,39 +12,8 @@ import { topicRefOf } from '../../topics/domain/topic-resource.js'
 import { composePlayer } from '../domain/player-sheet.js'
 import { isPremiumAt, isSuspendedAt } from '../domain/player-resources.js'
 import type { GameHistoryItemView, HistoryFilters, TitlesView, TopicStatView, UserRefView } from '../types.js'
-import {
-  badgeProgressQuery,
-  duelProgressQuery,
-  presenceQuery,
-  profileQuery,
-  userStatusQuery,
-} from '../query/catalog.js'
+import { duelProgressQuery, presenceQuery, profileQuery, userStatusQuery } from '../query/catalog.js'
 import { profileQueries } from '../query/queries.js'
-
-/** Le profil public d'un joueur (`profile`) : pseudonyme, avatar, pays, bio, bannière, titre porté. */
-export function useProfile(userId: string | null | undefined) {
-  return useJoutioQuery(profileQuery, userId)
-}
-
-/** L'Elo et le bilan des duels humains d'un joueur (`duel-progress`). */
-export function useDuelProgress(userId: string | null | undefined) {
-  return useJoutioQuery(duelProgressQuery, userId)
-}
-
-/** Les compteurs des badges et les badges acquis d'un joueur (`badge-progress`). */
-export function useBadgeProgress(userId: string | null | undefined) {
-  return useJoutioQuery(badgeProgressQuery, userId)
-}
-
-/** La présence d'un joueur (`presence`). */
-export function usePresence(userId: string | null | undefined) {
-  return useJoutioQuery(presenceQuery, userId)
-}
-
-/** Ce que les autres voient du compte d'un joueur (`user-status`) : suspendu, Premium ; `null` sans statut. */
-export function useUserStatus(userId: string | null | undefined) {
-  return useJoutioQuery(userStatusQuery, userId)
-}
 
 /** La référence courte d'un joueur (pseudonyme, avatar, Premium, suspension), composée de `profile` et `user-status`. */
 export function usePlayerRef(userId: string | null | undefined) {
@@ -66,7 +36,7 @@ export function usePlayerRef(userId: string | null | undefined) {
 
 /**
  * La fiche d'un joueur vue par `viewerId`, composée de ses ressources (profil, progression, popularité, présence,
- * statut, suivi et blocages), chacune tenue par ses événements : aucune relecture. `data` : `undefined` tant que l'une manque.
+ * statut, suivi et blocages), chacune tenue à jour : aucune relecture. `data` : `undefined` tant que l'une manque.
  */
 export function usePlayerProfile(userId: string | undefined, viewerId: string | undefined) {
   const { clock } = useJoutio()
@@ -100,13 +70,14 @@ export function usePlayerProfile(userId: string | undefined, viewerId: string | 
         : undefined,
     [profile.data, progression.data, popularity.data, status.data, presence.data, relation.data, own, viewerId, clock],
   )
+  const combined = combinedStatusOf(parts)
   return {
     data,
-    isPending: data === undefined && !parts.some((part) => part.isError),
-    isError: parts.some((part) => part.isError) || relation.isError || profile.data === null,
-    isFetching: parts.some((part) => part.isFetching),
-    isRefetching: parts.some((part) => part.isRefetching),
-    refetch: () => Promise.all([...parts, presence, relation].map((part) => part.refetch())),
+    isPending: data === undefined && !combined.isError,
+    isError: combined.isError || relation.isError || profile.data === null,
+    isFetching: combined.isFetching,
+    isRefetching: combined.isRefetching,
+    refetch: combinedStatusOf([...parts, presence, relation]).refetch,
   }
 }
 
@@ -143,14 +114,7 @@ export function usePlayedTopics(userId: string | undefined) {
       }),
     [query.data, topics],
   )
-  return {
-    data,
-    isPending: query.isPending,
-    isError: query.isError,
-    isFetching: query.isFetching,
-    isRefetching: query.isRefetching,
-    refetch: query.refetch,
-  }
+  return { data, ...statusOf(query) }
 }
 
 /** Titres débloqués, chacun composé avec sa ressource `topic`, et titre porté lu dans `profile`. */
@@ -171,14 +135,7 @@ export function useTitles(userId: string | undefined) {
       },
     [query.data, topics, equippedKey],
   )
-  return {
-    data,
-    isPending: query.isPending,
-    isError: query.isError,
-    isFetching: query.isFetching,
-    isRefetching: query.isRefetching,
-    refetch: query.refetch,
-  }
+  return { data, ...statusOf(query) }
 }
 
 /** Bilan des duels communs contre `against`. */
@@ -189,7 +146,7 @@ export function useHeadToHead(userId: string | undefined, against: string) {
 
 /**
  * Historique des parties d'un joueur, filtré et paginé ; chaque partie est composée avec son sujet et son adversaire
- * (`topic`, `profile`, `user-status`), tenus par leurs événements.
+ * (`topic`, `profile`, `user-status`), tenus à jour.
  */
 export function useHistory(userId: string | undefined, filters: HistoryFilters) {
   const { http, clock } = useJoutio()
@@ -239,16 +196,5 @@ export function useHistory(userId: string | undefined, filters: HistoryFilters) 
       })),
     }
   }, [query.data, topics, profiles, statuses, clock])
-  return {
-    data,
-    isPending: query.isPending,
-    isError: query.isError,
-    isFetching: query.isFetching,
-    isRefetching: query.isRefetching,
-    isFetchingNextPage: query.isFetchingNextPage,
-    isFetchNextPageError: query.isFetchNextPageError,
-    hasNextPage: query.hasNextPage,
-    fetchNextPage: query.fetchNextPage,
-    refetch: query.refetch,
-  }
+  return { data, ...pagesStatusOf(query) }
 }

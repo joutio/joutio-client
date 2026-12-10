@@ -1,7 +1,8 @@
+import type { ReadParams } from '../../../core/catalog/catalog.js'
+import { readCatalog } from '../../../core/catalog/read-catalog.js'
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
-import type { SearchResponse } from '../../../core/types/common.js'
 import { cardViewOf } from '../../topics/domain/topic-card.js'
-import type { TopicCardResponse, TopicCardView, TopicSort } from '../../topics/types.js'
+import type { TopicCardView, TopicSort } from '../../topics/types.js'
 import { HOME_RAIL_SIZE } from '../domain/for-you.js'
 
 /** Un rail commun de l'Accueil : la première page du catalogue publié pour ce tri. */
@@ -10,10 +11,7 @@ export async function getTopicRail(
   sort: TopicSort,
   signal?: AbortSignalLike,
 ): Promise<TopicCardView[]> {
-  const page = await http.get<SearchResponse<TopicCardResponse>>('/api/topics', {
-    query: { sort, page: 0, size: HOME_RAIL_SIZE },
-    signal,
-  })
+  const page = await readCatalog(http, 'topics', { sort, page: 0, size: HOME_RAIL_SIZE }, signal)
   return page.content.map(cardViewOf)
 }
 
@@ -28,9 +26,15 @@ export async function getRecommendedTopics(
   perCategory: number,
   signal?: AbortSignalLike,
 ): Promise<TopicCardView[]> {
-  const cards = await http.get<TopicCardResponse[]>('/api/topics/recommended', {
-    query: { interests: interests.join(','), exclude: exclude.length > 0 ? exclude.join(',') : undefined, perCategory },
+  const cards = await readCatalog(
+    http,
+    'recommended-topics',
+    {
+      interests: [...interests] as ReadParams<'recommended-topics'>['interests'],
+      exclude: exclude.length > 0 ? [...exclude] : undefined,
+      perCategory,
+    },
     signal,
-  })
+  )
   return cards.map(cardViewOf)
 }

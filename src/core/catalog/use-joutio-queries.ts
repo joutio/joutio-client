@@ -1,14 +1,14 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { AbortSignalLike } from '../http.js'
 import { useJoutio } from '../runtime/context.js'
-import type { JoutioQuery, QueryEvent, QueryValue } from './catalog.js'
+import type { JoutioQuery, QueryValue } from './catalog.js'
 import {
   parseQueryMessage,
   queryDestination,
   queryEntryKey,
   readQueryEntry,
-  receiveQueryMessage,
+  receiveQueryValue,
   selectQueryPayload,
   type QueryEntry,
 } from './use-joutio-query.js'
@@ -22,7 +22,7 @@ export interface QueryItem<Payload> {
 export interface JoutioQueriesOptions<Payload> {
   /**
    * Valeur de départ d'une clé encore absente du cache, sans lecture : l'élément d'une liste du propriétaire, à sa
-   * version. L'abonnement pousse ensuite la valeur courante (le BFF la rejoue au nouvel abonné) et les événements.
+   * version. L'abonnement pousse ensuite la valeur courante (le BFF la renvoie au nouvel abonné) et ses changements.
    */
   readonly initial?: (key: string) => QueryValue<Payload> | undefined
 }
@@ -32,8 +32,8 @@ export interface JoutioQueriesOptions<Payload> {
  * `useJoutioQuery` : abonnée, puis lue si elle n'a ni valeur en cache ni valeur de départ. Les abonnements suivent
  * l'ensemble des clés : une clé qui arrive s'abonne, une clé qui part se désabonne, les autres restent.
  */
-export function useJoutioQueries<Payload, Event extends QueryEvent>(
-  query: JoutioQuery<Payload, Event>,
+export function useJoutioQueries<Payload>(
+  query: JoutioQuery<Payload>,
   keys: readonly string[],
   options: JoutioQueriesOptions<Payload> = {},
 ): readonly QueryItem<Payload>[] {
@@ -43,14 +43,6 @@ export function useJoutioQueries<Payload, Event extends QueryEvent>(
   useEffect(() => {
     queryRef.current = query
   })
-  const early = useRef(new Map<string, Event[]>())
-  const earlyOf = useCallback((key: string) => {
-    const known = early.current.get(key)
-    if (known) return known
-    const created: Event[] = []
-    early.current.set(key, created)
-    return created
-  }, [])
   const unique = useMemo(() => [...new Set(keys)].sort(), [keys])
   const signature = unique.join('\n')
   const subscriptions = useRef(new Map<string, () => void>())
@@ -61,7 +53,6 @@ export function useJoutioQueries<Payload, Event extends QueryEvent>(
       if (wanted.has(key)) continue
       unsubscribe()
       subscriptions.current.delete(key)
-      early.current.delete(key)
     }
     for (const key of wanted) {
       if (subscriptions.current.has(key)) continue
@@ -74,7 +65,7 @@ export function useJoutioQueries<Payload, Event extends QueryEvent>(
           queryDestination(query.name, key),
           (message) => {
             const parsed = parse(message.body)
-            if (parsed !== undefined) receiveQueryMessage(client, queryRef.current, queryKey, parsed, earlyOf(key))
+            if (parsed !== undefined) receiveQueryValue(client, queryRef.current, queryKey, parsed)
           },
           () => {
             if (connected) void client.refetchQueries({ queryKey, exact: true })
@@ -83,7 +74,7 @@ export function useJoutioQueries<Payload, Event extends QueryEvent>(
         ),
       )
     }
-  }, [realtime, client, query.name, signature, earlyOf])
+  }, [realtime, client, query.name, signature])
 
   useEffect(() => {
     const current = subscriptions.current
@@ -101,7 +92,7 @@ export function useJoutioQueries<Payload, Event extends QueryEvent>(
       return {
         queryKey: queryEntryKey(query.name, key),
         queryFn: ({ signal }: { signal: AbortSignalLike }) =>
-          readQueryEntry(http, client, queryRef.current, key, earlyOf(key), signal),
+          readQueryEntry(http, client, queryRef.current, key, signal),
         initialData: initial satisfies QueryEntry<Payload> | undefined,
         select: (entry: QueryEntry<Payload>) => selectQueryPayload(entry),
       }

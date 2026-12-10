@@ -1,10 +1,9 @@
 import { catalogCommand, catalogQuery } from '../../../core/catalog/catalog.js'
-import { onAccountEvent, onProfileSettingsEvent, onRewardsEvent } from '../domain/account-resource.js'
 
 /** Les ressources privées du joueur au catalogue du BFF (ADR 0002). */
-export const accountQuery = catalogQuery('account', onAccountEvent)
-export const profileSettingsQuery = catalogQuery('profile-settings', onProfileSettingsEvent)
-export const rewardsQuery = catalogQuery('rewards', onRewardsEvent)
+export const accountQuery = catalogQuery('account')
+export const profileSettingsQuery = catalogQuery('profile-settings')
+export const rewardsQuery = catalogQuery('rewards')
 
 /** Une commande par champ du profil (`update-*`, player). */
 export const updatePseudonymCommand = catalogCommand('update-pseudonym')

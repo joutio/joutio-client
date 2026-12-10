@@ -1,3 +1,4 @@
+import type { ReadResult } from '../../core/catalog/catalog.js'
 /** Palier de maîtrise d'un sujet (`MasteryTier` de `joutio-progression-domain`), mêmes codes que les tokens `tier`. */
 export type MasteryTier = 'FER' | 'BRONZE' | 'ARGENT' | 'OR' | 'PLATINE' | 'EMERAUDE' | 'DIAMANT'
 
@@ -19,12 +20,8 @@ export type BadgeFamily =
   | 'EXPLORATION'
   | 'COLLECTION'
 
-/** `GET /api/profiles/pseudonym-availability?value=` : `available` vaut aussi pour le pseudonyme actuel du joueur. */
-export interface PseudonymAvailability {
-  pseudonym: string
-  valid: boolean
-  available: boolean
-}
+/** Lecture `pseudonym-availability` : `available` vaut aussi pour le pseudonyme actuel du joueur. */
+export type PseudonymAvailability = ReadResult<'pseudonym-availability'>
 
 export interface ProgressionView {
   /** Elo global. */
@@ -88,7 +85,7 @@ export interface PlayerProfileView {
   bot: boolean
 }
 
-/** Un sujet joué par un joueur (`GET /api/profiles/{id}/topics`, composé avec la ressource `topic`). */
+/** Un sujet joué par un joueur (lecture `played-topics`, composé avec la ressource `topic`). */
 export interface TopicStatView {
   topicId: string
   names: import('../topics/types.js').TopicNames
@@ -102,13 +99,8 @@ export interface TopicStatView {
   official?: boolean
 }
 
-/** `GET /api/profiles/{id}/head-to-head?against=` : bilan des duels communs. */
-export interface HeadToHeadView {
-  played: number
-  wins: number
-  losses: number
-  draws: number
-}
+/** Lecture `head-to-head` : bilan des duels communs. */
+export type HeadToHeadView = ReadResult<'head-to-head'>
 
 /**
  * Carte d'un joueur dans une liste d'abonnements ou d'abonnés, composée par le client (`useContactCard`) de ses
@@ -170,22 +162,6 @@ export interface BadgeView {
   tier: MasteryTier
 }
 
-/** Déblocage poussé sur `/topic/achievements/{userId}` (`AchievementView` du BFF). */
-export interface AchievementView {
-  kind: 'BADGE' | 'TITLE'
-  code: string | null
-  label: string | null
-  family: BadgeFamily | null
-  tier: string | null
-  metric: string | null
-  target: number | null
-  /** Sujet d'un titre, `null` pour un badge. */
-  topicId: string | null
-  /** Partie qui a débloqué le badge, `null` hors duel et pour un titre. */
-  gameId: string | null
-  at: string
-}
-
 /** Un palier de badge (`BadgeCollectionView.BadgeItemView`). */
 export interface BadgeItemView {
   code: string
@@ -201,23 +177,11 @@ export interface BadgeItemView {
   earnedAt: string | null
 }
 
-/** `GET /api/profiles/{id}/badges` : collection par famille. */
-export interface BadgeCollectionView {
-  earnedCount: number
-  totalCount: number
-  families: { family: BadgeFamily; badges: BadgeItemView[] }[]
-}
+/** Lecture `player-badges` : collection par famille. */
+export type BadgeCollectionView = ReadResult<'player-badges'>
 
-/** `GET /api/profiles/{id}/activity` : série et jours joués (fenêtre de 365 jours par défaut). */
-export interface ActivityView {
-  playerId: string
-  currentStreak: number
-  longestStreak: number
-  /** `YYYY-MM-DD`, fuseau d'activité du profil. */
-  lastActiveDate: string | null
-  totalActiveDays: number
-  days: { date: string; games: number }[]
-}
+/** Lecture `player-activity` : série et jours joués (fenêtre de 365 jours par défaut). */
+export type ActivityView = ReadResult<'player-activity'>
 
 /** Adversaire d'une partie de l'historique. */
 export type HistoryOpponentType = 'HUMAN' | 'BOT'
@@ -235,20 +199,14 @@ export interface HistoryFilters {
 
 export type HistoryFilterState = Pick<HistoryFilters, 'opponentType' | 'outcome' | 'sort'>
 
-/** `GET /api/profiles/{id}/topics` (progression) : parties et XP par sujet, des ids seulement. */
-export interface TopicProgressEntry {
-  topicId: string
-  xp: number
-  games: number
-}
+/** Un sujet joué (lecture `played-topics`) : parties et XP, composé avec la ressource `topic`. */
+export type TopicProgressEntry = ReadResult<'played-topics'>[number]
 
-/** `GET /api/profiles/{id}/titles` (progression) : titres débloqués, le sujet par son id ; le titre porté est dans `profile`. */
-export interface TitlesResponse {
-  titles: Omit<TitleView, 'topic'>[]
-}
+/** Lecture `player-titles` : titres débloqués, le sujet par son id ; le titre porté est dans `profile`. */
+export type TitlesResponse = ReadResult<'player-titles'>
 
 /**
- * Une partie de l'historique (`GET /api/profiles/{id}/games`, game) vue par le joueur (`playerGameOf`), avec l'XP
+ * Une partie de l'historique (lecture `player-games`, game) vue par le joueur (`playerGameOf`), avec l'XP
  * gagnée (`…/games/xp`, progression).
  */
 export interface PlayerGameEntry {

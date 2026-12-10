@@ -1,20 +1,23 @@
 import { queryOptions, skipToken, useQuery } from '@tanstack/react-query'
 import type { HttpClient } from '../../../core/http.js'
 import { useJoutio } from '../../../core/runtime/context.js'
-import { getSuggestions } from '../services/search-query.service.js'
+import { readCatalog } from '../../../core/catalog/read-catalog.js'
 import { searchKeys } from '../query/keys.js'
 
 /** Recherche lancée à partir de 2 caractères. */
 export const MIN_SEARCH_LENGTH = 2
 
 /** Résultats par recherche : recherche globale (12) et invitation dans une équipe d'atelier (20). */
-export const SEARCH_LIMIT = 12
+const SEARCH_LIMIT = 12
 
-export const searchQueries = {
+const searchQueries = {
   suggestions: (http: HttpClient, term: string, limit: number) =>
     queryOptions({
       queryKey: searchKeys.suggestions(term, limit),
-      queryFn: term.length >= MIN_SEARCH_LENGTH ? ({ signal }) => getSuggestions(http, term, limit, signal) : skipToken,
+      queryFn:
+        term.length >= MIN_SEARCH_LENGTH
+          ? ({ signal }) => readCatalog(http, 'suggestions', { q: term, limit }, signal)
+          : skipToken,
     }),
 }
 

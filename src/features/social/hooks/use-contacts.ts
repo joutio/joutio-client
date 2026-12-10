@@ -13,7 +13,7 @@ import type { ContactsList } from '../types.js'
 import { contactKeys } from '../query/keys.js'
 import { useRelation } from './use-relation.js'
 
-export const contactQueries = {
+const contactQueries = {
   list: (http: HttpClient, { userId, direction }: ContactsList) =>
     infiniteQueryOptions({
       queryKey: contactKeys.list({ userId, direction }),
@@ -30,7 +30,7 @@ export function useContacts(list: ContactsList) {
 
 /**
  * La carte d'une ligne de liste, composée des ressources du joueur et de la relation du lecteur, chacune tenue par ses
- * événements. `data` : `undefined` tant que le profil manque (joueur supprimé : la ligne disparaît).
+ * jour. `data` : `undefined` tant que le profil manque (joueur supprimé : la ligne disparaît).
  */
 export function useContactCard(userId: string | undefined, viewerId: string | undefined) {
   const { clock } = useJoutio()

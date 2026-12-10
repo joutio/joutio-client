@@ -1,5 +1,7 @@
+import { useFollowedValues } from '../../../core/catalog/use-followed-values.js'
+import { statusOf } from '../../../core/query/status.js'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { useJoutio } from '../../../core/runtime/context.js'
@@ -30,26 +32,6 @@ const pageOf = <T>(content: T[]): SearchResponse<T> => ({
   last: true,
   empty: content.length === 0,
 })
-
-/** L'état d'une lecture du catalogue, sous la forme qu'en attendent les apps. */
-const statusOf = (query: {
-  isPending: boolean
-  isError: boolean
-  isFetching: boolean
-  isRefetching: boolean
-  refetch: () => Promise<unknown>
-}) => ({
-  isPending: query.isPending,
-  isError: query.isError,
-  isFetching: query.isFetching,
-  isRefetching: query.isRefetching,
-  refetch: query.refetch,
-})
-
-/** Les sujets dont le joueur est membre, brouillons compris (`GET /api/topics/mine`, puis `topic`). */
-export function useTopicMemberships(userId: string | undefined) {
-  return useMyTopics(userId)
-}
 
 /** Mes sujets : ceux où je contribue (créateur, admin, rédacteur), brouillons et publiés. */
 export function useContributedTopics(userId: string | undefined) {
@@ -140,28 +122,24 @@ export function useReportQueue(topicId: string | undefined, userId: string | und
   const { http } = useJoutio()
   const list = useQuery(authoringQueries.reportedQuestions(http, topicId, userId))
   const snapshots = list.data
-  const keyOf = (questionId: string) => questionReportThreadKey(userId ?? '', questionId)
-  const keys = useMemo(
-    () => (userId ? (snapshots?.map((item) => questionReportThreadKey(userId, item.question.questionId)) ?? []) : []),
+  const threadSnapshots = useMemo(
+    () => (userId ? snapshots?.map((item) => item.thread) : undefined),
     [snapshots, userId],
   )
-  const initial = (key: string) => {
-    const item = snapshots?.find((entry) => keyOf(entry.question.questionId) === key)
-    return item && { query: questionReportThreadQuery.name, key, version: item.thread.version, payload: item.thread }
-  }
-  const threads = useJoutioQueries(questionReportThreadQuery, keys, { initial })
+  const keyOf = useCallback(
+    (thread: { questionId: string }) => questionReportThreadKey(userId ?? '', thread.questionId),
+    [userId],
+  )
+  const threads = useFollowedValues(questionReportThreadQuery, threadSnapshots, keyOf)
   const data = useMemo<ReportedQuestion[] | undefined>(() => {
-    if (snapshots === undefined || !userId) return undefined
-    const byKey = new Map(threads.map((item) => [item.key, item.data]))
+    if (!snapshots || !threads) return undefined
     return snapshots
-      .flatMap((item) => {
-        const key = questionReportThreadKey(userId, item.question.questionId)
-        const thread = byKey.has(key) ? byKey.get(key) : item.thread
-        const reported = reportedQuestionOf(editorQuestionOf(item.question), thread)
+      .flatMap((item, index) => {
+        const reported = reportedQuestionOf(editorQuestionOf(item.question), threads[index])
         return reported ? [reported] : []
       })
       .sort((a, b) => (b.reports[0]?.createdAt ?? '').localeCompare(a.reports[0]?.createdAt ?? ''))
-  }, [snapshots, threads, userId])
+  }, [snapshots, threads])
   return { data, ...statusOf(list) }
 }
 

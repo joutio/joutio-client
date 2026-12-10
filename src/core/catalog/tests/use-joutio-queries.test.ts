@@ -2,18 +2,13 @@
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { fakeHttp, fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
-import type { JoutioQuery, QueryEvent, QueryValue } from '../catalog.js'
+import type { JoutioQuery, QueryValue } from '../catalog.js'
 import { useJoutioQueries } from '../use-joutio-queries.js'
 
 interface Card {
   name: string
 }
-type CardEvent = QueryEvent<'Renamed', { name: string }> | QueryEvent<'Deleted', Record<string, never>>
-
-const card: JoutioQuery<Card, CardEvent> = {
-  name: 'card',
-  reduce: (_card, event) => (event.type === 'Renamed' ? { name: event.payload.name } : null),
-}
+const card: JoutioQuery<Card> = { name: 'card' }
 
 const value = (key: string, version: number, name: string): QueryValue<Card> => ({
   query: 'card',
@@ -42,18 +37,8 @@ describe('useJoutioQueries', () => {
     )
     expect(http.get.mock.calls.map(([path]) => path)).toEqual(['/api/queries/card/b'])
 
-    act(() =>
-      realtime.push('/topic/queries/card/a', {
-        query: 'card',
-        key: 'a',
-        version: 3,
-        type: 'Renamed',
-        payload: { name: 'Alicia' },
-      }),
-    )
-    act(() =>
-      realtime.push('/topic/queries/card/b', { query: 'card', key: 'b', version: 4, type: 'Deleted', payload: {} }),
-    )
+    act(() => realtime.push('/topic/queries/card/a', value('a', 3, 'Alicia')))
+    act(() => realtime.push('/topic/queries/card/b', { query: 'card', key: 'b', version: 4, payload: null }))
     await waitFor(() =>
       expect(result.current).toEqual([
         { key: 'a', data: { name: 'Alicia' } },

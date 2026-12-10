@@ -1,3 +1,4 @@
+import type { ReadResult } from '../../core/catalog/catalog.js'
 import type { QueryPayload } from '../../core/catalog/catalog.js'
 import type { Language } from '../../core/types/common.js'
 
@@ -22,9 +23,6 @@ export interface ContentNoticeRequest {
   rightsEvidence?: string
   goodFaith: boolean
 }
-
-/** Endpoint des notifications de contenu. */
-export const CONTENT_NOTICES_ENDPOINT = '/api/public/content-notices'
 
 /** Motifs proposés pour un sujet, dans l'ordre d'affichage. */
 export const CONTENT_NOTICE_CATEGORIES: readonly ContentNoticeCategory[] = [
@@ -66,7 +64,7 @@ export interface QuestionContentResponse {
 }
 
 /**
- * `GET /api/topics/{id}/questions` : une question de l'atelier (`EditorQuestion`, theme), contenus par langue.
+ * lecture `editor-questions` : une question de l'atelier (`EditorQuestion`, theme), contenus par langue.
  * `editorQuestionOf` en fait la `QuestionEditorView` de l'éditeur.
  */
 export interface EditorQuestionResponse {
@@ -122,7 +120,7 @@ export type OwnerQuestionReport = QueryPayload<'question-report-thread'>['report
 export type ReportSnapshot = NonNullable<OwnerQuestionReport['snapshot']>
 
 /**
- * `GET /api/topics/{id}/reported-questions` : une question signalée telle qu'elle est, et le fil de ses signalements
+ * lecture `reported-questions` : une question signalée telle qu'elle est, et le fil de ses signalements
  * (`question-report-thread`), suivi ensuite par sa requête.
  */
 export interface ReportedQuestionResponse {
@@ -193,11 +191,8 @@ export interface TopicWorkshop {
   closedReason?: string | null
 }
 
-/** `GET /api/question-reports/{id}` : où se trouve un signalement (lien d'une notification). */
-export interface ReportDetail {
-  topicId: string
-  questionId: string
-}
+/** Où se trouve un signalement (lecture `question-report-location`, lien d'une notification). */
+export type ReportDetail = ReadResult<'question-report-location'>
 
 /** Tris de la liste Questions (`creation.md`). « Plus signalées » n'existe qu'une fois le sujet publié. */
 export const QUESTION_SORTS = ['Plus récentes', 'Plus signalées', 'Plus anciennes', 'Ordre alphabétique'] as const

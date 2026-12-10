@@ -10,7 +10,7 @@ import {
 } from './game-response.js'
 
 /**
- * Modèle client d'une partie, lu dans la partie servie par game (`game`, tenue par ses événements) : les manches
+ * Modèle client d'une partie, lu dans la partie servie par game (`game`, tenue à jour) : les manches
  * affichées par nom, les réponses par joueur. La bonne réponse n'apparaît qu'à la clôture de la manche.
  */
 export class Game implements GameState {

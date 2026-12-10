@@ -1,10 +1,11 @@
+import { combinedStatusOf } from '../../../core/query/status.js'
 import { useMemo } from 'react'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { pairKey, relationOf, type Relation } from '../domain/relation-resource.js'
 import { playerBlockQuery, playerFollowQuery } from '../query/catalog.js'
 
 /**
- * Le lien de `viewerId` vers `targetId`, composé de trois ressources tenues par leurs événements : son suivi, son
+ * Le lien de `viewerId` vers `targetId`, composé de trois ressources tenues à jour : son suivi, son
  * blocage et celui de la cible. `data` : `undefined` tant que l'une n'est pas lue, ou sans lecteur ou sur soi.
  */
 export function useRelation(viewerId: string | null | undefined, targetId: string | null | undefined) {
@@ -19,9 +20,5 @@ export function useRelation(viewerId: string | null | undefined, targetId: strin
         : undefined,
     [follow.data, block.data, blockedBy.data],
   )
-  return {
-    data,
-    isError: parts.some((part) => part.isError),
-    refetch: () => Promise.all(parts.map((part) => part.refetch())),
-  }
+  return { data, ...combinedStatusOf(parts) }
 }

@@ -19,11 +19,11 @@ export const topicKeys = {
   /** Filtres d'une clé de `lists()` (mise à jour de toutes les pages en cache). */
   listFilters: (key: QueryKey) => key[2] as CatalogueFilters,
   facets: (query: string, scope: TopicScope) => typed<TopicFacetsView>()(['topics', 'facets', { query, scope }]),
-  /** Suivis en cours du joueur (`/api/topics/followed`), lus à l'ouverture. */
+  /** Suivis en cours du joueur (lecture `followed-topics`), lus à l'ouverture. */
   followed: (userId: string | undefined) => typed<TopicFollowResponse[]>()(['topics', 'followed', userId]),
   /** Tous les « Mes sujets » en cache (préfixe). */
   mines: () => ['topics', 'mine'] as const,
-  /** Sujets dont le joueur est membre (`/api/topics/mine`), lus à l'ouverture. */
+  /** Sujets dont le joueur est membre (lecture `my-topics`), lus à l'ouverture. */
   mine: (userId: string | undefined) => typed<TopicResponse[]>()(['topics', 'mine', userId]),
   /** Tout ce qui concerne un sujet (préfixe). */
   detail: (topicId: string | undefined) => ['topics', 'detail', topicId] as const,

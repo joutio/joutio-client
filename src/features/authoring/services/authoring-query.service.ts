@@ -1,9 +1,10 @@
+import { readCatalog } from '../../../core/catalog/read-catalog.js'
+import { cardViewOf } from '../../topics/domain/topic-card.js'
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
-import { segment } from '../../../core/http.js'
 import type { SearchResponse } from '../../../core/types/common.js'
 import type { TopicCardView } from '../../topics/types.js'
 import { editorQuestionOf } from '../authoring.js'
-import type { EditorQuestionResponse, QuestionEditorView, ReportDetail, ReportedQuestionResponse } from '../types.js'
+import type { QuestionEditorView, ReportedQuestionResponse, EditorQuestionResponse } from '../types.js'
 
 /** Lectures de l'atelier hors catalogue, non vivantes. */
 
@@ -13,7 +14,8 @@ export async function getTopicsNamed(
   query: string,
   signal?: AbortSignalLike,
 ): Promise<SearchResponse<TopicCardView>> {
-  return http.get<SearchResponse<TopicCardView>>('/api/topics', { query: { q: query, page: 0, size: 20 }, signal })
+  const page = await readCatalog(http, 'topics', { q: query, page: 0, size: 20 }, signal)
+  return { ...page, content: page.content.map(cardViewOf) }
 }
 
 /** Les questions de l'atelier : toutes pour un gestionnaire, les siennes pour un rédacteur (recherche dans l'app). */
@@ -22,8 +24,9 @@ export async function getAllQuestions(
   topicId: string,
   signal?: AbortSignalLike,
 ): Promise<QuestionEditorView[]> {
-  const questions = await http.get<EditorQuestionResponse[]>(`/api/topics/${segment(topicId)}/questions`, { signal })
-  return questions.map(editorQuestionOf)
+  const questions = await readCatalog(http, 'editor-questions', { topicId }, signal)
+  // Le contrat ne type pas les clés d'une table : les quatre réponses sont garanties par theme.
+  return (questions as unknown as EditorQuestionResponse[]).map(editorQuestionOf)
 }
 
 /** Questions signalées du sujet (créateur et administrateurs) ; chaque fil se suit ensuite par sa requête. */
@@ -32,14 +35,5 @@ export async function getReportedQuestions(
   topicId: string,
   signal?: AbortSignalLike,
 ): Promise<ReportedQuestionResponse[]> {
-  return http.get<ReportedQuestionResponse[]>(`/api/topics/${segment(topicId)}/reported-questions`, { signal })
-}
-
-/** Où se trouve un signalement (lien d'une notification) : son sujet et sa question. */
-export async function getReportDetail(
-  http: HttpClient,
-  reportId: string,
-  signal?: AbortSignalLike,
-): Promise<ReportDetail> {
-  return http.get<ReportDetail>(`/api/question-reports/${segment(reportId)}`, { signal })
+  return (await readCatalog(http, 'reported-questions', { topicId }, signal)) as unknown as ReportedQuestionResponse[]
 }

@@ -9,7 +9,7 @@ export const authoringKeys = {
   /** Sujets publiés au nom proche (avertissement de doublon de « Nouveau sujet »). */
   named: (query: string) => typed<SearchResponse<TopicCardView>>()(['authoring', 'named', query]),
   questions: (topicId: string | undefined) => typed<QuestionEditorView[]>()(['authoring', 'questions', topicId]),
-  /** Questions signalées d'un sujet (`/api/topics/{id}/reported-questions`), lues à l'ouverture de la file. */
+  /** Questions signalées d'un sujet (lecture `reported-questions`), lues à l'ouverture de la file. */
   reportedQuestions: (topicId: string | undefined, userId: string | undefined) =>
     typed<ReportedQuestionResponse[]>()(['authoring', 'reported-questions', topicId, userId]),
   reportDetail: (reportId: string | undefined) => typed<ReportDetail>()(['authoring', 'report', reportId]),

@@ -1,5 +1,5 @@
-import type { MatchmakingEvent, MatchmakingResponse } from '../domain/matchmaking-resource.js'
-import type { RoomEvent, RoomParticipantResponse, RoomResponse } from '../domain/room-resource.js'
+import type { MatchmakingResponse } from '../domain/matchmaking-resource.js'
+import type { RoomParticipantResponse, RoomResponse } from '../domain/room-resource.js'
 
 /** Un joueur de la salle, absent et sans relance en cours. */
 export const participant = (
@@ -27,13 +27,6 @@ export const room = (overrides: Partial<RoomResponse> = {}): RoomResponse => ({
   ...overrides,
 })
 
-/** Un événement de la salle `r1`, tel que le BFF le pousse. */
-export const roomEvent = <T extends RoomEvent['type']>(
-  type: T,
-  payload: Extract<RoomEvent, { type: T }>['payload'],
-  version = 2,
-): RoomEvent => ({ query: 'room', key: 'r1', version, type, payload }) as RoomEvent
-
 /** Un ticket de `me`, en recherche. */
 export const ticket = (overrides: Partial<MatchmakingResponse> = {}): MatchmakingResponse => ({
   matchmakingId: 'm1',
@@ -50,10 +43,3 @@ export const ticket = (overrides: Partial<MatchmakingResponse> = {}): Matchmakin
   version: 0,
   ...overrides,
 })
-
-/** Un événement du ticket `m1`. */
-export const ticketEvent = <T extends MatchmakingEvent['type']>(
-  type: T,
-  payload: Extract<MatchmakingEvent, { type: T }>['payload'],
-  version = 1,
-): MatchmakingEvent => ({ query: 'matchmaking', key: 'm1', version, type, payload }) as MatchmakingEvent

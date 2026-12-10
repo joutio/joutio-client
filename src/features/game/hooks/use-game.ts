@@ -1,3 +1,5 @@
+import { useFollowedValues } from '../../../core/catalog/use-followed-values.js'
+import { statusOf } from '../../../core/query/status.js'
 import { queryOptions, skipToken, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import type { HttpClient } from '../../../core/http.js'
@@ -5,6 +7,7 @@ import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { READ_ON_OPEN } from '../../../core/query/client.js'
 import { useJoutio } from '../../../core/runtime/context.js'
+import { readCatalog } from '../../../core/catalog/read-catalog.js'
 import { duelProgressQuery, userStatusQuery, profileQuery } from '../../profile/query/catalog.js'
 import { topicProgressKey, topicProgressQuery, topicQuery } from '../../topics/query/catalog.js'
 import { Game } from '../domain/game.js'
@@ -13,29 +16,23 @@ import type { GameResponse } from '../domain/game-response.js'
 import { gameResultOf } from '../domain/game-result.js'
 import { gameQuery, gameRewardQuery } from '../query/catalog.js'
 import { gameKeys } from '../query/keys.js'
-import { getActiveGames, getServerTime } from '../services/game-query.service.js'
+import { getServerTime } from '../services/game-query.service.js'
 import type { ActiveGameView, GameResultView } from '../types.js'
 
-export const gameQueries = {
+const gameQueries = {
   serverTime: (http: HttpClient) =>
     queryOptions({ queryKey: gameKeys.serverTime(), queryFn: ({ signal }) => getServerTime(http, signal) }),
   /** Parties en cours du joueur connecté, lues à l'ouverture ; chacune est ensuite suivie par `game`. */
   active: (http: HttpClient, userId: string | undefined) =>
     queryOptions({
       queryKey: gameKeys.active(userId),
-      queryFn: userId ? ({ signal }) => getActiveGames(http, signal) : skipToken,
+      queryFn: userId ? ({ signal }) => readCatalog(http, 'active-games', {}, signal) : skipToken,
       ...READ_ON_OPEN,
     }),
 }
 
-/** Horloge du serveur. */
-export function useServerTime() {
-  const { http } = useJoutio()
-  return useQuery(gameQueries.serverTime(http))
-}
-
 /**
- * Une partie (`game`) : la partie servie, tenue par ses événements, vue par l'arène. `null` tant que game ne la
+ * Une partie (`game`) : la partie servie, tenue à jour, vue par l'arène. `null` tant que game ne la
  * connaît pas : sa création la fait lire.
  */
 export function useGame(gameId: string | undefined) {
@@ -44,6 +41,8 @@ export function useGame(gameId: string | undefined) {
   return { data, isPending: query.isPending, isError: query.isError, refetch: query.refetch }
 }
 
+const gameKeyOf = (game: GameResponse) => game.gameId
+
 /**
  * Parties en cours du joueur (bannière « Rejoindre ») : la liste lue à l'ouverture, puis chaque partie suivie par
  * `game` ; une partie terminée en sort sans relecture. Composée avec chaque sujet et chaque adversaire.
@@ -51,23 +50,8 @@ export function useGame(gameId: string | undefined) {
 export function useActiveGames(userId: string | undefined) {
   const { http, clock } = useJoutio()
   const list = useQuery(gameQueries.active(http, userId))
-  const snapshots = list.data
-  const ids = useMemo(() => snapshots?.map((game) => game.gameId) ?? [], [snapshots])
-  const initial = (gameId: string) => {
-    const game = snapshots?.find((entry) => entry.gameId === gameId)
-    return game && { query: gameQuery.name, key: gameId, version: game.version, payload: game }
-  }
-  const items = useJoutioQueries(gameQuery, ids, { initial })
-  const games = useMemo(
-    () =>
-      snapshots === undefined
-        ? undefined
-        : items.flatMap(({ key, data }) => {
-            const game = data === undefined ? snapshots.find((entry) => entry.gameId === key) : data
-            return game?.status === 'IN_PROGRESS' ? [game] : []
-          }),
-    [snapshots, items],
-  )
+  const followed = useFollowedValues(gameQuery, list.data, gameKeyOf)
+  const games = useMemo(() => followed?.flatMap((game) => (game?.status === 'IN_PROGRESS' ? [game] : [])), [followed])
   const topicIds = useMemo(() => games?.map((game) => game.topicId) ?? [], [games])
   const opponentIds = useMemo(
     () => (userId ? (games?.flatMap((game) => humanOpponentOf(game, userId) ?? []) ?? []) : []),
@@ -95,7 +79,7 @@ export function useActiveGames(userId: string | undefined) {
       )
     })
   }, [games, userId, topics, profiles, statuses, clock])
-  return { data, isPending: list.isPending, isError: list.isError }
+  return { data, ...statusOf(list) }
 }
 
 /**

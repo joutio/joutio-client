@@ -1,29 +1,34 @@
+import { useFollowedValues } from '../../../core/catalog/use-followed-values.js'
+import { pagesStatusOf } from '../../../core/query/status.js'
 import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
-import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
+import { useCallback, useMemo } from 'react'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import type { HttpClient } from '../../../core/http.js'
 import { READ_ON_OPEN } from '../../../core/query/client.js'
 import { pageQuery } from '../../../core/query/pages.js'
 import { parseEnvelope } from '../../../core/realtime/use-subscription.js'
 import { useJoutio } from '../../../core/runtime/context.js'
+import { readCatalog } from '../../../core/catalog/read-catalog.js'
 import { notificationKey, preferencesOf } from '../domain/notification-resource.js'
 import { notificationInboxQuery, notificationQuery } from '../query/catalog.js'
 import { notificationKeys } from '../query/keys.js'
-import { getNotificationPreferences, getNotificationsPage } from '../services/notifications-query.service.js'
 import type { NotificationResponse, PushedNotification } from '../types.js'
 
-export const notificationQueries = {
+const NOTIFICATIONS_PAGE_SIZE = 10
+
+const notificationQueries = {
   list: (http: HttpClient) =>
     infiniteQueryOptions({
       queryKey: notificationKeys.list(),
-      ...pageQuery((page, signal) => getNotificationsPage(http, page, signal)),
+      ...pageQuery((page, signal) =>
+        readCatalog(http, 'notifications', { page, size: NOTIFICATIONS_PAGE_SIZE }, signal),
+      ),
       ...READ_ON_OPEN,
     }),
   preferences: (http: HttpClient) =>
     queryOptions({
       queryKey: notificationKeys.preferences(),
-      queryFn: ({ signal }) => getNotificationPreferences(http, signal),
+      queryFn: ({ signal }) => readCatalog(http, 'notification-preferences', {}, signal),
       ...READ_ON_OPEN,
     }),
 }
@@ -36,46 +41,26 @@ export function useNotifications(userId: string | null | undefined) {
   const { http } = useJoutio()
   const pages = useInfiniteQuery(notificationQueries.list(http))
   const snapshots = useMemo(() => pages.data?.pages.flatMap((page) => page.content) ?? [], [pages.data])
-  const keys = useMemo(
-    () => (userId ? snapshots.map((item) => notificationKey(userId, item.notificationId)) : []),
-    [snapshots, userId],
+  const keyOf = useCallback(
+    (notification: NotificationResponse) => notificationKey(userId ?? '', notification.notificationId),
+    [userId],
   )
-  const initial = (key: string) => {
-    const notification = snapshots.find((item) => userId && notificationKey(userId, item.notificationId) === key)
-    return notification && { query: notificationQuery.name, key, version: notification.version, payload: notification }
-  }
-  const items = useJoutioQueries(notificationQuery, keys, { initial })
+  const followed = useFollowedValues(notificationQuery, userId ? snapshots : undefined, keyOf)
   const data = useMemo<typeof pages.data>(() => {
-    if (!pages.data || !userId) return pages.data
-    const followed = new Map(items.map((item) => [item.key, item.data]))
-    const current = (item: NotificationResponse) => {
-      const value = followed.get(notificationKey(userId, item.notificationId))
-      return value === undefined ? item : value
-    }
+    if (!pages.data || !followed) return pages.data
+    const current = new Map(snapshots.map((item, index) => [item.notificationId, followed[index]]))
     return {
       ...pages.data,
       pages: pages.data.pages.map((page) => ({
         ...page,
         content: page.content.flatMap((item) => {
-          const value = current(item)
-          return value ? [value] : []
+          const notification = current.get(item.notificationId)
+          return notification ? [notification] : []
         }),
       })),
     }
-  }, [pages.data, items, userId])
-  return {
-    data,
-    isPending: pages.isPending,
-    isSuccess: pages.isSuccess,
-    isError: pages.isError,
-    isFetching: pages.isFetching,
-    isRefetching: pages.isRefetching,
-    refetch: pages.refetch,
-    hasNextPage: pages.hasNextPage,
-    isFetchingNextPage: pages.isFetchingNextPage,
-    isFetchNextPageError: pages.isFetchNextPageError,
-    fetchNextPage: pages.fetchNextPage,
-  }
+  }, [pages.data, snapshots, followed])
+  return { data, ...pagesStatusOf(pages) }
 }
 
 /** Pastille non lue de la cloche : la boîte (`notification-inbox`) du joueur connecté, `unread`. */
@@ -90,7 +75,7 @@ export function useNotificationPreferences() {
 }
 
 /**
- * Notification poussée sur `/topic/notifications/{userId}` : le fait `NotificationCreatedEvent` brut, acteur compris ;
+ * Notification poussée sur `/topic/notifications/{userId}` : le fait de création brut, acteur compris ;
  * `undefined` si illisible.
  */
 export function readPushedNotification(body: string): PushedNotification | undefined {

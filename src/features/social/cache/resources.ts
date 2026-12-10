@@ -1,13 +1,13 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { JoutioQuery, QueryEvent } from '../../../core/catalog/catalog.js'
+import type { JoutioQuery } from '../../../core/catalog/catalog.js'
 import { queryEntryKey, selectQueryPayload, type QueryEntry } from '../../../core/catalog/use-joutio-query.js'
 import { pairKey } from '../domain/relation-resource.js'
 import { playerFollowQuery } from '../query/catalog.js'
 
 /** La valeur visible d'une ressource en cache (patchs compris), `undefined` si elle n'y est pas. */
-export function cachedResource<Payload, Event extends QueryEvent>(
+export function cachedResource<Payload>(
   client: QueryClient,
-  query: JoutioQuery<Payload, Event>,
+  query: JoutioQuery<Payload>,
   key: string | undefined,
 ): Payload | null | undefined {
   if (!key) return undefined

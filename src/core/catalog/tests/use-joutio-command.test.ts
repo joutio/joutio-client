@@ -2,26 +2,20 @@
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { deferred, fakeHttp, fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
-import type { CommandResult, JoutioCommand, JoutioQuery, QueryEvent } from '../catalog.js'
+import type { CommandResult, JoutioCommand, JoutioQuery } from '../catalog.js'
 import { optimistic, useJoutioCommand } from '../use-joutio-command.js'
 import { queryEntryKey, useJoutioQuery } from '../use-joutio-query.js'
 
 interface Popularity {
   followers: number
 }
-type PopularityEvent = QueryEvent<'Changed', { followers: number }>
-
-const popularity: JoutioQuery<Popularity, PopularityEvent> = {
-  name: 'player-popularity',
-  reduce: (_popularity, event) => ({ followers: event.payload.followers }),
-}
+const popularity: JoutioQuery<Popularity> = { name: 'player-popularity' }
 const follow: JoutioCommand<{ userId: string }> = { name: 'follow-player' }
 const TOPIC = '/topic/queries/player-popularity/u2'
 const changed = (version: number, followers: number) => ({
   query: 'player-popularity',
   key: 'u2',
   version,
-  type: 'Changed',
   payload: { followers },
 })
 
@@ -46,7 +40,7 @@ function setup(post: () => unknown) {
 }
 
 describe('useJoutioCommand', () => {
-  it('writes the change before the response, and the server event replaces it without counting it twice', async () => {
+  it('writes the change before the response, and the server value replaces it without counting it twice', async () => {
     const pending = deferred<CommandResult>()
     const { result, http, realtime } = setup(() => pending.promise)
     await waitFor(() => expect(result.current.popularity.data?.followers).toBe(10))
@@ -55,7 +49,7 @@ describe('useJoutioCommand', () => {
     await waitFor(() => expect(result.current.popularity.data?.followers).toBe(11))
     expect(http.post).toHaveBeenCalledWith('/api/commands/follow-player', { body: { userId: 'u2' } })
 
-    // L'événement arrive avant la réponse : il porte l'état entier, qui remplace le changement optimiste.
+    // La valeur arrive avant la réponse : elle remplace le changement optimiste.
     act(() => realtime.push(TOPIC, changed(5, 11)))
     await act(async () => pending.resolve({ id: null }))
     expect(result.current.popularity.data?.followers).toBe(11)

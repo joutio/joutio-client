@@ -29,7 +29,7 @@ import type { NotificationPreference, NotificationResponse } from '../types.js'
 
 /**
  * Commandes de l'inbox (catalogue) : la pastille et les notifications, ressources vivantes, changent dès l'envoi ; leurs
- * événements les remplacent par l'état du serveur, et la page est relue par `notification-inbox` (`invalidates`).
+ * valeurs poussées les remplacent par l'état du serveur, et la page est relue par `notification-inbox` (`invalidates`).
  */
 
 /** Le joueur connecté, `null` ou absent hors session : la pastille n'est alors pas touchée. */
@@ -109,7 +109,7 @@ export function useReadAllNotifications(userId: Viewer) {
   })
 }
 
-/** Retire une notification (elle sort de la page à son événement) ; une non-lue fait baisser la pastille tout de suite. */
+/** Retire une notification (elle sort de la page à sa suppression) ; une non-lue fait baisser la pastille tout de suite. */
 export function useRemoveNotification(userId: Viewer) {
   const client = useQueryClient()
   return useJoutioCommand(deleteNotificationCommand, {
