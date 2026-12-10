@@ -1,3 +1,21 @@
+## [0.6.0](https://github.com/joutio/joutio-client/compare/v0.5.0...v0.6.0) (2026-12-10)
+
+### ⚠ BREAKING CHANGES
+
+* **client:** edit-profile, edit-settings, edit-topic, edit-question and
+set-topic-member are gone with their hooks and patches (useEditProfile,
+useEditSettings, useUpdateTopicNames, questionPatchOf, topicEdit); PageResponse
+is replaced by SearchResponse; game and room responses expose participants;
+TeamChange carries an explicit action.
+
+### Features
+
+* **client:** follow the ADR 0004 fact contracts of the BFF 0.6.1 ([148da6e](https://github.com/joutio/joutio-client/commit/148da6e6f5e145c34025523fa17adfadd1aca6ba))
+
+### Bug Fixes
+
+* **topics:** call every catalogue hook before choosing « Mes sujets » ([f6c47af](https://github.com/joutio/joutio-client/commit/f6c47af0d3536363625236612b1cca3759e85b8d))
+
 ## [0.5.0](https://github.com/joutio/joutio-client/compare/v0.4.1...v0.5.0) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES
