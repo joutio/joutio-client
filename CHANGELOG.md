@@ -1,3 +1,13 @@
+## [0.7.0](https://github.com/joutio/joutio-client/compare/v0.6.0...v0.7.0) (2026-12-10)
+
+### ⚠ BREAKING CHANGES
+
+* **client:** event reducers, raw catalogue queries and commands and unused symbols are no longer exported.
+
+### Features
+
+* **client:** read everything from the catalogue and replace pushed values (BFF 0.7.0) ([eac835c](https://github.com/joutio/joutio-client/commit/eac835c0a4db041100128edc87dccafff1115e1e))
+
 ## [0.6.0](https://github.com/joutio/joutio-client/compare/v0.5.0...v0.6.0) (2026-12-10)
 
 ### ⚠ BREAKING CHANGES
