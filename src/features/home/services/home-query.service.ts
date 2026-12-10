@@ -1,5 +1,5 @@
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
-import type { PageResponse } from '../../../core/types/common.js'
+import type { SearchResponse } from '../../../core/types/common.js'
 import { cardViewOf } from '../../topics/domain/topic-card.js'
 import type { TopicCardResponse, TopicCardView, TopicSort } from '../../topics/types.js'
 import { HOME_RAIL_SIZE } from '../domain/for-you.js'
@@ -10,7 +10,7 @@ export async function getTopicRail(
   sort: TopicSort,
   signal?: AbortSignalLike,
 ): Promise<TopicCardView[]> {
-  const page = await http.get<PageResponse<TopicCardResponse>>('/api/topics', {
+  const page = await http.get<SearchResponse<TopicCardResponse>>('/api/topics', {
     query: { sort, page: 0, size: HOME_RAIL_SIZE },
     signal,
   })

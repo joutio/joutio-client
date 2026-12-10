@@ -22,7 +22,7 @@ const report = (reasons: QuestionReportReason[]): OwnerQuestionReport => ({
   reportId: 'r',
   reasons,
   comment: null,
-  language: null,
+  language: 'fr',
   snapshot: null as never,
   status: 'OPEN',
   createdAt: '2026-11-01T00:00:00Z',
@@ -104,21 +104,20 @@ describe('authoring', () => {
   })
 
   it('reported content differs only when text, answers or the correct answer changed', () => {
+    const played = question().contents[0]
+    const answers = Object.fromEntries(played.answers.map((answer) => [answer.choice, answer.text]))
     const same: ReportSnapshot = {
-      questionText: 'En quelle année meurt Louis XIV ?',
-      imageUrl: null,
-      answers: question().contents[0].answers,
-      translations: [],
+      contents: { fr: { text: 'En quelle année meurt Louis XIV ?', answers } },
       correctAnswer: 'A',
-      language: 'fr',
-      source: 'PLAYED',
+      imageUrl: null,
     }
-    expectEqual(snapshotDiffers(question(), same), false)
-    expectEqual(snapshotDiffers(question(), { ...same, correctAnswer: 'B' }), true)
-    expectEqual(
-      snapshotDiffers(question(), { ...same, answers: [{ choice: 'A', text: '1714' }, ...same.answers.slice(1)] }),
-      true,
-    )
+    const otherAnswer: ReportSnapshot = {
+      ...same,
+      contents: { fr: { text: 'En quelle année meurt Louis XIV ?', answers: { ...answers, A: '1714' } } },
+    }
+    expectEqual(snapshotDiffers(question(), same, 'fr'), false)
+    expectEqual(snapshotDiffers(question(), { ...same, correctAnswer: 'B' }, 'fr'), true)
+    expectEqual(snapshotDiffers(question(), otherAnswer, 'fr'), true)
     expectEqual(snapshotDiffers(question(), null), false)
   })
 

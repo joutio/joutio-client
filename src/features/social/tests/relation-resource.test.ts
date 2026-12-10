@@ -40,22 +40,14 @@ describe('relation', () => {
   })
 
   it('takes the counters of the popularity event', () => {
-    const popularity = { userId: 'a', followers: 1, following: 0, version: 0 }
+    const popularity = { playerId: 'a', followers: 1, following: 0, version: 0 }
     expect(
       onPlayerPopularityEvent(popularity, {
         query: 'player-popularity',
         key: 'a',
         version: 1,
-        type: 'PlayerPopularityChangedEvent',
-        payload: {
-          userId: 'a',
-          source: 'FOLLOWING',
-          sourceId: 'b',
-          counted: true,
-          followers: 1,
-          following: 1,
-          changedAt: 'x',
-        },
+        type: 'PlayerPopularityUpdatedEvent',
+        payload: { playerId: 'a', followers: 1, following: 1 },
       }),
     ).toMatchObject({ followers: 1, following: 1 })
   })

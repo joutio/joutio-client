@@ -15,16 +15,23 @@ import { topicQuery } from '../../topics/query/catalog.js'
 import { topicKeys } from '../../topics/query/keys.js'
 import { applyOperations, changeQuestion, questionChange, questionRemoval } from '../cache/workshop.js'
 import type { QuestionOperation } from '../domain/question-draft.js'
-import { applyTopicEdit, topicEdit, type TopicEdit } from '../domain/topic-edit.js'
-import type { TopicTitles } from '../domain/titles.js'
+import {
+  withTopicDescription,
+  withTopicMedia,
+  withTopicName,
+  withTopicTitles,
+  type TopicMedia,
+} from '../domain/topic-edit.js'
+import type { TopicResponse } from '../../topics/domain/topic-resource.js'
 import { questionReportThreadKey } from '../domain/workshop-lists.js'
 import {
+  addTopicMember,
   approveQuestion,
   archiveQuestion,
   createTopicCommand,
   deleteQuestion,
   deleteTopic,
-  editTopic,
+  dismissQuestionReport,
   publishTopic,
   questionReportThreadQuery,
   rejectQuestion,
@@ -33,55 +40,84 @@ import {
   reportQuestionCommand,
   resolveQuestionReport,
   restoreQuestion,
-  setTopicMember,
   unpublishTopic,
+  updateTopicBanner,
+  updateTopicCategory,
+  updateTopicDescription,
+  updateTopicImage,
+  updateTopicMemberRole,
+  updateTopicName,
+  updateTopicPictogram,
+  updateTopicTitles,
 } from '../query/catalog.js'
 import { authoringKeys } from '../query/keys.js'
-import type { ContentNoticeRequest, QuestionReportReason, TeamMember, UserReportReason } from '../types.js'
+import type { ContentNoticeRequest, QuestionReportReason, TeamRole, UserReportReason } from '../types.js'
 import { saveQuestion, submitContentNotice } from '../services/authoring-command.service.js'
 
 /* ───────────── Sujet ───────────── */
 
+/** Univers d'un sujet (enum `TopicCategory` de theme). */
+type TopicCategory = TopicResponse['category']
+
 /** Crée un brouillon (`create-topic`) : il entre dans Mes sujets à la prochaine ouverture ; `id` du résultat. */
 export function useCreateTopic() {
-  return useJoutioSend(({ name, category }: { name: string; category: TopicEdit['category'] & string }) =>
+  return useJoutioSend(({ name, category }: { name: string; category: TopicCategory }) =>
     sending(createTopicCommand, { names: { fr: name }, category, description: null, imageUrl: null }),
   )
 }
 
-/** Une modification du sujet (`edit-topic`), visible partout dès l'envoi par un patch sur sa ressource `topic`. */
-function useEditTopic<V>(topicId: string, fields: (value: V) => Omit<TopicEdit, 'topicId'>) {
-  return useJoutioSend((value: V) => sending(editTopic, topicEdit(topicId, fields(value))), {
-    optimistic: (value) => [
-      optimistic(topicQuery, topicId, (topic) => applyTopicEdit(topic, topicEdit(topicId, fields(value)))),
-    ],
+/** Le nom du sujet dans une langue (`update-topic-name`), visible partout dès l'envoi. */
+export const useUpdateTopicName = (topicId: string) =>
+  useJoutioSend(
+    ({ language, name }: { language: Language; name: string }) => sending(updateTopicName, { topicId, language, name }),
+    {
+      optimistic: ({ language, name }) => [
+        optimistic(topicQuery, topicId, (topic) => withTopicName(topic, language, name)),
+      ],
+    },
+  )
+
+/** La description dans une langue (`update-topic-description`) ; vide ou `null`, elle est retirée. */
+export const useUpdateTopicDescription = (topicId: string) =>
+  useJoutioSend(
+    ({ language, description }: { language: Language; description: string | null }) =>
+      sending(updateTopicDescription, { topicId, language, description: description || null }),
+    {
+      optimistic: ({ language, description }) => [
+        optimistic(topicQuery, topicId, (topic) => withTopicDescription(topic, language, description)),
+      ],
+    },
+  )
+
+/** L'univers du sujet (`update-topic-category`). */
+export const useUpdateTopicCategory = (topicId: string) =>
+  useJoutioSend((category: TopicCategory) => sending(updateTopicCategory, { topicId, category }), {
+    optimistic: (category) => [optimistic(topicQuery, topicId, (topic) => ({ ...topic, category }))],
+  })
+
+/** Une URL du sujet (vignette, bannière, pictogramme) ; `null` la retire. */
+function useUpdateTopicMedia(topicId: string, command: typeof updateTopicImage, media: TopicMedia) {
+  return useJoutioSend((url: string | null) => sending(command, { topicId, url: url || null }), {
+    optimistic: (url) => [optimistic(topicQuery, topicId, (topic) => withTopicMedia(topic, media, url))],
   })
 }
 
-/** Noms du sujet (français obligatoire, anglais facultatif), en une commande. */
-export const useUpdateTopicNames = (topicId: string) =>
-  useEditTopic(topicId, (names: Partial<Record<Language, string>>) => ({ names: names as Record<string, string> }))
-
-export const useUpdateTopicCategory = (topicId: string) =>
-  useEditTopic(topicId, (category: string) => ({ category: category as TopicEdit['category'] }))
-
-/** Vignette ; `null` la retire. */
-export const useUpdateTopicImage = (topicId: string) =>
-  useEditTopic(topicId, (imageUrl: string | null) => ({ imageUrl: imageUrl ?? '' }))
-
-/** Pictogramme ; `null` le retire. */
+export const useUpdateTopicImage = (topicId: string) => useUpdateTopicMedia(topicId, updateTopicImage, 'imageUrl')
+export const useUpdateTopicBanner = (topicId: string) => useUpdateTopicMedia(topicId, updateTopicBanner, 'bannerUrl')
 export const useUpdateTopicPictogram = (topicId: string) =>
-  useEditTopic(topicId, (pictogramUrl: string | null) => ({ pictogramUrl: pictogramUrl ?? '' }))
+  useUpdateTopicMedia(topicId, updateTopicPictogram, 'pictogramUrl')
 
-/** Description dans une langue ; vide ou `null`, elle est retirée. */
-export const useUpdateTopicDescription = (topicId: string) =>
-  useEditTopic(topicId, ({ description, language }: { description: string | null; language: Language }) => ({
-    descriptions: { [language]: description ?? '' },
-  }))
-
-/** Titres par palier ; `null` efface tout (repli « Or · Sujet »). */
+/** Les titres par palier dans une langue (`update-topic-titles`) ; vides, le repli « Or · Sujet » s'applique. */
 export const useUpdateTopicTitles = (topicId: string) =>
-  useEditTopic(topicId, (titles: TopicTitles | null) => ({ titles: titles ?? {} }))
+  useJoutioSend(
+    ({ language, titles }: { language: Language; titles: Record<string, string> }) =>
+      sending(updateTopicTitles, { topicId, language, titles }),
+    {
+      optimistic: ({ language, titles }) => [
+        optimistic(topicQuery, topicId, (topic) => withTopicTitles(topic, language, titles)),
+      ],
+    },
+  )
 
 /** Un changement d'état du sujet (`publish-topic`, `unpublish-topic`), visible dès l'envoi. */
 const useTopicStatus = (topicId: string, command: typeof publishTopic, status: 'PUBLISHED' | 'DRAFT') =>
@@ -129,18 +165,19 @@ async function openReportIds(http: HttpClient, client: QueryClient, userId: stri
 
 type ReportThread = { reports: { reportId: string; status: string }[] }
 
-/** Clôt tous les signalements ouverts d'une question, un `resolve-question-report` par signalement. */
-async function resolveAll(
+/**
+ * Clôt tous les signalements ouverts d'une question, une commande par signalement : `resolve-question-report` après
+ * correction, `dismiss-question-report` sans modification.
+ */
+async function closeAll(
   http: HttpClient,
   client: QueryClient,
   userId: string,
   questionId: string,
-  resolution: 'RESOLVED' | 'DISMISSED',
+  command: typeof resolveQuestionReport,
 ) {
   const reportIds = await openReportIds(http, client, userId, questionId)
-  await Promise.all(
-    reportIds.map((reportId) => sendJoutioCommand(http, resolveQuestionReport, { reportId, resolution, note: null })),
-  )
+  await Promise.all(reportIds.map((reportId) => sendJoutioCommand(http, command, { reportId, note: null })))
 }
 
 /**
@@ -157,7 +194,7 @@ export function useSaveQuestion(topicId: string, userId?: string) {
       const id = await saveQuestion(http, topicId, questionId, operations)
       if (!resolveReports || !userId) return { id, reportsResolved: !resolveReports }
       try {
-        await resolveAll(http, client, userId, id, 'RESOLVED')
+        await closeAll(http, client, userId, id, resolveQuestionReport)
         changeQuestion(client, topicId, id, { openReportCount: 0 })
         return { id, reportsResolved: true }
       } catch {
@@ -230,33 +267,49 @@ export function useDismissReports(topicId: string, userId: string) {
   const { http } = useJoutio()
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (questionId: string) => resolveAll(http, client, userId, questionId, 'DISMISSED'),
+    mutationFn: (questionId: string) => closeAll(http, client, userId, questionId, dismissQuestionReport),
     onSuccess: (_, questionId) => changeQuestion(client, topicId, questionId, { openReportCount: 0 }),
   })
 }
 
 /* ───────────── Équipe ───────────── */
 
-export type TeamChange = { member: TeamMember; remove?: false } | { member: Pick<TeamMember, 'userId'>; remove: true }
+/** Un changement d'équipe : ajouter un membre, changer son rôle, le retirer. */
+export type TeamChange =
+  | { action: 'add'; userId: string; role: TeamRole }
+  | { action: 'updateRole'; userId: string; role: TeamRole }
+  | { action: 'remove'; userId: string }
+
+/** La commande d'un changement d'équipe. */
+function teamCommandOf(topicId: string, change: TeamChange) {
+  switch (change.action) {
+    case 'add':
+      return sending(addTopicMember, { topicId, userId: change.userId, role: change.role })
+    case 'updateRole':
+      return sending(updateTopicMemberRole, { topicId, userId: change.userId, role: change.role })
+    case 'remove':
+      return sending(removeTopicMember, { topicId, userId: change.userId })
+  }
+}
+
+/** L'équipe après un changement, comme `Topic.apply` l'appliquera. */
+function teamAfter(team: TopicResponse['team'], change: TeamChange): TopicResponse['team'] {
+  const next = { ...team }
+  if (change.action === 'remove') {
+    delete next[change.userId]
+  } else {
+    next[change.userId] = change.role
+  }
+  return next
+}
 
 /** Ajoute un membre, change son rôle ou le retire ; l'équipe (`topic`) change dès l'envoi. */
 export function useTeamChange(topicId: string) {
-  return useJoutioSend(
-    (change: TeamChange) =>
-      change.remove
-        ? sending(removeTopicMember, { topicId, userId: change.member.userId })
-        : sending(setTopicMember, { topicId, userId: change.member.userId, role: change.member.role }),
-    {
-      optimistic: (change) => [
-        optimistic(topicQuery, topicId, (topic) => {
-          const members = { ...topic.members }
-          if (change.remove) delete members[change.member.userId]
-          else members[change.member.userId] = change.member.role
-          return { ...topic, members }
-        }),
-      ],
-    },
-  )
+  return useJoutioSend((change: TeamChange) => teamCommandOf(topicId, change), {
+    optimistic: (change) => [
+      optimistic(topicQuery, topicId, (topic) => ({ ...topic, team: teamAfter(topic.team, change) })),
+    ],
+  })
 }
 
 /* ───────────── Signalements ───────────── */
@@ -265,7 +318,8 @@ export interface QuestionReport {
   gameId: string
   reasons: QuestionReportReason[]
   comment?: string
-  language?: Language
+  /** Langue dans laquelle la question a été jouée. */
+  language: Language
 }
 
 /** Signale une question jouée dans une partie terminée (au moins un motif) : la modération le traite. */
@@ -276,7 +330,7 @@ export function useReportQuestion() {
       gameId: report.gameId,
       reasons: report.reasons,
       comment: report.comment ?? null,
-      language: report.language ?? null,
+      language: report.language,
     }),
   )
 }

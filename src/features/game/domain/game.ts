@@ -1,6 +1,13 @@
 import type { GameRoundPhase, GameRoundState, GameState, PlayerAnswer } from '../types.js'
 import { isBonusRound } from './game-constants.js'
-import type { GameResponse, GameRoundResponse } from './game-response.js'
+import {
+  answerOf,
+  defaultContentOf,
+  participantOf,
+  type GameParticipantResponse,
+  type GameResponse,
+  type GameRoundResponse,
+} from './game-response.js'
 
 /**
  * Modèle client d'une partie, lu dans la partie servie par game (`game`, tenue par ses événements) : les manches
@@ -31,25 +38,29 @@ export class Game implements GameState {
 
   /** La partie servie par game, vue par l'arène. */
   static of(game: GameResponse): Game {
+    const first = participantOf(game, 'PLAYER_1')
+    const second = participantOf(game, 'PLAYER_2')
     return new Game({
       gameId: game.gameId,
       topicId: game.topicId,
-      player1Id: game.player1Id,
-      player1Name: game.player1Name,
-      player2Id: game.player2Id,
-      player2Name: game.player2Name,
-      player2Type: game.opponent,
+      player1Id: first?.playerId ?? null,
+      player1Name: first?.name ?? null,
+      player2Id: second?.playerId ?? null,
+      player2Name: second?.name ?? null,
+      player2Type: second?.type ?? null,
       botDifficulty: game.botDifficulty,
       questionImageUrls: game.rounds.flatMap((round) => (round.imageUrl ? [round.imageUrl] : [])),
       firstRoundAt: game.firstRoundAt,
       status: game.status,
       rounds: Object.fromEntries(
         game.rounds.flatMap((round, index) =>
-          round.status === 'CREATED' ? [] : [[round.round, roundOf(game, round, isBonusRound(index))] as const],
+          round.status === 'CREATED'
+            ? []
+            : [[round.round, roundOf(round, [first, second], isBonusRound(index))] as const],
         ),
       ),
-      player1Score: game.player1Score,
-      player2Score: game.player2Score,
+      player1Score: first?.score ?? 0,
+      player2Score: second?.score ?? 0,
       winnerId: game.winnerId,
       forfeiterId: game.forfeiterId,
       canceledReason: game.cancelReason,
@@ -57,16 +68,21 @@ export class Game implements GameState {
   }
 }
 
-function roundOf(game: GameResponse, round: GameRoundResponse, bonus: boolean): GameRoundState {
+function roundOf(
+  round: GameRoundResponse,
+  players: readonly (GameParticipantResponse | null)[],
+  bonus: boolean,
+): GameRoundState {
   const closed = round.status === 'CLOSED'
+  const content = defaultContentOf(round)
   return {
     round: round.round,
     questionId: round.questionId,
-    questionText: round.questionText,
+    questionText: content.text,
     imageUrl: round.imageUrl,
-    imageAlt: round.imageAlt,
+    imageAlt: content.imageAlt,
     difficulty: round.difficulty,
-    answers: round.answers,
+    answers: content.answers,
     translations: round.translations,
     bonus,
     phase: round.status as GameRoundPhase,
@@ -77,21 +93,19 @@ function roundOf(game: GameResponse, round: GameRoundResponse, bonus: boolean): 
     closedAt: round.closedAt,
     nextRoundAt: round.nextRoundAt,
     correctAnswer: closed ? round.correctAnswer : null,
-    playerAnswers: {
-      ...answerOf(game.player1Id, round.player1Choice, round.player1Points, round.player1TimeMs, round.correctAnswer),
-      ...answerOf(game.player2Id, round.player2Choice, round.player2Points, round.player2TimeMs, round.correctAnswer),
-    },
+    playerAnswers: Object.fromEntries(players.flatMap((player) => playerAnswerOf(round, player))),
   }
 }
 
-function answerOf(
-  playerId: string | null,
-  choice: string | null,
-  points: number,
-  timeMs: number | null,
-  correctAnswer: string,
-): Record<string, PlayerAnswer> {
-  return playerId && choice
-    ? { [playerId]: { choice, correct: choice === correctAnswer, points, timeMs: timeMs ?? 0 } }
-    : {}
+function playerAnswerOf(round: GameRoundResponse, player: GameParticipantResponse | null): [string, PlayerAnswer][] {
+  if (!player) return []
+  const answer = answerOf(round, player.participantId)
+  if (!answer?.choice) return []
+  const playerAnswer: PlayerAnswer = {
+    choice: answer.choice,
+    correct: answer.choice === round.correctAnswer,
+    points: answer.points,
+    timeMs: answer.timeMs,
+  }
+  return [[player.playerId, playerAnswer]]
 }

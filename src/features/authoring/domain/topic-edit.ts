@@ -1,30 +1,46 @@
-import type { CommandBody } from '../../../core/catalog/catalog.js'
+import type { Language } from '../../../core/types/common.js'
 import type { TopicResponse } from '../../topics/domain/topic-resource.js'
 
-/** Modification d'un sujet (`edit-topic`) : un champ absent reste inchangé. */
-export type TopicEdit = CommandBody<'edit-topic'>
+/**
+ * Les changements optimistes d'un sujet, un par commande, comme `Topic.apply` appliquera leur fait côté serveur. Une
+ * description ou une URL vide est effacée (`null`).
+ */
 
-/** Le corps de `edit-topic` qui ne change que `fields`. */
-export const topicEdit = (topicId: string, fields: Omit<TopicEdit, 'topicId'>): TopicEdit => ({ topicId, ...fields })
-
-const url = (patch: string | null | undefined, current: string | null) =>
-  patch == null ? current : patch === '' ? null : patch
-
-/** Le sujet après la modification, comme theme l'appliquera (`TopicPatch.applyTo`) : changement optimiste. */
-export function applyTopicEdit(topic: TopicResponse, edit: TopicEdit): TopicResponse {
-  const descriptions = { ...topic.descriptions }
-  for (const [language, text] of Object.entries(edit.descriptions ?? {})) {
-    if (text.trim() === '') delete descriptions[language]
-    else descriptions[language] = text
-  }
-  return {
-    ...topic,
-    names: { ...topic.names, ...(edit.names ?? {}) },
-    descriptions,
-    category: edit.category ?? topic.category,
-    imageUrl: url(edit.imageUrl, topic.imageUrl),
-    bannerUrl: url(edit.bannerUrl, topic.bannerUrl),
-    pictogramUrl: url(edit.pictogramUrl, topic.pictogramUrl),
-    titles: edit.titles ?? topic.titles,
-  }
+const emptyAsNull = (value: string | null) => {
+  if (value === null || value.trim() === '') return null
+  return value
 }
+
+export const withTopicName = (topic: TopicResponse, language: Language, name: string): TopicResponse => ({
+  ...topic,
+  names: { ...topic.names, [language]: name },
+})
+
+export function withTopicDescription(
+  topic: TopicResponse,
+  language: Language,
+  description: string | null,
+): TopicResponse {
+  const descriptions = { ...topic.descriptions }
+  const kept = emptyAsNull(description)
+  if (kept === null) {
+    delete descriptions[language]
+  } else {
+    descriptions[language] = kept
+  }
+  return { ...topic, descriptions }
+}
+
+export const withTopicTitles = (
+  topic: TopicResponse,
+  language: Language,
+  titles: Record<string, string>,
+): TopicResponse => ({ ...topic, titles: { ...topic.titles, [language]: titles } })
+
+/** Le champ média d'un sujet que change chaque commande d'URL. */
+export type TopicMedia = 'imageUrl' | 'bannerUrl' | 'pictogramUrl'
+
+export const withTopicMedia = (topic: TopicResponse, media: TopicMedia, url: string | null): TopicResponse => ({
+  ...topic,
+  [media]: emptyAsNull(url),
+})

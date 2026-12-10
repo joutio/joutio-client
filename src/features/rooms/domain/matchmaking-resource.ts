@@ -15,8 +15,8 @@ export function onMatchmakingEvent(ticket: MatchmakingResponse, event: Matchmaki
     case 'MatchmakingPurgedEvent':
       return ticket
     case 'MatchmakingMatchedEvent': {
-      const { opponentId, roomId, vsBot, matchedAt } = event.payload
-      return { ...ticket, status: 'COMPLETED', opponentId, roomId: roomId ?? null, vsBot, updatedAt: matchedAt }
+      const { opponentId, roomId, matchedAt } = event.payload
+      return { ...ticket, status: 'COMPLETED', opponentId, roomId, updatedAt: matchedAt }
     }
     case 'MatchmakingCancelledEvent':
       return { ...ticket, status: 'CANCELLED', updatedAt: event.payload.cancelledAt }

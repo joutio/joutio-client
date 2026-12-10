@@ -1,6 +1,6 @@
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
-import type { PageResponse } from '../../../core/types/common.js'
-import type { NotificationPreference, NotificationResponse } from '../types.js'
+import type { SearchResponse } from '../../../core/types/common.js'
+import type { NotificationPreferencesResponse, NotificationResponse } from '../types.js'
 
 export const NOTIFICATIONS_PAGE_SIZE = 10
 
@@ -9,8 +9,8 @@ export async function getNotificationsPage(
   http: HttpClient,
   pageIndex: number,
   signal?: AbortSignalLike,
-): Promise<PageResponse<NotificationResponse>> {
-  return http.get<PageResponse<NotificationResponse>>('/api/notifications', {
+): Promise<SearchResponse<NotificationResponse>> {
+  return http.get<SearchResponse<NotificationResponse>>('/api/notifications', {
     query: { page: pageIndex, size: NOTIFICATIONS_PAGE_SIZE },
     signal,
   })
@@ -19,6 +19,6 @@ export async function getNotificationsPage(
 export async function getNotificationPreferences(
   http: HttpClient,
   signal?: AbortSignalLike,
-): Promise<NotificationPreference[]> {
-  return http.get<NotificationPreference[]>('/api/notification-preferences', { signal })
+): Promise<NotificationPreferencesResponse> {
+  return http.get<NotificationPreferencesResponse>('/api/notification-preferences', { signal })
 }

@@ -1,14 +1,43 @@
 import type { HttpClient } from '../../../core/http.js'
 import { sendJoutioCommand } from '../../../core/catalog/use-joutio-command.js'
 import type { QuestionOperation } from '../domain/question-draft.js'
-import { questionPatchOf } from '../domain/question-patch.js'
-import { createQuestionCommand, editQuestion, resubmitQuestion } from '../query/catalog.js'
+import {
+  createQuestionCommand,
+  resubmitQuestion,
+  updateQuestionContent,
+  updateQuestionCorrectAnswer,
+  updateQuestionImage,
+} from '../query/catalog.js'
 import type { ContentNoticeRequest } from '../types.js'
 
+/** La commande d'une opération d'édition d'une question existante. */
+function sendOperation(
+  http: HttpClient,
+  questionId: string,
+  operation: Exclude<QuestionOperation, { kind: 'create' }>,
+) {
+  switch (operation.kind) {
+    case 'content': {
+      const { language, text, answers, imageAlt } = operation.content
+      return sendJoutioCommand(http, updateQuestionContent, {
+        questionId,
+        content: { language, text, answers, imageAlt: imageAlt ?? null },
+      })
+    }
+    case 'correctAnswer':
+      return sendJoutioCommand(http, updateQuestionCorrectAnswer, {
+        questionId,
+        correctAnswer: operation.correctAnswer,
+      })
+    case 'imageUrl':
+      return sendJoutioCommand(http, updateQuestionImage, { questionId, imageUrl: operation.imageUrl })
+  }
+}
+
 /**
- * Enregistre une question : création (`create-question`, id renvoyé), puis un seul correctif `edit-question` pour les
- * autres opérations ; une question modifiée repasse en attente si elle était rejetée (`resubmit-question`). En cas
- * d'échec partiel, l'erreur porte les opérations déjà acceptées (`completedOperations`) et l'identifiant éventuel.
+ * Enregistre une question : création (`create-question`, id renvoyé), puis une commande par opération, dans l'ordre ;
+ * une question modifiée repasse en attente si elle était rejetée (`resubmit-question`). En cas d'échec partiel,
+ * l'erreur porte les opérations déjà acceptées (`completedOperations`) et l'identifiant éventuel.
  */
 export async function saveQuestion(
   http: HttpClient,
@@ -19,15 +48,20 @@ export async function saveQuestion(
   let id = questionId
   const completed: QuestionOperation[] = []
   try {
-    const create = operations.find((operation) => operation.kind === 'create')
-    if (create) {
-      id = (await sendJoutioCommand(http, createQuestionCommand, { topicId, ...create.payload })).id
-      completed.push(create)
-    }
-    const patch = questionPatchOf(operations)
-    if (patch && id) {
-      await sendJoutioCommand(http, editQuestion, { questionId: id, ...patch })
-      completed.push(...operations.filter((operation) => operation.kind !== 'create'))
+    for (const operation of operations) {
+      if (operation.kind === 'create') {
+        const { contents, correctAnswer, imageUrl } = operation.payload
+        const created = await sendJoutioCommand(http, createQuestionCommand, {
+          topicId,
+          contents: contents.map((content) => ({ ...content, imageAlt: content.imageAlt ?? null })),
+          correctAnswer,
+          imageUrl,
+        })
+        id = created.id
+      } else if (id) {
+        await sendOperation(http, id, operation)
+      }
+      completed.push(operation)
     }
     if (questionId && operations.length > 0) {
       await sendJoutioCommand(http, resubmitQuestion, { questionId, note: null })

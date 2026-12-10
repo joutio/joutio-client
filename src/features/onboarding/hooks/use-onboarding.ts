@@ -23,7 +23,7 @@ export function useRecommendations(interests: readonly string[]) {
 
 /**
  * Termine l'entrée dans l'app (`complete-onboarding`) : le compte passe « onboardé » tout de suite. Les centres
- * d'intérêt choisis s'enregistrent avant, par `useEditSettings`.
+ * d'intérêt choisis s'enregistrent avant, par `useUpdateInterests`.
  */
 export function useCompleteOnboarding(userId: string) {
   const { clock } = useJoutio()

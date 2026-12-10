@@ -35,7 +35,7 @@ const topic: TopicResponse = {
   updatedBy: 'u1',
   createdAt: '2026-12-01T10:00:00Z',
   updatedAt: '2026-12-01T10:00:00Z',
-  members: { u1: 'CREATOR' },
+  team: { u1: 'CREATOR' },
   version: 4,
 }
 const stats: TopicPopularityResponse = {
@@ -52,37 +52,32 @@ const topicEvent = (type: string, payload: object) =>
 describe('onTopicEvent', () => {
   it('applies the events of the topic as theme does, and drops a deleted topic', () => {
     const at = '2026-12-02T10:00:00Z'
-    const set = onTopicEvent(
+    const added = onTopicEvent(
       topic,
-      topicEvent('TopicMemberSetEvent', { userId: 'w', role: 'WRITER', requestedBy: 'u1', occurredAt: at }),
+      topicEvent('TopicMemberAddedEvent', { topicId: 't1', memberId: 'w', role: 'WRITER', addedBy: 'u1', addedAt: at }),
     )
-    expect(set?.members).toEqual({ u1: 'CREATOR', w: 'WRITER' })
+    expect(added?.team).toEqual({ u1: 'CREATOR', w: 'WRITER' })
     const removed = onTopicEvent(
-      set!,
-      topicEvent('TopicMemberRemovedEvent', { userId: 'w', requestedBy: 'u1', occurredAt: at }),
+      added!,
+      topicEvent('TopicMemberRemovedEvent', { topicId: 't1', memberId: 'w', removedBy: 'u1', removedAt: at }),
     )
-    expect(removed?.members).toEqual({ u1: 'CREATOR' })
+    expect(removed?.team).toEqual({ u1: 'CREATOR' })
     const closed = onTopicEvent(
       topic,
-      topicEvent('TopicStatusChangedEvent', {
-        status: 'DRAFT',
-        closed: true,
-        reason: 'Copie',
-        requestedBy: 'a',
-        changedAt: at,
-      }),
+      topicEvent('TopicClosedEvent', { topicId: 't1', reason: 'Copie', closedBy: 'a', closedAt: at }),
     )
     expect(closed).toMatchObject({ status: 'DRAFT', closed: true, closedReason: 'Copie', updatedAt: at })
-    expect(onTopicEvent(topic, topicEvent('TopicDeletedEvent', { requestedBy: 'u1', deletedAt: at }))).toBeNull()
+    expect(
+      onTopicEvent(topic, topicEvent('TopicDeletedEvent', { topicId: 't1', deletedBy: 'u1', deletedAt: at })),
+    ).toBeNull()
   })
 })
 
 describe('onTopicFollowEvent', () => {
   it('keeps the follow after an unfollow, unfollowed', () => {
     const follow: TopicFollowResponse = {
-      followId: 'u1:t1',
+      playerId: 'u1',
       topicId: 't1',
-      userId: 'u1',
       followed: true,
       changedAt: 'a',
       version: 0,
@@ -92,7 +87,7 @@ describe('onTopicFollowEvent', () => {
       key: 'u1:t1',
       version: 1,
       type: 'TopicUnfollowedEvent',
-      payload: { topicId: 't1', userId: 'u1', unfollowedAt: 'b' },
+      payload: { playerId: 'u1', topicId: 't1', unfollowedAt: 'b' },
     } as const
     expect(onTopicFollowEvent(follow, event)).toMatchObject({ followed: false, changedAt: 'b' })
   })

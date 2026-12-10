@@ -1,3 +1,4 @@
+import { titleKeyOf } from '../domain/profile-resource.js'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
@@ -53,7 +54,7 @@ export function usePlayerRef(userId: string | null | undefined) {
     if (!profile.data) return undefined
     const now = clock()
     return {
-      userId: profile.data.userId,
+      userId: profile.data.playerId,
       pseudonym: profile.data.pseudonym,
       avatarOptions: profile.data.avatarOptions,
       suspended: status.data ? isSuspendedAt(status.data, now) : false,
@@ -156,7 +157,7 @@ export function usePlayedTopics(userId: string | undefined) {
 export function useTitles(userId: string | undefined) {
   const { http } = useJoutio()
   const query = useQuery(profileQueries.titles(http, userId))
-  const equippedKey = useJoutioQuery(profileQuery, userId).data?.equippedTitle ?? null
+  const equippedKey = titleKeyOf(useJoutioQuery(profileQuery, userId).data?.equippedTitle ?? null)
   const topicIds = useMemo(() => query.data?.titles.map((title) => title.topicId) ?? [], [query.data])
   const topics = useTopicsById(topicIds)
   const data = useMemo<TitlesView | undefined>(
@@ -220,7 +221,7 @@ export function useHistory(userId: string | undefined, filters: HistoryFilters) 
             topic: topicRefOf(game.topicId, topics.get(game.topicId)),
             opponent: profile
               ? {
-                  userId: profile.userId,
+                  userId: profile.playerId,
                   pseudonym: profile.pseudonym,
                   avatarOptions: profile.avatarOptions,
                   suspended: status ? isSuspendedAt(status, now) : false,

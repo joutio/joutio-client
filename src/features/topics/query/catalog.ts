@@ -1,5 +1,10 @@
-import { catalogCommand, catalogQuery, catalogResource } from '../../../core/catalog/catalog.js'
-import { onTopicEvent, onTopicFollowEvent, onTopicPopularityEvent } from '../domain/topic-resource.js'
+import { catalogCommand, catalogQuery } from '../../../core/catalog/catalog.js'
+import {
+  onTopicEvent,
+  onTopicFollowEvent,
+  onTopicPopularityEvent,
+  onTopicProgressEvent,
+} from '../domain/topic-resource.js'
 import { topicKeys } from './keys.js'
 
 /** Les deux parties d'une clé `a:b`. */
@@ -14,7 +19,8 @@ const pair = (key: string) => {
  */
 export const topicQuery = catalogQuery('topic', onTopicEvent, {
   invalidates: (_topicId, event) =>
-    event?.type === 'TopicMemberSetEvent' ||
+    event?.type === 'TopicMemberAddedEvent' ||
+    event?.type === 'TopicMemberRoleUpdatedEvent' ||
     event?.type === 'TopicMemberRemovedEvent' ||
     event?.type === 'TopicDeletedEvent'
       ? [{ queryKey: topicKeys.mines() }]
@@ -45,7 +51,7 @@ export const topicFollowQuery = catalogQuery('topic-follow', onTopicFollowEvent,
  * La progression d'un joueur dans un sujet (`topic-progress`, progression), clé `joueur:sujet` : XP et parties. Un
  * changement fait relire les lectures calculées du sujet (rang, complétion, classements).
  */
-export const topicProgressQuery = catalogResource('topic-progress', {
+export const topicProgressQuery = catalogQuery('topic-progress', onTopicProgressEvent, {
   invalidates: (key) => [{ queryKey: topicKeys.detail(pair(key)[1]) }],
 })
 

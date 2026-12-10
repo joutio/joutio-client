@@ -6,7 +6,7 @@ import { deferred, fakeHttp, NOW, renderWithJoutio } from '../../../testing/jout
 import { seedResource as seed, visibleResource as visible } from '../../../testing/resources.js'
 import type { RoomResponse } from '../domain/room-resource.js'
 import { useAcceptInvitation, useDeclineInvitations, useRemindRoom } from '../hooks/use-room-mutations.js'
-import { room as fixture } from './room-fixture.js'
+import { participant, room as fixture } from './room-fixture.js'
 
 const room = (roomId: string, overrides: Partial<RoomResponse> = {}) => fixture({ roomId, ...overrides })
 
@@ -47,7 +47,12 @@ describe('room commands', () => {
     const { result, client } = renderWithJoutio(() => useRemindRoom(), {
       http: fakeHttp({ post: () => ({ version: null }) }),
     })
-    seed(client, 'room', 'r1', room('r1', { initiatorId: 'me', opponentId: 'bob' }))
+    seed(
+      client,
+      'room',
+      'r1',
+      room('r1', { participants: [participant('me', 'INITIATOR'), participant('bob', 'INVITEE')] }),
+    )
 
     act(() => result.current.mutate({ roomId: 'r1' }))
     await waitFor(() => expect(result.current.isSuccess).toBe(true))

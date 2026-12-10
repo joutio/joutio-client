@@ -5,6 +5,7 @@ import {
   type CreateQuestionInput,
   type QuestionAnswer,
   type QuestionChoice,
+  type QuestionContent,
   type QuestionEditorView,
 } from '../types.js'
 
@@ -112,38 +113,40 @@ export function toCreateInput(draft: QuestionDraft): CreateQuestionInput {
   }
 }
 
-/** Écritures d'une question : une commande par champ côté BFF ; une langue nouvelle passe par une traduction complète. */
+/**
+ * Écritures d'une question, une par commande du BFF : la création, le contenu entier d'une langue
+ * (`update-question-content`, ajoutée si absente), la bonne réponse, l'image.
+ */
 export type QuestionOperation =
   | { kind: 'create'; payload: CreateQuestionInput }
-  | { kind: 'translation'; language: Language; text: string; answers: QuestionAnswer[]; imageAlt: string | null }
-  | { kind: 'text'; language: Language; text: string }
-  | { kind: 'answers'; language: Language; answers: QuestionAnswer[] }
+  | { kind: 'content'; content: QuestionContent }
   | { kind: 'correctAnswer'; correctAnswer: QuestionChoice }
   | { kind: 'imageUrl'; imageUrl: string | null }
-  | { kind: 'imageAlt'; language: Language; imageAlt: string | null }
 
 const sameAnswers = (next: readonly QuestionAnswer[], previous: readonly QuestionAnswer[]) =>
   next.every((answer) => previous.find((item) => item.choice === answer.choice)?.text === answer.text)
 
+const sameContent = (next: QuestionContent, previous: QuestionContent) =>
+  previous.text === next.text &&
+  sameAnswers(next.answers, previous.answers) &&
+  (previous.imageAlt ?? null) === (next.imageAlt ?? null)
+
 /**
- * Opérations à envoyer pour passer de `original` au brouillon ; seules les valeurs modifiées partent. Vider
- * l'anglais d'une question déjà traduite ne la retire pas (aucun endpoint de suppression de traduction).
+ * Opérations à envoyer pour passer de `original` au brouillon ; seules les langues et les champs modifiés partent.
+ * Vider l'anglais d'une question déjà traduite ne la retire pas (aucune commande de suppression de traduction).
  */
 export function buildQuestionPlan(original: QuestionEditorView | undefined, draft: QuestionDraft): QuestionOperation[] {
   if (!original) return [{ kind: 'create', payload: toCreateInput(draft) }]
   const operations: QuestionOperation[] = []
   for (const language of languages(draft)) {
-    const content = contentFor(original, language)
-    const text = draft.texts[language].trim()
-    const answers = answersOf(draft, language)
-    const imageAlt = altOf(draft, language)
-    if (!content) {
-      operations.push({ kind: 'translation', language, text, answers, imageAlt })
-      continue
+    const content: QuestionContent = {
+      language,
+      text: draft.texts[language].trim(),
+      answers: answersOf(draft, language),
+      imageAlt: altOf(draft, language),
     }
-    if (content.text !== text) operations.push({ kind: 'text', language, text })
-    if (!sameAnswers(answers, content.answers)) operations.push({ kind: 'answers', language, answers })
-    if ((content.imageAlt ?? null) !== imageAlt) operations.push({ kind: 'imageAlt', language, imageAlt })
+    const previous = contentFor(original, language)
+    if (!previous || !sameContent(content, previous)) operations.push({ kind: 'content', content })
   }
   const correctAnswer = choiceAt(draft.correct ?? 0)
   if (original.correctAnswer !== correctAnswer) operations.push({ kind: 'correctAnswer', correctAnswer })

@@ -5,8 +5,8 @@ import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { READ_ON_OPEN } from '../../../core/query/client.js'
 import { useJoutio } from '../../../core/runtime/context.js'
-import { userStatusQuery, profileQuery } from '../../profile/query/catalog.js'
-import { topicQuery } from '../../topics/query/catalog.js'
+import { duelProgressQuery, userStatusQuery, profileQuery } from '../../profile/query/catalog.js'
+import { topicProgressKey, topicProgressQuery, topicQuery } from '../../topics/query/catalog.js'
 import { Game } from '../domain/game.js'
 import { composeActiveGame, composeGameResult, gameRewardKey, humanOpponentOf } from '../domain/game-resources.js'
 import type { GameResponse } from '../domain/game-response.js'
@@ -100,7 +100,8 @@ export function useActiveGames(userId: string | undefined) {
 
 /**
  * Résultat d'un duel vu par `userId`, l'un de ses joueurs, revue des manches comprise : la partie (`game`), composée
- * avec les récompenses des deux joueurs (`game-reward`, poussées jusqu'à être complètes), le sujet et l'adversaire. Aucune relecture.
+ * avec les récompenses des deux joueurs (`game-reward`, poussées jusqu'à être complètes), l'Elo (`duel-progress`) et l'XP
+ * du sujet (`topic-progress`) du joueur, le sujet et l'adversaire. Aucune relecture.
  */
 export function useGameResult(gameId: string | undefined, userId: string | undefined) {
   const { clock } = useJoutio()
@@ -111,6 +112,11 @@ export function useGameResult(gameId: string | undefined, userId: string | undef
   )
   const reward = useJoutioQuery(gameRewardQuery, result ? gameRewardKey(result.playerId, result.gameId) : undefined)
   const topic = useJoutioQuery(topicQuery, result?.topicId)
+  const duel = useJoutioQuery(duelProgressQuery, result?.playerId)
+  const topicProgress = useJoutioQuery(
+    topicProgressQuery,
+    result ? topicProgressKey(result.playerId, result.topicId) : undefined,
+  )
   const opponentId = result && !result.botGame ? (result.opponentId ?? undefined) : undefined
   const opponent = useJoutioQuery(profileQuery, opponentId)
   const opponentStatus = useJoutioQuery(userStatusQuery, opponentId)
@@ -126,6 +132,8 @@ export function useGameResult(gameId: string | undefined, userId: string | undef
             {
               reward: reward.data,
               opponentReward: opponentReward.data,
+              duel: duel.data,
+              topicProgress: topicProgress.data,
               topic: topic.data,
               opponent: opponent.data,
               opponentStatus: opponentStatus.data,
@@ -133,7 +141,17 @@ export function useGameResult(gameId: string | undefined, userId: string | undef
             clock(),
           )
         : undefined,
-    [result, reward.data, opponentReward.data, topic.data, opponent.data, opponentStatus.data, clock],
+    [
+      result,
+      reward.data,
+      opponentReward.data,
+      duel.data,
+      topicProgress.data,
+      topic.data,
+      opponent.data,
+      opponentStatus.data,
+      clock,
+    ],
   )
   return {
     data,

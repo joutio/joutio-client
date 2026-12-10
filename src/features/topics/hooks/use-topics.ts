@@ -49,9 +49,12 @@ export function useFollowedTopics(userId: string | undefined) {
   const { http } = useJoutio()
   const list = useQuery(topicQueries.followed(http, userId))
   const snapshots = list.data
-  const keys = useMemo(() => snapshots?.map((follow) => follow.followId) ?? [], [snapshots])
+  const keys = useMemo(
+    () => snapshots?.map((follow) => topicFollowKey(follow.playerId, follow.topicId)) ?? [],
+    [snapshots],
+  )
   const initial = (key: string) => {
-    const follow = snapshots?.find((entry) => entry.followId === key)
+    const follow = snapshots?.find((entry) => topicFollowKey(entry.playerId, entry.topicId) === key)
     return follow && { query: topicFollowQuery.name, key, version: follow.version, payload: follow }
   }
   const items = useJoutioQueries(topicFollowQuery, keys, { initial })
@@ -59,7 +62,7 @@ export function useFollowedTopics(userId: string | undefined) {
     if (snapshots === undefined) return undefined
     const byKey = new Map(items.map((item) => [item.key, item.data]))
     return snapshots.flatMap((snapshot) => {
-      const follow = byKey.get(snapshot.followId) ?? snapshot
+      const follow = byKey.get(topicFollowKey(snapshot.playerId, snapshot.topicId)) ?? snapshot
       return follow.followed ? [follow.topicId] : []
     })
   }, [snapshots, items])
@@ -222,7 +225,7 @@ export function useTopicOverview(topicId: string | undefined, userId: string | u
 /** Entrées d'un classement composées : identité tenue par `profile`, Elo par `duel-progress`, badges par `user-status`. */
 function useLiveEntries(entries: readonly LeaderboardEntryResponse[]) {
   const { clock } = useJoutio()
-  const ids = useMemo(() => [...new Set(entries.map((entry) => entry.userId))], [entries])
+  const ids = useMemo(() => [...new Set(entries.map((entry) => entry.playerId))], [entries])
   const profiles = useJoutioQueries(profileQuery, ids)
   const progressions = useJoutioQueries(duelProgressQuery, ids)
   const statuses = useJoutioQueries(userStatusQuery, ids)
@@ -232,17 +235,16 @@ function useLiveEntries(entries: readonly LeaderboardEntryResponse[]) {
     const statusById = new Map(statuses.map((item) => [item.key, item.data]))
     const now = clock()
     return (entry: LeaderboardEntryResponse, rank: number): LeaderboardEntryView => {
-      const profile = profileById.get(entry.userId)
-      const status = statusById.get(entry.userId)
+      const profile = profileById.get(entry.playerId)
+      const status = statusById.get(entry.playerId)
       return {
         rank,
-        userId: entry.userId,
+        userId: entry.playerId,
         pseudonym: profile?.pseudonym ?? '',
         avatarOptions: profile?.avatarOptions ?? null,
         country: profile ? profile.country : entry.country,
-        rating: ratingById.get(entry.userId) ?? 200,
-        totalXp: entry.totalXp,
-        monthlyXp: entry.monthlyXp,
+        rating: ratingById.get(entry.playerId) ?? 200,
+        xp: entry.xp,
         suspended: status ? isSuspendedAt(status, now) : false,
         premium: status ? isPremiumAt(status, now) : false,
       }
@@ -256,19 +258,16 @@ const boardView = (
   entry: (entry: LeaderboardEntryResponse, rank: number) => LeaderboardEntryView,
 ): TopicLeaderboardView => ({
   entries: {
-    content: board.page.entries.map((item, index) => entry(item, board.page.page * board.page.size + index + 1)),
-    page: board.page.page,
-    size: board.page.size,
-    totalElements: board.page.totalElements,
-    totalPages: board.page.totalPages,
-    first: board.page.page === 0,
-    last: board.page.page + 1 >= board.page.totalPages,
+    ...board.page,
+    content: board.page.content.map((item, index) =>
+      entry(item, board.page.pageNumber * board.page.pageSize + index + 1),
+    ),
   },
   me: board.me ? entry(board.me.entry, board.me.rank) : null,
 })
 
 const boardEntries = (board: TopicBoardResponse | undefined) =>
-  board ? [...board.page.entries, ...(board.me ? [board.me.entry] : [])] : []
+  board ? [...board.page.content, ...(board.me ? [board.me.entry] : [])] : []
 
 /** Classement de la Fiche sujet (depuis toujours, monde, dix premiers). */
 export function useTopicLeaderboard(topicId: string | undefined) {

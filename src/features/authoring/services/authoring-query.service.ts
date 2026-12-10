@@ -1,8 +1,9 @@
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
 import { segment } from '../../../core/http.js'
-import type { PageResponse } from '../../../core/types/common.js'
+import type { SearchResponse } from '../../../core/types/common.js'
 import type { TopicCardView } from '../../topics/types.js'
-import type { QuestionEditorView, ReportDetail, ReportedQuestionResponse } from '../types.js'
+import { editorQuestionOf } from '../authoring.js'
+import type { EditorQuestionResponse, QuestionEditorView, ReportDetail, ReportedQuestionResponse } from '../types.js'
 
 /** Lectures de l'atelier hors catalogue, non vivantes. */
 
@@ -11,8 +12,8 @@ export async function getTopicsNamed(
   http: HttpClient,
   query: string,
   signal?: AbortSignalLike,
-): Promise<PageResponse<TopicCardView>> {
-  return http.get<PageResponse<TopicCardView>>('/api/topics', { query: { q: query, page: 0, size: 20 }, signal })
+): Promise<SearchResponse<TopicCardView>> {
+  return http.get<SearchResponse<TopicCardView>>('/api/topics', { query: { q: query, page: 0, size: 20 }, signal })
 }
 
 /** Les questions de l'atelier : toutes pour un gestionnaire, les siennes pour un rédacteur (recherche dans l'app). */
@@ -21,7 +22,8 @@ export async function getAllQuestions(
   topicId: string,
   signal?: AbortSignalLike,
 ): Promise<QuestionEditorView[]> {
-  return http.get<QuestionEditorView[]>(`/api/topics/${segment(topicId)}/questions`, { signal })
+  const questions = await http.get<EditorQuestionResponse[]>(`/api/topics/${segment(topicId)}/questions`, { signal })
+  return questions.map(editorQuestionOf)
 }
 
 /** Questions signalées du sujet (créateur et administrateurs) ; chaque fil se suit ensuite par sa requête. */

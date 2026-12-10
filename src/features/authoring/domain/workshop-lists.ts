@@ -21,34 +21,13 @@ type QuestionReportThreadEvent = QueryEventOf<'question-report-thread'>
 type OwnerReport = QuestionReportThreadResponse['reports'][number]
 type ReportedPayload = Extract<QuestionReportThreadEvent, { type: 'QuestionReportedEvent' }>['payload']
 
-const byKey = (entries: Record<string, string> | null | undefined) =>
-  Object.entries(entries ?? {})
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([choice, text]) => ({ choice, text }))
-
-/** Le signalement tel que l'équipe le voit, comme `QuestionReportResponse.of` côté serveur : sans le signalant. */
+/** Le signalement tel que l'équipe le voit, comme `TeamQuestionReport` côté serveur : sans le signalant. */
 const reportOf = (event: ReportedPayload): OwnerReport => ({
   reportId: event.reportId,
   reasons: [...event.reasons].sort(),
   comment: event.comment ?? null,
-  language: event.language ?? null,
-  snapshot: event.snapshot
-    ? {
-        questionText: event.snapshot.questionText ?? null,
-        imageUrl: event.snapshot.imageUrl ?? null,
-        answers: byKey(event.snapshot.answers),
-        translations: Object.entries(event.snapshot.translations ?? {})
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([language, content]) => ({
-            language: language as 'fr' | 'en',
-            text: content.text,
-            answers: byKey(content.answers),
-          })),
-        correctAnswer: event.snapshot.correctAnswer ?? null,
-        language: event.snapshot.language ?? null,
-        source: event.snapshot.source ?? null,
-      }
-    : null,
+  language: event.language,
+  snapshot: event.snapshot,
   status: 'OPEN',
   createdAt: event.reportedAt,
   reviewedAt: null,
@@ -64,7 +43,10 @@ export function onQuestionReportThreadEvent(
     if (thread.reports.some((report) => report.reportId === event.payload.reportId)) return thread
     return { ...thread, reports: [reportOf(event.payload), ...thread.reports] }
   }
-  const { reportId, status, reviewedAt, note } = event.payload
+  const { reportId, note } = event.payload
+  const resolved = event.type === 'QuestionReportResolvedEvent'
+  const status = resolved ? 'RESOLVED' : 'DISMISSED'
+  const reviewedAt = resolved ? event.payload.resolvedAt : event.payload.dismissedAt
   return {
     ...thread,
     reports: thread.reports.map((report) =>

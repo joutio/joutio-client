@@ -14,13 +14,21 @@ export interface ApiError {
   context?: Record<string, unknown>
 }
 
-/** Page Spring du BFF (`PageResponse`). */
-export interface PageResponse<T> {
+/** Tri appliqué à une page (`SortResponse` du SDK). */
+export interface SortResponse {
+  property: string
+  direction: 'ASC' | 'DESC'
+}
+
+/** Page d'une recherche du BFF (`SearchResponse` du SDK) ; `pageNumber` part de zéro. */
+export interface SearchResponse<T> {
   content: T[]
-  page: number
-  size: number
+  pageNumber: number
+  pageSize: number
   totalElements: number
   totalPages: number
+  sorts: SortResponse[]
   first: boolean
   last: boolean
+  empty: boolean
 }

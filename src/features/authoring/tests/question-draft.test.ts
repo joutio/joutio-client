@@ -43,14 +43,14 @@ describe('question image description', () => {
     expect(draft.alt.fr).toBe('La tour Eiffel')
     expect(buildQuestionPlan(saved, draft)).toEqual([])
     expect(buildQuestionPlan(saved, { ...draft, alt: { fr: 'Le Louvre', en: '' } })).toEqual([
-      { kind: 'imageAlt', language: 'fr', imageAlt: 'Le Louvre' },
+      { kind: 'content', content: { ...saved.contents[0], imageAlt: 'Le Louvre' } },
     ])
   })
 
   it('is cleared with the image', () => {
     const draft = { ...draftFromQuestion(saved), imageUrl: undefined }
     expect(buildQuestionPlan(saved, draft)).toEqual([
-      { kind: 'imageAlt', language: 'fr', imageAlt: null },
+      { kind: 'content', content: { ...saved.contents[0], imageAlt: null } },
       { kind: 'imageUrl', imageUrl: null },
     ])
   })

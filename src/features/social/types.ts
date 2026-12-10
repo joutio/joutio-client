@@ -8,11 +8,3 @@ export interface ContactsList {
   userId: string | undefined
   direction: ContactDirection
 }
-
-/** `GET /api/profiles/{id}/following|followers` (player) : une page d'ids. */
-export interface FollowPage {
-  userIds: string[]
-  page: number
-  size: number
-  total: number
-}

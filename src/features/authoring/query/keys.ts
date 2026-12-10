@@ -1,5 +1,5 @@
 import { typed } from '../../../core/query/keys.js'
-import type { PageResponse } from '../../../core/types/common.js'
+import type { SearchResponse } from '../../../core/types/common.js'
 import type { TopicCardView } from '../../topics/types.js'
 import type { QuestionEditorView, ReportDetail, ReportedQuestionResponse } from '../types.js'
 
@@ -7,7 +7,7 @@ import type { QuestionEditorView, ReportDetail, ReportedQuestionResponse } from 
 export const authoringKeys = {
   root: ['authoring'] as const,
   /** Sujets publiés au nom proche (avertissement de doublon de « Nouveau sujet »). */
-  named: (query: string) => typed<PageResponse<TopicCardView>>()(['authoring', 'named', query]),
+  named: (query: string) => typed<SearchResponse<TopicCardView>>()(['authoring', 'named', query]),
   questions: (topicId: string | undefined) => typed<QuestionEditorView[]>()(['authoring', 'questions', topicId]),
   /** Questions signalées d'un sujet (`/api/topics/{id}/reported-questions`), lues à l'ouverture de la file. */
   reportedQuestions: (topicId: string | undefined, userId: string | undefined) =>

@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
+import type { QueryPayload } from '../core/catalog/catalog.js'
 import { queryEntryKey, selectQueryPayload, type QueryEntry } from '../core/catalog/use-joutio-query.js'
 
 /** Pose la valeur d'une ressource du catalogue en cache, comme après sa lecture. */
@@ -13,8 +14,7 @@ export function visibleResource<Payload>(client: QueryClient, name: string, key:
 }
 
 /** Un suivi de test de `followerId` vers `followedId`. */
-export const follow = (followerId: string, followedId: string, followed = true) => ({
-  followId: `${followerId}:${followedId}`,
+export const follow = (followerId: string, followedId: string, followed = true): QueryPayload<'player-follow'> => ({
   followerId,
   followedId,
   followed,
@@ -23,8 +23,7 @@ export const follow = (followerId: string, followedId: string, followed = true) 
 })
 
 /** Un blocage de test de `blockerId` vers `blockedId`. */
-export const block = (blockerId: string, blockedId: string, blocked = true) => ({
-  blockId: `${blockerId}:${blockedId}`,
+export const block = (blockerId: string, blockedId: string, blocked = true): QueryPayload<'player-block'> => ({
   blockerId,
   blockedId,
   blocked,
@@ -33,8 +32,8 @@ export const block = (blockerId: string, blockedId: string, blocked = true) => (
 })
 
 /** Un profil public de test. */
-export const publicProfile = (userId: string, pseudonym: string) => ({
-  userId,
+export const publicProfile = (playerId: string, pseudonym: string): QueryPayload<'profile'> => ({
+  playerId,
   pseudonym,
   avatarOptions: null,
   country: null,

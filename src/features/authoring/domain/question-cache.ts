@@ -1,5 +1,11 @@
-import type { QuestionEditorView } from '../types.js'
+import type { QuestionContent, QuestionEditorView } from '../types.js'
 import type { QuestionOperation } from './question-draft.js'
+
+/** Le contenu d'une langue remplacé, ou ajouté s'il manque (`Question.apply` de theme). */
+const withContent = (contents: readonly QuestionContent[], content: QuestionContent) => [
+  ...contents.filter((item) => item.language !== content.language),
+  content,
+]
 
 /**
  * Applique exactement les champs envoyés à une question en cache (création comprise, datée de `now`) ; modifier une
@@ -26,35 +32,19 @@ export function applyQuestionOperations(
         createdAt: now,
         updatedAt: null,
       }
-    } else if (question) {
-      if (operation.kind === 'imageUrl') question = { ...question, imageUrl: operation.imageUrl }
-      else if (operation.kind === 'correctAnswer') question = { ...question, correctAnswer: operation.correctAnswer }
-      else if (operation.kind === 'translation')
-        question = {
-          ...question,
-          contents: [
-            ...question.contents.filter((content) => content.language !== operation.language),
-            {
-              language: operation.language,
-              text: operation.text,
-              answers: operation.answers,
-              imageAlt: operation.imageAlt,
-            },
-          ],
-        }
-      else
-        question = {
-          ...question,
-          contents: question.contents.map((content) =>
-            content.language !== operation.language
-              ? content
-              : operation.kind === 'text'
-                ? { ...content, text: operation.text }
-                : operation.kind === 'imageAlt'
-                  ? { ...content, imageAlt: operation.imageAlt }
-                  : { ...content, answers: operation.answers },
-          ),
-        }
+      continue
+    }
+    if (!question) continue
+    switch (operation.kind) {
+      case 'content':
+        question = { ...question, contents: withContent(question.contents, operation.content) }
+        break
+      case 'correctAnswer':
+        question = { ...question, correctAnswer: operation.correctAnswer }
+        break
+      case 'imageUrl':
+        question = { ...question, imageUrl: operation.imageUrl }
+        break
     }
   }
   return question

@@ -31,6 +31,8 @@ describe('composeGameResult', () => {
       {
         reward: undefined,
         opponentReward: undefined,
+        duel: undefined,
+        topicProgress: undefined,
         topic: undefined,
         opponent: undefined,
         opponentStatus: undefined,
@@ -47,7 +49,15 @@ describe('composeGameResult', () => {
   it('flags a deleted opponent of a human duel', () => {
     const view = composeGameResult(
       { ...result, botGame: false, botDifficulty: null, opponentId: 'u2' },
-      { reward: undefined, opponentReward: undefined, topic: undefined, opponent: null, opponentStatus: undefined },
+      {
+        reward: undefined,
+        opponentReward: undefined,
+        duel: undefined,
+        topicProgress: undefined,
+        topic: undefined,
+        opponent: null,
+        opponentStatus: undefined,
+      },
       0,
     )
     expect(view.opponentDeleted).toBe(true)

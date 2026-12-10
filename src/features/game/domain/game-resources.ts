@@ -2,11 +2,12 @@ import type { QueryEventOf, QueryPayload } from '../../../core/catalog/catalog.j
 import { badgeViewOf } from '../../profile/domain/badges.js'
 import type { UserStatusResponse } from '../../profile/domain/player-resources.js'
 import { isPremiumAt, isSuspendedAt } from '../../profile/domain/player-resources.js'
+import type { DuelProgressResponse } from '../../profile/domain/progression-resource.js'
 import type { ProfileResponse } from '../../profile/domain/profile-resource.js'
 import { masteryOf } from '../../topics/domain/mastery.js'
-import { topicRefOf, type TopicResponse } from '../../topics/domain/topic-resource.js'
+import { topicRefOf, type TopicProgressResponse, type TopicResponse } from '../../topics/domain/topic-resource.js'
 import type { ActiveGameView, GameResult, GameResultView } from '../types.js'
-import type { GameResponse } from './game-response.js'
+import { isBotGame, opponentOf, type GameResponse } from './game-response.js'
 
 /**
  * Ce qu'une partie a rapporté à l'un de ses joueurs (`game-reward`, progression) : XP, Elo après la partie, badges ;
@@ -33,16 +34,16 @@ export function composeActiveGame(
   return {
     gameId: game.gameId,
     topic: topicRefOf(game.topicId, topic),
-    opponent: game.opponent === 'BOT' || !opponent ? null : playerRef(opponent, status, now),
-    opponentType: game.opponent,
+    opponent: isBotGame(game) || !opponent ? null : playerRef(opponent, status, now),
+    opponentType: isBotGame(game) ? 'BOT' : 'HUMAN',
     createdAt: game.createdAt,
   }
 }
 
 /** L'adversaire humain de `playerId` dans la partie ; `null` contre le bot. */
 export function humanOpponentOf(game: GameResponse, playerId: string): string | null {
-  if (game.opponent === 'BOT') return null
-  return playerId === game.player1Id ? game.player2Id : game.player1Id
+  if (isBotGame(game)) return null
+  return opponentOf(game, playerId)?.playerId ?? null
 }
 
 /** Ce que le résultat lit autour de la partie : récompense, sujet et adversaire, `undefined` tant que non lus. */
@@ -50,6 +51,10 @@ export interface GameResultParts {
   readonly reward: GameRewardResponse | null | undefined
   /** La récompense de l'adversaire humain dans la même partie (son Elo après le duel). */
   readonly opponentReward: GameRewardResponse | null | undefined
+  /** L'Elo du joueur (`duel-progress`) : pic et duels classés. */
+  readonly duel: DuelProgressResponse | null | undefined
+  /** L'XP du joueur dans le sujet de la partie (`topic-progress`). */
+  readonly topicProgress: TopicProgressResponse | null | undefined
   readonly topic: TopicResponse | null | undefined
   readonly opponent: ProfileResponse | null | undefined
   readonly opponentStatus: UserStatusResponse | null | undefined
@@ -61,11 +66,11 @@ export interface GameResultParts {
  * celui du départ.
  */
 export function composeGameResult(result: GameResult, parts: GameResultParts, now: number): GameResultView {
-  const { reward, opponentReward } = parts
-  const eloDelta = reward?.eloDelta ?? 0
-  const opponentEloDelta = opponentReward?.eloDelta ?? 0
+  const { reward, opponentReward, duel } = parts
+  const eloDelta = reward?.ratingChange ?? 0
+  const opponentEloDelta = opponentReward?.ratingChange ?? 0
   const rating = reward?.rating ?? Math.max(0, (result.rating ?? 0) + eloDelta)
-  const topicXp = reward?.topicXp ?? 0
+  const topicXp = parts.topicProgress?.xp ?? 0
   const mastery = masteryOf(topicXp)
   return {
     myScore: result.myScore,
@@ -81,8 +86,8 @@ export function composeGameResult(result: GameResult, parts: GameResultParts, no
     reward: reward ? { xp: reward.xp, victoryBonus: reward.victoryBonus } : null,
     progression: {
       rating,
-      peakRating: reward?.peakRating ?? rating,
-      ratedGames: reward?.ratedGames ?? 0,
+      peakRating: Math.max(duel?.peakRating ?? 0, rating),
+      ratedGames: duel?.ratedGames ?? 0,
     },
     topicMastery: {
       xp: topicXp,
@@ -120,7 +125,7 @@ export function composeGameResult(result: GameResult, parts: GameResultParts, no
 }
 
 const playerRef = (profile: ProfileResponse, status: UserStatusResponse | null | undefined, now: number) => ({
-  userId: profile.userId,
+  userId: profile.playerId,
   pseudonym: profile.pseudonym,
   avatarOptions: profile.avatarOptions,
   suspended: status ? isSuspendedAt(status, now) : false,

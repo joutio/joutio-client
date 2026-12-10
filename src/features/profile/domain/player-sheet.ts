@@ -1,3 +1,4 @@
+import { titleKeyOf } from './profile-resource.js'
 import { countsOf, type PlayerPopularityResponse } from '../../social/domain/player-popularity-resource.js'
 import type { Relation } from '../../social/domain/relation-resource.js'
 import type { PlayerProfileView } from '../types.js'
@@ -31,19 +32,19 @@ export interface PlayerParts {
 export function composePlayer(parts: PlayerParts, viewerId: string | undefined, now: number): PlayerProfileView {
   const { profile, progression, popularity, status, presence, relation } = parts
   const counts = countsOf(popularity)
-  const bot = profile.userId === SYSTEM_USER_ID
+  const bot = profile.playerId === SYSTEM_USER_ID
   return {
-    userId: profile.userId,
+    userId: profile.playerId,
     pseudonym: profile.pseudonym,
     bio: bot ? null : profile.bio,
     country: bot ? null : profile.country,
     avatarOptions: profile.avatarOptions,
     bannerUrl: bot ? null : profile.bannerUrl,
-    equippedTitle: bot ? null : profile.equippedTitle,
-    isMe: profile.userId === viewerId,
+    equippedTitle: bot ? null : titleKeyOf(profile.equippedTitle),
+    isMe: profile.playerId === viewerId,
     following: relation?.following ?? false,
     presence:
-      bot || !presence ? null : { userId: presence.userId, status: presence.status, lastSeenAt: presence.lastSeenAt },
+      bot || !presence ? null : { userId: presence.playerId, status: presence.status, lastSeenAt: presence.lastSeenAt },
     progression: bot
       ? { rating: progression.rating, peakRating: progression.peakRating, ratedGames: 0 }
       : { rating: progression.rating, peakRating: progression.peakRating, ratedGames: progression.ratedGames },
@@ -54,8 +55,7 @@ export function composePlayer(parts: PlayerParts, viewerId: string | undefined, 
           losses: 0,
           draws: 0,
           bestScore: 0,
-          currentWinStreak: 0,
-          bestWinStreak: 0,
+          winStreak: { current: 0, best: 0 },
         })
       : duelStatsOf(progression),
     followersCount: bot ? 0 : counts.followers,

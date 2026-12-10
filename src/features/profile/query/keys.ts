@@ -1,6 +1,6 @@
 import { typed } from '../../../core/query/keys.js'
 import type { InfiniteData } from '@tanstack/react-query'
-import type { PageResponse } from '../../../core/types/common.js'
+import type { SearchResponse } from '../../../core/types/common.js'
 import type {
   ActivityView,
   BadgeCollectionView,
@@ -22,7 +22,7 @@ export const profileKeys = {
   /** Toutes les listes d'historique d'un joueur (préfixe). */
   histories: (userId: string | undefined) => ['profiles', userId, 'games'] as const,
   history: (userId: string | undefined, filters: HistoryFilters) =>
-    typed<InfiniteData<PageResponse<PlayerGameEntry>, number>>()(['profiles', userId, 'games', filters]),
+    typed<InfiniteData<SearchResponse<PlayerGameEntry>, number>>()(['profiles', userId, 'games', filters]),
   headToHead: (userId: string | undefined, against: string) =>
     typed<HeadToHeadView>()(['profiles', userId, 'head-to-head', against]),
 }

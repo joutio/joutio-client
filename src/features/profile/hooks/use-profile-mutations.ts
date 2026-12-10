@@ -1,2 +1,9 @@
-/** Les écritures du profil passent par `useEditProfile` (`edit-profile`, feature me). */
-export { useEditProfile } from '../../me/hooks/use-me-mutations.js'
+/** Les écritures du profil passent par la feature me : une commande par champ (`update-*`). */
+export {
+  useUpdateAvatar,
+  useUpdateBanner,
+  useUpdateBio,
+  useUpdateCountry,
+  useUpdateEquippedTitle,
+  useUpdatePseudonym,
+} from '../../me/hooks/use-me-mutations.js'

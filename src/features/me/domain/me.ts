@@ -1,3 +1,4 @@
+import { titleKeyOf } from '../../profile/domain/profile-resource.js'
 import { defaultPlanLimits } from '../../premium/domain/plan.js'
 import { badgeViewOf } from '../../profile/domain/badges.js'
 import type { ProfileResponse } from '../../profile/domain/profile-resource.js'
@@ -39,14 +40,14 @@ export function composeMe(parts: MeParts, now: number): MeView {
   const counts = countsOf(popularity)
   const premium = isPremiumActive(account, now)
   return {
-    userId: profile.userId,
+    userId: profile.playerId,
     email: account.email,
     pseudonym: profile.pseudonym,
     bio: profile.bio,
     country: profile.country,
     avatarOptions: profile.avatarOptions,
     bannerUrl: profile.bannerUrl,
-    equippedTitle: profile.equippedTitle,
+    equippedTitle: titleKeyOf(profile.equippedTitle),
     followingCount: counts.following,
     followersCount: counts.followers,
     rewards: rewards.rewards.map((reward) => reward.code),

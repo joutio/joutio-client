@@ -1,25 +1,26 @@
 import type { MatchmakingEvent, MatchmakingResponse } from '../domain/matchmaking-resource.js'
-import type { RoomEvent, RoomResponse } from '../domain/room-resource.js'
+import type { RoomEvent, RoomParticipantResponse, RoomResponse } from '../domain/room-resource.js'
+
+/** Un joueur de la salle, absent et sans relance en cours. */
+export const participant = (
+  playerId: string,
+  role: RoomParticipantResponse['role'],
+  overrides: Partial<RoomParticipantResponse> = {},
+): RoomParticipantResponse => ({ playerId, role, present: false, remindableAt: null, ...overrides })
 
 /** Un défi de `bob` à `me`, en attente de réponse. */
 export const room = (overrides: Partial<RoomResponse> = {}): RoomResponse => ({
   roomId: 'r1',
   topicId: 't1',
   origin: 'CHALLENGE',
+  botDifficulty: null,
   status: 'INVITED',
-  vsBot: false,
-  initiatorId: 'bob',
-  opponentId: 'me',
-  participantId: null,
-  initiatorPresent: false,
-  participantPresent: false,
+  participants: [participant('bob', 'INITIATOR'), participant('me', 'INVITEE')],
   gameId: null,
   sourceGameId: null,
   createdAt: '2026-11-24T10:00:00Z',
   expiresAt: '2026-11-24T11:00:00Z',
   remindableAt: null,
-  presenceRemindedBy: null,
-  presenceRemindableAt: null,
   failureReason: null,
   updatedAt: '2026-11-24T10:00:00Z',
   version: 1,
@@ -42,7 +43,6 @@ export const ticket = (overrides: Partial<MatchmakingResponse> = {}): Matchmakin
   languages: ['fr'],
   opponentId: null,
   roomId: null,
-  vsBot: false,
   status: 'SEARCHING',
   createdAt: '2026-11-24T10:00:00Z',
   deadlineAt: '2026-11-24T10:00:30Z',

@@ -6,12 +6,12 @@ import {
   type SkipToken,
 } from '@tanstack/react-query'
 import type { AbortSignalLike } from '../http.js'
-import type { PageResponse } from '../types/common.js'
+import type { SearchResponse } from '../types/common.js'
 
-/** Page suivante d'une page Spring (`last`, `page`), `undefined` après la dernière. */
-export const nextPage = <TPage extends Pick<PageResponse<unknown>, 'last' | 'page'>>(
+/** Page suivante d'une recherche (`last`, `pageNumber`), `undefined` après la dernière. */
+export const nextPage = <TPage extends Pick<SearchResponse<unknown>, 'last' | 'pageNumber'>>(
   last: TPage,
-): number | undefined => (last.last ? undefined : last.page + 1)
+): number | undefined => (last.last ? undefined : last.pageNumber + 1)
 
 /** Pages gardées en mémoire par une liste infinie : au-delà, les plus anciennes sont relues au besoin. */
 export const MAX_PAGES = 10
@@ -19,10 +19,10 @@ export const MAX_PAGES = 10
 /**
  * Lecture d'une liste paginée Spring, à étaler dans `infiniteQueryOptions` : page 0 d'abord, page suivante par
  * `nextPage`, `MAX_PAGES` en mémoire. `fetch` absent (identifiant manquant) : `skipToken`. La fonction de lecture est
- * typée ici, pas déduite du rappel de pagination : `data.pages` reste un `TPage[]` (`PageResponse<T>[]`), même avec
+ * typée ici, pas déduite du rappel de pagination : `data.pages` reste un `TPage[]` (`SearchResponse<T>[]`), même avec
  * `skipToken`.
  */
-export function pageQuery<TPage extends Pick<PageResponse<unknown>, 'last' | 'page'>>(
+export function pageQuery<TPage extends Pick<SearchResponse<unknown>, 'last' | 'pageNumber'>>(
   fetch: ((page: number, signal: AbortSignalLike) => Promise<TPage>) | undefined,
 ): PageQuery<TPage> {
   return {

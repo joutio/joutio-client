@@ -1,49 +1,69 @@
-import type { GameEvent, GameResponse, GameRoundResponse } from '../domain/game-response.js'
+import type {
+  GameEvent,
+  GameParticipantResponse,
+  GameResponse,
+  GameRoundResponse,
+  ParticipantId,
+  RoundAnswerResponse,
+} from '../domain/game-response.js'
 
 const ROUND_NAMES = ['ROUND_1', 'ROUND_2', 'ROUND_3', 'ROUND_4', 'ROUND_5', 'ROUND_6', 'ROUND_7'] as const
 
-/** Une manche créée, question en français, bonne réponse B. */
+/** Une manche créée, question en français, bonne réponse B, sans réponse. */
 export const round = (index: number): GameRoundResponse => ({
   round: ROUND_NAMES[index]!,
   questionId: `q${index + 1}`,
-  questionText: `Question ${index + 1}`,
   correctAnswer: 'B',
-  player1Choice: null,
-  player1Points: 0,
-  player1TimeMs: null,
-  player2Choice: null,
-  player2Points: 0,
-  player2TimeMs: null,
+  translations: { fr: { text: `Question ${index + 1}`, answers: { A: 'a', B: 'b', C: 'c', D: 'd' } } },
+  imageUrl: null,
+  difficulty: 'EASY',
   status: 'CREATED',
+  answers: [],
   shownAt: null,
   revealAt: null,
   revealedAt: null,
   answerDeadlineAt: null,
   closedAt: null,
   nextRoundAt: null,
-  answers: { A: 'a', B: 'b', C: 'c', D: 'd' },
-  translations: {},
-  imageUrl: null,
-  imageAlt: null,
-  difficulty: 'EASY',
 })
+
+/** La réponse du joueur `participantId` à une manche. */
+export const answer = (
+  participantId: ParticipantId,
+  choice: RoundAnswerResponse['choice'],
+  points = 0,
+  timeMs = 0,
+): RoundAnswerResponse => ({ participantId, choice, points, timeMs })
+
+/** Un joueur de la partie, humain, score nul. */
+export const participant = (
+  participantId: ParticipantId,
+  playerId: string,
+  overrides: Partial<GameParticipantResponse> = {},
+): GameParticipantResponse => ({
+  participantId,
+  playerId,
+  name: playerId,
+  type: 'HUMAN',
+  progress: null,
+  score: 0,
+  ...overrides,
+})
+
+/** Les deux joueurs u1 (Ada, Elo 1000) et u2 (Alan, Elo 1100), avec leurs scores. */
+export const players = (player1Score = 0, player2Score = 0): GameParticipantResponse[] => [
+  participant('PLAYER_1', 'u1', { name: 'Ada', progress: 1000, score: player1Score }),
+  participant('PLAYER_2', 'u2', { name: 'Alan', progress: 1100, score: player2Score }),
+]
 
 /** Une partie créée entre u1 et u2, sept manches, à la version 0. */
 export const createdGame = (overrides: Partial<GameResponse> = {}): GameResponse => ({
   gameId: 'g1',
   version: 0,
   topicId: 't1',
-  player1Id: 'u1',
-  player1Name: 'Ada',
-  player2Id: 'u2',
-  player2Name: 'Alan',
-  opponent: 'HUMAN',
+  participants: players(),
   botDifficulty: null,
-  player1Progress: { rating: 1000 },
-  player2Progress: { rating: 1100 },
   status: 'IN_PROGRESS',
-  player1Score: 0,
-  player2Score: 0,
   winnerId: null,
   forfeiterId: null,
   cancelReason: null,

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { QueryEventOf } from '../../../core/catalog/catalog.js'
 import type { TopicResponse } from '../../topics/domain/topic-resource.js'
-import { questionPatchOf } from '../domain/question-patch.js'
-import { applyTopicEdit, topicEdit } from '../domain/topic-edit.js'
+import { contentsOf } from '../authoring.js'
+import { applyQuestionOperations } from '../domain/question-cache.js'
+import { withTopicDescription, withTopicMedia, withTopicName, withTopicTitles } from '../domain/topic-edit.js'
 import {
   onQuestionReportThreadEvent,
   reportedQuestionOf,
@@ -27,21 +28,21 @@ const topic: TopicResponse = {
   updatedBy: 'u1',
   createdAt: '2026-12-01T10:00:00Z',
   updatedAt: '2026-12-01T10:00:00Z',
-  members: { u1: 'CREATOR' },
+  team: { u1: 'CREATOR' },
   version: 3,
 }
 
-describe('applyTopicEdit', () => {
-  it('changes only the given fields, as theme does', () => {
-    const next = applyTopicEdit(
-      topic,
-      topicEdit('t1', { names: { en: 'History' }, descriptions: { en: '' }, pictogramUrl: '', bannerUrl: 'https://b' }),
-    )
-    expect(next.names).toEqual({ fr: 'Histoire', en: 'History' })
-    expect(next.descriptions).toEqual({ fr: 'Ancienne' })
-    expect(next.pictogramUrl).toBeNull()
-    expect(next.bannerUrl).toBe('https://b')
-    expect(next.imageUrl).toBe('https://i/1.webp')
+describe('topic edits', () => {
+  it('changes only the field of each command, as theme does', () => {
+    expect(withTopicName(topic, 'en', 'History').names).toEqual({ fr: 'Histoire', en: 'History' })
+    expect(withTopicDescription(topic, 'en', '').descriptions).toEqual({ fr: 'Ancienne' })
+    expect(withTopicDescription(topic, 'en', null).descriptions).toEqual({ fr: 'Ancienne' })
+    expect(withTopicDescription(topic, 'en', 'Past').descriptions).toEqual({ fr: 'Ancienne', en: 'Past' })
+    expect(withTopicMedia(topic, 'pictogramUrl', '').pictogramUrl).toBeNull()
+    const bannered = withTopicMedia(topic, 'bannerUrl', 'https://b')
+    expect(bannered.bannerUrl).toBe('https://b')
+    expect(bannered.imageUrl).toBe('https://i/1.webp')
+    expect(withTopicTitles(topic, 'fr', { OR: 'Connétable' }).titles).toEqual({ fr: { OR: 'Connétable' } })
   })
 })
 
@@ -55,8 +56,8 @@ describe('onQuestionReportThreadEvent', () => {
     reportId,
     reasons: ['QUESTION' as const],
     comment: null,
-    language: null,
-    snapshot: null,
+    language: 'fr' as const,
+    snapshot: { contents: {}, correctAnswer: 'A' as const, imageUrl: null },
     status,
     createdAt,
     reviewedAt,
@@ -90,31 +91,23 @@ describe('onQuestionReportThreadEvent', () => {
         comment: 'Faux',
         language: 'fr',
         snapshot: {
-          questionText: 'Q ?',
-          imageUrl: null,
-          answers: { B: 'b', A: 'a' },
-          translations: {},
+          contents: { fr: { text: 'Q ?', answers: { A: 'a', B: 'b', C: 'c', D: 'd' } } },
           correctAnswer: 'A',
-          language: 'fr',
-          source: 'PLAYED',
+          imageUrl: null,
         },
         reportedAt: '2026-12-01T12:00:00Z',
       }),
     )
     expect(reported.reports[0]).toMatchObject({ reportId: 'r3', status: 'OPEN', reasons: ['ANSWERS', 'IMAGE'] })
-    expect(reported.reports[0]?.snapshot?.answers).toEqual([
-      { choice: 'A', text: 'a' },
-      { choice: 'B', text: 'b' },
-    ])
+    expect(reported.reports[0]?.snapshot.contents.fr?.text).toBe('Q ?')
     expect(JSON.stringify(reported)).not.toContain('secret')
     const reviewed = onQuestionReportThreadEvent(
       thread,
-      event('QuestionReportReviewedEvent', {
+      event('QuestionReportDismissedEvent', {
         reportId: 'r2',
-        status: 'DISMISSED',
-        reviewedAt: 'x',
         note: null,
-        openReports: 0,
+        dismissedBy: 'u1',
+        dismissedAt: 'x',
       }),
     )
     expect(reviewed.reports[0]).toMatchObject({ status: 'DISMISSED', reviewedAt: 'x' })
@@ -131,19 +124,39 @@ describe('onQuestionReportThreadEvent', () => {
   })
 })
 
-describe('questionPatchOf', () => {
-  it('folds the operations into one patch, a cleared image going as an empty string', () => {
-    expect(
-      questionPatchOf([
-        { kind: 'text', language: 'fr', text: 'Ville ?' },
-        { kind: 'answers', language: 'fr', answers: [{ choice: 'A', text: 'Paris' }] },
-        { kind: 'imageUrl', imageUrl: null },
-      ]),
-    ).toEqual({
-      contents: { fr: { text: 'Ville ?', answers: { A: 'Paris' }, imageAlt: null } },
-      correctAnswer: null,
-      imageUrl: '',
+describe('question contents', () => {
+  const question = {
+    questionId: 'q1',
+    contents: [{ language: 'fr', text: 'Ville ?', answers: [], imageAlt: null }],
+    correctAnswer: 'A',
+    imageUrl: 'https://i/q.webp',
+  } as unknown as QuestionEditorView
+
+  it('lists the served contents, French first, answers in the order of the choices', () => {
+    const contents = contentsOf({
+      en: { text: 'City?', answers: { B: 'b', A: 'a', C: 'c', D: 'd' } },
+      fr: { text: 'Ville ?', answers: { A: 'a', B: 'b', C: 'c', D: 'd' }, imageAlt: 'Une ville' },
     })
-    expect(questionPatchOf([])).toBeNull()
+    expect(contents.map((content) => content.language)).toEqual(['fr', 'en'])
+    expect(contents[1]?.answers.map((answer) => answer.choice)).toEqual(['A', 'B', 'C', 'D'])
+    expect(contents[0]?.imageAlt).toBe('Une ville')
+    expect(contents[1]?.imageAlt).toBeNull()
+  })
+
+  it('replaces the content of a language, or adds it, and clears the image', () => {
+    const english = { language: 'en' as const, text: 'City?', answers: [], imageAlt: null }
+    const french = { language: 'fr' as const, text: 'Quelle ville ?', answers: [], imageAlt: null }
+    const next = applyQuestionOperations(
+      question,
+      'q1',
+      [
+        { kind: 'content', content: english },
+        { kind: 'content', content: french },
+        { kind: 'imageUrl', imageUrl: null },
+      ],
+      'now',
+    )
+    expect(next?.contents).toEqual([english, french])
+    expect(next?.imageUrl).toBeNull()
   })
 })

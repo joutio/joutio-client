@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { onGameEvent } from '../domain/game-response.js'
-import { createdGame, event } from './game-fixture.js'
+import { onGameEvent, participantOf } from '../domain/game-response.js'
+import { createdGame, event, players } from './game-fixture.js'
 
 const at = '2026-12-01T10:00:05Z'
 
@@ -11,7 +11,6 @@ describe('onGameEvent', () => {
       event('RoundStartedEvent', 2, {
         gameId: 'g1',
         round: 'ROUND_1',
-        question: {} as never,
         shownAt: at,
         revealAt: '2026-12-01T10:00:07Z',
       }),
@@ -24,7 +23,6 @@ describe('onGameEvent', () => {
         round: 'ROUND_1',
         revealedAt: '2026-12-01T10:00:07Z',
         answerDeadlineAt: '2026-12-01T10:00:18Z',
-        botAnswer: null,
       }),
     )
     expect(answerable.rounds[0]).toMatchObject({ status: 'ANSWERABLE', answerDeadlineAt: '2026-12-01T10:00:18Z' })
@@ -46,14 +44,14 @@ describe('onGameEvent', () => {
         timeMs: 1200,
       }),
     )
-    expect(answered.rounds[1]).toMatchObject({ player2Choice: 'B', player2Points: 17, player2TimeMs: 1200 })
-    expect(answered.player2Score).toBe(17)
-    expect(answered.player1Score).toBe(0)
+    expect(answered.rounds[1]?.answers).toEqual([{ participantId: 'PLAYER_2', choice: 'B', points: 17, timeMs: 1200 }])
+    expect(participantOf(answered, 'PLAYER_2')?.score).toBe(17)
+    expect(participantOf(answered, 'PLAYER_1')?.score).toBe(0)
   })
 
-  it('ends the game with the final scores', () => {
+  it('ends the game, keeping the scores summed from the answers', () => {
     const ended = onGameEvent(
-      createdGame(),
+      createdGame({ participants: players(90, 40) }),
       event('GameEndedEvent', 30, {
         gameId: 'g1',
         winnerId: 'u1',
@@ -73,7 +71,8 @@ describe('onGameEvent', () => {
         endedAt: at,
       }),
     )
-    expect(ended).toMatchObject({ status: 'FINISHED', winnerId: 'u1', player1Score: 90, endedAt: at })
+    expect(ended).toMatchObject({ status: 'FINISHED', winnerId: 'u1', endedAt: at })
+    expect(ended.participants.map((player) => player.score)).toEqual([90, 40])
   })
 
   it('cancels the game with its reason', () => {

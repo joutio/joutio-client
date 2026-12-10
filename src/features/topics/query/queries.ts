@@ -1,3 +1,4 @@
+import { nextPage } from '../../../core/query/pages.js'
 import { infiniteQueryOptions, keepPreviousData, queryOptions, skipToken } from '@tanstack/react-query'
 import type { HttpClient } from '../../../core/http.js'
 import { READ_ON_OPEN } from '../../../core/query/client.js'
@@ -71,7 +72,7 @@ export const topicQueries = {
         ? ({ pageParam, signal }) => getLeaderboardPage(http, topicId, filters, pageParam, signal)
         : skipToken,
       initialPageParam: 0,
-      getNextPageParam: (last) => (last.page.page + 1 >= last.page.totalPages ? undefined : last.page.page + 1),
+      getNextPageParam: (last) => nextPage(last.page),
       maxPages: MAX_PAGES,
       placeholderData: keepPreviousData,
     }),

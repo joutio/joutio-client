@@ -5,17 +5,17 @@ import { SYSTEM_USER_ID } from '../domain/player-resources.js'
 const NOW = Date.parse('2026-11-26T10:00:00Z')
 const parts = (userId: string, overrides: Partial<PlayerParts> = {}): PlayerParts => ({
   profile: {
-    userId,
+    playerId: userId,
     pseudonym: 'Léa',
     avatarOptions: null,
     country: 'FR',
     bio: 'Salut',
     bannerUrl: null,
-    equippedTitle: 't1:OR',
+    equippedTitle: { topicId: 't1', tier: 'OR' },
     version: 3,
   },
   progression: {
-    userId,
+    playerId: userId,
     rating: 640,
     peakRating: 700,
     ratedGames: 12,
@@ -23,11 +23,10 @@ const parts = (userId: string, overrides: Partial<PlayerParts> = {}): PlayerPart
     losses: 4,
     draws: 0,
     bestScore: 900,
-    currentWinStreak: 1,
-    bestWinStreak: 3,
+    winStreak: { current: 1, best: 3 },
     version: 5,
   },
-  popularity: { userId, following: 2, followers: 7, version: 1 },
+  popularity: { playerId: userId, following: 2, followers: 7, version: 1 },
   status: {
     userId,
     status: 'ACTIVE',
@@ -36,7 +35,7 @@ const parts = (userId: string, overrides: Partial<PlayerParts> = {}): PlayerPart
     premiumUntil: '2026-12-01T00:00:00Z',
     version: 2,
   },
-  presence: { userId, status: 'ONLINE', lastSeenAt: null, version: 1 },
+  presence: { playerId: userId, status: 'ONLINE', lastSeenAt: null, version: 1 },
   relation: { following: true, blocked: false, blockedBy: false },
   ...overrides,
 })

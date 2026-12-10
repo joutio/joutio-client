@@ -1,5 +1,5 @@
-import { catalogQuery, catalogResource } from '../../../core/catalog/catalog.js'
-import { onUserStatusEvent } from '../domain/player-resources.js'
+import { catalogQuery } from '../../../core/catalog/catalog.js'
+import { onPresenceEvent, onUserStatusEvent } from '../domain/player-resources.js'
 import { onProfileEvent } from '../domain/profile-resource.js'
 import { onBadgeProgressEvent, onDuelProgressEvent } from '../domain/progression-resource.js'
 import { profileKeys } from './keys.js'
@@ -16,6 +16,6 @@ export const duelProgressQuery = catalogQuery('duel-progress', onDuelProgressEve
   invalidates: (userId) => [{ queryKey: profileKeys.all(userId) }],
 })
 export const badgeProgressQuery = catalogQuery('badge-progress', onBadgeProgressEvent)
-/** Présence, hors event store : valeur entière. */
-export const presenceQuery = catalogResource('presence')
+/** Présence : statut `ONLINE`, `IN_GAME` ou `OFFLINE`, tenu par ses passages de statut. */
+export const presenceQuery = catalogQuery('presence', onPresenceEvent)
 export const userStatusQuery = catalogQuery('user-status', onUserStatusEvent)

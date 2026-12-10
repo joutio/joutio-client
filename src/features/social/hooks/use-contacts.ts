@@ -43,13 +43,13 @@ export function useContactCard(userId: string | undefined, viewerId: string | un
     if (!profile.data) return undefined
     const now = clock()
     return {
-      userId: profile.data.userId,
+      userId: profile.data.playerId,
       pseudonym: profile.data.pseudonym,
       avatarOptions: profile.data.avatarOptions,
       rating: progression.data?.rating ?? 0,
       following: relation.data?.following ?? false,
       presence: presence.data
-        ? { userId: presence.data.userId, status: presence.data.status, lastSeenAt: presence.data.lastSeenAt }
+        ? { userId: presence.data.playerId, status: presence.data.status, lastSeenAt: presence.data.lastSeenAt }
         : null,
       suspended: status.data ? isSuspendedAt(status.data, now) : false,
       premium: status.data ? isPremiumAt(status.data, now) : false,

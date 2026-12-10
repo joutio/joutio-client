@@ -1,5 +1,11 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { optimistic, optimisticPage, useJoutioCommand } from '../../../core/catalog/use-joutio-command.js'
+import {
+  optimistic,
+  optimisticPage,
+  sending,
+  useJoutioCommand,
+  useJoutioSend,
+} from '../../../core/catalog/use-joutio-command.js'
 import {
   queryEntriesKey,
   queryEntryKey,
@@ -14,11 +20,12 @@ import {
   readNotificationCommand,
   notificationInboxQuery,
   notificationQuery,
-  setNotificationPreferenceCommand,
+  disableNotificationCategoryCommand,
+  enableNotificationCategoryCommand,
 } from '../query/catalog.js'
 import { notificationKey } from '../domain/notification-resource.js'
 import { notificationKeys } from '../query/keys.js'
-import type { NotificationResponse } from '../types.js'
+import type { NotificationPreference, NotificationResponse } from '../types.js'
 
 /**
  * Commandes de l'inbox (catalogue) : la pastille et les notifications, ressources vivantes, changent dès l'envoi ; leurs
@@ -124,13 +131,25 @@ export function useRemoveAllNotifications(userId: Viewer) {
   })
 }
 
-/** Active ou coupe une catégorie de notifications, tout de suite dans les préférences affichées. */
+/**
+ * Active (`enable-notification-category`) ou coupe (`disable-notification-category`) une catégorie, tout de suite
+ * dans les préférences affichées.
+ */
 export function useSetNotificationPreference() {
-  return useJoutioCommand(setNotificationPreferenceCommand, {
-    optimistic: ({ category, enabled }) => [
-      optimisticPage(notificationKeys.preferences(), (items) =>
-        items.map((item) => (item.category === category ? { ...item, enabled } : item)),
-      ),
-    ],
-  })
+  return useJoutioSend(
+    ({ category, enabled }: NotificationPreference) =>
+      enabled
+        ? sending(enableNotificationCategoryCommand, { category })
+        : sending(disableNotificationCategoryCommand, { category }),
+    {
+      optimistic: ({ category, enabled }) => [
+        optimisticPage(notificationKeys.preferences(), (preferences) => ({
+          ...preferences,
+          disabled: enabled
+            ? preferences.disabled.filter((disabled) => disabled !== category)
+            : [...preferences.disabled.filter((disabled) => disabled !== category), category],
+        })),
+      ],
+    },
+  )
 }

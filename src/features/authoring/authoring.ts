@@ -1,6 +1,7 @@
 import type { Language } from '../../core/types/common.js'
 import { QUESTION_CHOICES } from './types.js'
 import type {
+  EditorQuestionResponse,
   QuestionContent,
   QuestionEditorView,
   QuestionReportReason,
@@ -16,16 +17,65 @@ import type {
 
 export const todoTotal = (todo: TopicTodo | undefined) => (todo ? todo.pending + todo.reportedQuestions : 0)
 
-/** Le contenu signalé diffère de la question actuelle (texte, réponses ou bonne réponse, dans la langue du signalement). */
-export function snapshotDiffers(question: QuestionEditorView, snapshot: ReportSnapshot | null | undefined): boolean {
-  if (!snapshot?.questionText) return false
-  const content = contentFor(question, (snapshot.language as Language | null) ?? 'fr') ?? contentFor(question, 'fr')
+/** Les réponses d'un contenu servi, dans l'ordre des choix. */
+const answersOf = (answers: Partial<Record<string, string>> | undefined) =>
+  QUESTION_CHOICES.map((choice) => ({ choice, text: answers?.[choice] ?? '' }))
+
+/** Rang d'une langue dans la liste des contenus : le français d'abord. */
+const languageRank = (language: string) => (language === 'fr' ? 0 : 1)
+
+/** Les contenus servis par langue (`QuestionContents`), en liste : le français d'abord. */
+export function contentsOf(
+  contents: Record<string, { text?: string; answers?: Partial<Record<string, string>>; imageAlt?: string | null }>,
+): QuestionContent[] {
+  return Object.entries(contents)
+    .sort(([a], [b]) => languageRank(a) - languageRank(b) || a.localeCompare(b))
+    .map(([language, content]) => ({
+      language: language as Language,
+      text: content.text ?? '',
+      answers: answersOf(content.answers),
+      imageAlt: content.imageAlt ?? null,
+    }))
+}
+
+/** La question de l'atelier telle que l'éditeur la lit. */
+export const editorQuestionOf = (question: EditorQuestionResponse): QuestionEditorView => ({
+  questionId: question.questionId,
+  creatorId: question.creatorId,
+  rejectionReason: question.rejectionReason,
+  contents: contentsOf(question.contents),
+  correctAnswer: question.correctAnswer,
+  imageUrl: question.imageUrl,
+  status: question.status,
+  suspended: question.suspended,
+  archived: question.archived,
+  openReportCount: question.openReportCount,
+  totalReportCount: question.totalReportCount,
+  lastReportedAt: question.lastReportedAt,
+  createdAt: question.createdAt,
+  updatedAt: question.updatedAt,
+})
+
+/**
+ * Le contenu signalé diffère de la question actuelle : texte, réponses ou bonne réponse, dans la langue du signalement
+ * (repli sur le français).
+ */
+export function snapshotDiffers(
+  question: QuestionEditorView,
+  snapshot: ReportSnapshot | null | undefined,
+  language: Language = 'fr',
+): boolean {
+  if (!snapshot) return false
+  const reported = contentsOf(snapshot.contents)
+  const before = reported.find((content) => content.language === language) ?? reported[0]
+  if (!before) return false
+  const content = contentFor(question, before.language) ?? contentFor(question, 'fr')
   if (!content) return true
-  if (content.text !== snapshot.questionText || snapshot.correctAnswer !== question.correctAnswer) return true
+  if (content.text !== before.text || snapshot.correctAnswer !== question.correctAnswer) return true
   return QUESTION_CHOICES.some(
     (choice) =>
       content.answers.find((answer) => answer.choice === choice)?.text !==
-      snapshot.answers.find((answer) => answer.choice === choice)?.text,
+      before.answers.find((answer) => answer.choice === choice)?.text,
   )
 }
 

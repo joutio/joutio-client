@@ -21,47 +21,94 @@ export type TopicFollowEvent = QueryEventOf<'topic-follow'>
 export function onTopicEvent(topic: TopicResponse, event: TopicEvent): TopicResponse | null {
   switch (event.type) {
     case 'TopicCreatedEvent':
-    case 'TopicUnpublishedAfterAccountDeletionEvent':
       return topic
     case 'TopicDeletedEvent':
       return null
-    case 'TopicEditedEvent': {
-      const { details, requestedBy, editedAt } = event.payload
-      return {
-        ...topic,
-        names: details.names,
-        descriptions: details.descriptions,
-        category: details.category,
-        imageUrl: details.imageUrl ?? null,
-        bannerUrl: details.bannerUrl ?? null,
-        pictogramUrl: details.pictogramUrl ?? null,
-        titles: details.titles,
-        official: details.official,
-        updatedBy: requestedBy,
-        updatedAt: editedAt,
-      }
+    case 'TopicNameUpdatedEvent': {
+      const { language, name, updatedBy, updatedAt } = event.payload
+      return { ...topic, names: { ...topic.names, [language]: name }, updatedBy, updatedAt }
     }
-    case 'TopicStatusChangedEvent': {
-      const { status, closed, reason, requestedBy, changedAt } = event.payload
-      return {
-        ...topic,
-        status,
-        closed,
-        closedReason: closed ? (reason ?? null) : null,
-        updatedBy: requestedBy,
-        updatedAt: changedAt,
+    case 'TopicDescriptionUpdatedEvent': {
+      const { language, description, updatedBy, updatedAt } = event.payload
+      const descriptions = { ...topic.descriptions }
+      if (description === null) {
+        delete descriptions[language]
+      } else {
+        descriptions[language] = description
       }
+      return { ...topic, descriptions, updatedBy, updatedAt }
     }
-    case 'TopicMemberSetEvent': {
-      const { userId, role, requestedBy, occurredAt } = event.payload
-      return { ...topic, members: { ...topic.members, [userId]: role }, updatedBy: requestedBy, updatedAt: occurredAt }
+    case 'TopicCategoryUpdatedEvent': {
+      const { category, updatedBy, updatedAt } = event.payload
+      return { ...topic, category, updatedBy, updatedAt }
+    }
+    case 'TopicImageUpdatedEvent': {
+      const { imageUrl, updatedBy, updatedAt } = event.payload
+      return { ...topic, imageUrl, updatedBy, updatedAt }
+    }
+    case 'TopicBannerUpdatedEvent': {
+      const { bannerUrl, updatedBy, updatedAt } = event.payload
+      return { ...topic, bannerUrl, updatedBy, updatedAt }
+    }
+    case 'TopicPictogramUpdatedEvent': {
+      const { pictogramUrl, updatedBy, updatedAt } = event.payload
+      return { ...topic, pictogramUrl, updatedBy, updatedAt }
+    }
+    case 'TopicTitlesUpdatedEvent': {
+      const { language, titles, updatedBy, updatedAt } = event.payload
+      return { ...topic, titles: { ...topic.titles, [language]: titles }, updatedBy, updatedAt }
+    }
+    case 'TopicOfficialUpdatedEvent': {
+      const { official, updatedBy, updatedAt } = event.payload
+      return { ...topic, official, updatedBy, updatedAt }
+    }
+    case 'TopicPublishedEvent': {
+      const { publishedBy, publishedAt } = event.payload
+      return { ...topic, status: 'PUBLISHED', updatedBy: publishedBy, updatedAt: publishedAt }
+    }
+    case 'TopicUnpublishedEvent': {
+      const { unpublishedBy, unpublishedAt } = event.payload
+      return { ...topic, status: 'DRAFT', updatedBy: unpublishedBy, updatedAt: unpublishedAt }
+    }
+    case 'TopicClosedEvent': {
+      const { reason, closedBy, closedAt } = event.payload
+      return { ...topic, status: 'DRAFT', closed: true, closedReason: reason, updatedBy: closedBy, updatedAt: closedAt }
+    }
+    case 'TopicReopenedEvent': {
+      const { reopenedBy, reopenedAt } = event.payload
+      return { ...topic, closed: false, closedReason: null, updatedBy: reopenedBy, updatedAt: reopenedAt }
+    }
+    case 'TopicMemberAddedEvent': {
+      const { memberId, role, addedBy, addedAt } = event.payload
+      return { ...topic, team: { ...topic.team, [memberId]: role }, updatedBy: addedBy, updatedAt: addedAt }
+    }
+    case 'TopicMemberRoleUpdatedEvent': {
+      const { memberId, role, updatedBy, updatedAt } = event.payload
+      return { ...topic, team: { ...topic.team, [memberId]: role }, updatedBy, updatedAt }
     }
     case 'TopicMemberRemovedEvent': {
-      const { userId, requestedBy, occurredAt } = event.payload
-      const members = { ...topic.members }
-      delete members[userId]
-      return { ...topic, members, updatedBy: requestedBy, updatedAt: occurredAt }
+      const { memberId, removedBy, removedAt } = event.payload
+      const team = { ...topic.team }
+      delete team[memberId]
+      return { ...topic, team, updatedBy: removedBy, updatedAt: removedAt }
     }
+  }
+}
+
+/** La progression d'un joueur dans un sujet (`topic-progress`, progression) : XP et duels joués. */
+export type TopicProgressResponse = QueryPayload<'topic-progress'>
+export type TopicProgressEvent = QueryEventOf<'topic-progress'>
+
+/** La progression après `event` : la même application que `TopicProgress.apply` côté serveur. */
+export function onTopicProgressEvent(
+  progress: TopicProgressResponse,
+  event: TopicProgressEvent,
+): TopicProgressResponse {
+  switch (event.type) {
+    case 'TopicXpAwardedEvent':
+      return { ...progress, xp: progress.xp + event.payload.xp, games: progress.games + 1 }
+    case 'MasteryTierReachedEvent':
+      return progress
   }
 }
 
@@ -88,7 +135,7 @@ export const topicFollowKey = (userId: string, topicId: string) => `${userId}:${
 
 /** Le rôle du joueur dans l'équipe du sujet, `null` s'il n'en est pas. */
 export const roleIn = (topic: TopicResponse, userId: string | undefined) =>
-  (userId ? topic.members[userId] : undefined) ?? null
+  (userId ? topic.team[userId] : undefined) ?? null
 
 /** Référence d'un sujet pour une ligne (nom, univers, visuels) : vide tant que sa ressource n'est pas lue. */
 export const topicRefOf = (topicId: string, topic: TopicResponse | null | undefined): TopicRefView => ({

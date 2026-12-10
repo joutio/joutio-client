@@ -9,7 +9,7 @@ import type { BadgeProgressResponse, DuelProgressResponse } from '../../profile/
 import type { PlayerPopularityResponse } from '../../social/domain/player-popularity-resource.js'
 import type { AccountResponse, ProfileSettingsResponse, RewardsResponse } from '../domain/account-resource.js'
 import { useMe, usePseudonymAvailability } from '../hooks/use-me.js'
-import { useEditProfile, useEditSettings } from '../hooks/use-me-mutations.js'
+import { useUpdateAutoTrain, useUpdateBio, useUpdateLanguage, useUpdatePseudonym } from '../hooks/use-me-mutations.js'
 
 const account: AccountResponse = {
   userId: 'u1',
@@ -18,14 +18,14 @@ const account: AccountResponse = {
   createdAt: '2026-01-01T00:00:00Z',
   status: 'ACTIVE',
   suspension: null,
-  premium: { source: 'MANUAL', premiumUntil: null, grantedBy: 'admin', grantedAt: '2026-01-02T00:00:00Z' },
+  premium: { premiumId: 'p1', source: 'MANUAL', premiumUntil: null, grantedAt: '2026-01-02T00:00:00Z' },
   birthDate: null,
   termsVersion: '2026-11-15',
   termsAcceptedAt: '2026-01-01T00:00:00Z',
   version: 3,
 }
 const profile: ProfileResponse = {
-  userId: 'u1',
+  playerId: 'u1',
   pseudonym: 'Nadia',
   avatarOptions: '{"seed":"nadia"}',
   country: null,
@@ -35,7 +35,7 @@ const profile: ProfileResponse = {
   version: 4,
 }
 const settings: ProfileSettingsResponse = {
-  userId: 'u1',
+  playerId: 'u1',
   language: 'fr',
   interests: ['HISTORY'],
   autoTrainOnTimeout: true,
@@ -43,42 +43,40 @@ const settings: ProfileSettingsResponse = {
   version: 4,
 }
 const duels: DuelProgressResponse = {
-  userId: 'u1',
+  playerId: 'u1',
   rating: 640,
   peakRating: 700,
   ratedGames: 12,
   wins: 7,
   draws: 0,
   losses: 3,
-  currentWinStreak: 2,
-  bestWinStreak: 4,
+  winStreak: { current: 2, best: 4 },
   bestScore: 1200,
   version: 9,
 }
 const badges: BadgeProgressResponse = {
-  userId: 'u1',
-  humanDuels: 10,
-  humanWins: 7,
-  currentWinStreak: 2,
-  bestWinStreak: 4,
-  perfectDuels: 0,
-  fastAnswersTotal: 0,
-  imageCorrectTotal: 0,
-  xpByTopic: {},
-  currentDayStreak: 7,
-  longestDayStreak: 7,
-  lastActiveDay: '2026-11-25',
-  followersGained: 0,
-  challengesSent: 0,
+  playerId: 'u1',
+  counters: {
+    humanDuels: 10,
+    humanWins: 7,
+    winStreak: { current: 2, best: 4 },
+    perfectDuels: 0,
+    fastAnswers: 0,
+    imageCorrectAnswers: 0,
+    topicXp: {},
+    dayStreak: { currentStreak: 7, longestStreak: 7, lastActiveDay: '2026-11-25' },
+    followersGained: 0,
+    challengesSent: 0,
+  },
   badges: ['FIRST_WIN', 'ASSIDUITY_BRONZE'],
   version: 11,
 }
 const rewards: RewardsResponse = {
-  userId: 'u1',
-  rewards: [{ code: 'MICAH_AVATAR', source: 'BADGE', unlockedAt: '2026-11-25T10:00:00Z' }],
+  playerId: 'u1',
+  rewards: [{ code: 'MICAH_AVATAR', badge: 'ASSIDUITY_BRONZE', unlockedAt: '2026-11-25T10:00:00Z' }],
   version: 1,
 }
-const popularity: PlayerPopularityResponse = { userId: 'u1', following: 2, followers: 5, version: 6 }
+const popularity: PlayerPopularityResponse = { playerId: 'u1', following: 2, followers: 5, version: 6 }
 
 const VALUES: Record<string, { version: number }> = {
   account,
@@ -144,16 +142,8 @@ describe('useMe', () => {
         query: 'player-popularity',
         key: 'u1',
         version: 7,
-        type: 'PlayerPopularityChangedEvent',
-        payload: {
-          userId: 'u1',
-          source: 'FOLLOWER',
-          sourceId: 'u9',
-          counted: true,
-          followers: 6,
-          following: 2,
-          changedAt: '2026-12-01T10:00:00Z',
-        },
+        type: 'PlayerPopularityUpdatedEvent',
+        payload: { playerId: 'u1', followers: 6, following: 2 },
       }),
     )
     await waitFor(() => expect(result.current.data?.followersCount).toBe(6))
@@ -166,10 +156,10 @@ describe('useMe', () => {
         if (path === '/api/me/account-policy') return POLICY
         const name = path.split('/')[3] ?? ''
         const premium = {
+          premiumId: 'p1',
           source: 'MANUAL',
           premiumUntil: new Date(NOW - 1000).toISOString(),
-          grantedBy: null,
-          grantedAt: null,
+          grantedAt: '2026-01-02T00:00:00Z',
         }
         return name === 'account' ? { ...valueOf(name), payload: { ...account, premium } } : valueOf(name)
       },
@@ -189,30 +179,28 @@ describe('usePseudonymAvailability', () => {
   })
 })
 
-describe('useEditProfile', () => {
+describe('useUpdatePseudonym', () => {
   it('changes the profile resource, read by the account and the public sheet, without reading after', async () => {
-    const pending = deferred<{ id: null; version: null }>()
+    const pending = deferred<{ id: null }>()
     const http = fakeHttp({ post: () => pending.promise })
-    const { result, client } = renderWithJoutio(() => useEditProfile('u1'), { http })
+    const { result, client } = renderWithJoutio(() => useUpdatePseudonym('u1'), { http })
     seed(client)
 
-    act(() => result.current.mutate({ pseudonym: 'Nadja', bio: 'Salut', country: 'FR' }))
-    await waitFor(() =>
-      expect(visible(client, 'profile')).toMatchObject({ pseudonym: 'Nadja', bio: 'Salut', country: 'FR' }),
-    )
-    expect(http.post).toHaveBeenCalledWith('/api/commands/edit-profile', {
-      body: { pseudonym: 'Nadja', bio: 'Salut', country: 'FR' },
-    })
+    act(() => result.current.mutate({ pseudonym: 'Nadja' }))
+    await waitFor(() => expect(visible(client, 'profile')).toMatchObject({ pseudonym: 'Nadja' }))
+    expect(http.post).toHaveBeenCalledWith('/api/commands/update-pseudonym', { body: { pseudonym: 'Nadja' } })
 
-    await act(async () => pending.resolve({ id: null, version: null }))
+    await act(async () => pending.resolve({ id: null }))
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(visible(client, 'profile')).toMatchObject({ pseudonym: 'Nadja' })
     expect(http.get).not.toHaveBeenCalled()
   })
+})
 
-  it('shows an emptied field as cleared', async () => {
+describe('useUpdateBio', () => {
+  it('shows an emptied bio as cleared', async () => {
     const http = fakeHttp({ post: () => new Promise(() => undefined) })
-    const { result, client } = renderWithJoutio(() => useEditProfile('u1'), { http })
+    const { result, client } = renderWithJoutio(() => useUpdateBio('u1'), { http })
     seed(client)
 
     act(() => result.current.mutate({ bio: '' }))
@@ -220,20 +208,18 @@ describe('useEditProfile', () => {
   })
 })
 
-describe('useEditSettings', () => {
+describe('useUpdateAutoTrain', () => {
   it('switches the setting before the answer; refused after another change, the settings are read again', async () => {
     const refused = deferred()
     const http = fakeHttp({
-      post: (_path, options) =>
-        (options as { body?: { autoTrainOnTimeout?: boolean } }).body?.autoTrainOnTimeout === false
-          ? refused.promise
-          : Promise.resolve({ id: null, version: null }),
+      post: (path) => {
+        if (path === '/api/commands/update-auto-train') return refused.promise
+        return Promise.resolve({ id: null })
+      },
     })
     const { result, client } = renderWithJoutio(
-      () => ({ train: useEditSettings('u1'), language: useEditSettings('u1') }),
-      {
-        http,
-      },
+      () => ({ train: useUpdateAutoTrain('u1'), language: useUpdateLanguage('u1') }),
+      { http },
     )
     seed(client)
 

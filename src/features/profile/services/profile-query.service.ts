@@ -1,6 +1,6 @@
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
 import { segment } from '../../../core/http.js'
-import type { PageResponse } from '../../../core/types/common.js'
+import type { SearchResponse } from '../../../core/types/common.js'
 import type { GameResponse } from '../../game/domain/game-response.js'
 import { playerGameOf } from '../../game/domain/game-result.js'
 import type {
@@ -64,26 +64,20 @@ export async function getHistoryPage(
   filters: HistoryFilters,
   pageIndex: number,
   signal?: AbortSignalLike,
-): Promise<PageResponse<PlayerGameEntry>> {
-  const history = await http.get<{
-    games: GameResponse[]
-    page: number
-    size: number
-    totalElements: number
-    totalPages: number
-  }>(`/api/profiles/${segment(userId)}/games`, {
+): Promise<SearchResponse<PlayerGameEntry>> {
+  const history = await http.get<SearchResponse<GameResponse>>(`/api/profiles/${segment(userId)}/games`, {
     query: {
       topicId: filters.topicId,
       opponentId: filters.opponentId,
       opponentType: filters.opponentType,
-      outcome: filters.outcome,
+      outcome: filters.outcome === 'ALL' ? undefined : filters.outcome,
       sort: filters.sort,
       page: pageIndex,
       size: HISTORY_PAGE_SIZE,
     },
     signal,
   })
-  const ids = history.games.map((game) => game.gameId)
+  const ids = history.content.map((game) => game.gameId)
   const xp = ids.length
     ? await http.get<{ gameId: string; xp: number | null }[]>(`/api/profiles/${segment(userId)}/games/xp`, {
         query: { ids: ids.join(',') },
@@ -91,11 +85,8 @@ export async function getHistoryPage(
       })
     : []
   const xpById = new Map(xp.map((entry) => [entry.gameId, entry.xp]))
-  const { games, ...page } = history
   return {
-    ...page,
-    content: games.map((game) => ({ ...playerGameOf(game, userId), xp: xpById.get(game.gameId) ?? null })),
-    first: history.page === 0,
-    last: history.page + 1 >= history.totalPages,
+    ...history,
+    content: history.content.map((game) => ({ ...playerGameOf(game, userId), xp: xpById.get(game.gameId) ?? null })),
   }
 }

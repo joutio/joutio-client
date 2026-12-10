@@ -1,5 +1,6 @@
 import type { DefisSections } from '../types.js'
-import { canCancel, type RoomResponse } from './room-resource.js'
+import { isBotRoom, participantIn, type RoomResponse } from './room-resource.js'
+import { canCancel } from './room-resource.js'
 
 /** Projections sur les salles du joueur `me`, partagées par les deux apps. */
 
@@ -8,10 +9,11 @@ import { canCancel, type RoomResponse } from './room-resource.js'
  * la pastille de l'onglet Défis.
  */
 export function isWaitingForViewer(room: RoomResponse, me: string | undefined): boolean {
-  if (room.vsBot || room.status !== 'WAITING_PLAYERS') return false
-  const initiator = canCancel(room, me)
-  const viewerPresent = initiator ? room.initiatorPresent : room.participantPresent
-  const opponentPresent = initiator ? room.participantPresent : room.initiatorPresent
+  if (isBotRoom(room) || room.status !== 'WAITING_PLAYERS') return false
+  const viewer = participantIn(room, me)
+  const opponent = room.participants.find((participant) => participant.playerId !== me)
+  const viewerPresent = viewer?.present ?? false
+  const opponentPresent = opponent?.present ?? false
   return opponentPresent && !viewerPresent
 }
 
@@ -32,7 +34,7 @@ export function defisSections(rooms: readonly RoomResponse[] | undefined, me: st
       .filter((room) => !canCancel(room, me))
       .sort((left, right) => Date.parse(left.expiresAt) - Date.parse(right.expiresAt)),
     sent: invitations.filter((room) => canCancel(room, me)),
-    waiting: (rooms ?? []).filter((room) => room.status === 'WAITING_PLAYERS' && !room.vsBot),
+    waiting: (rooms ?? []).filter((room) => room.status === 'WAITING_PLAYERS' && !isBotRoom(room)),
   }
 }
 

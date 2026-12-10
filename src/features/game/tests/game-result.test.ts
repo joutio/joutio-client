@@ -1,23 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { gameResultOf, playerGameOf } from '../domain/game-result.js'
-import { createdGame, round } from './game-fixture.js'
+import { answer, createdGame, players, round } from './game-fixture.js'
 
 const closed = { status: 'CLOSED' as const }
 
 describe('gameResultOf', () => {
   const game = createdGame({
     status: 'FINISHED',
-    player1Score: 55,
-    player2Score: 12,
+    participants: players(55, 12),
     winnerId: 'u1',
     rounds: [
-      { ...round(0), ...closed, player1Choice: 'B', player1Points: 18, player1TimeMs: 1500, player2Choice: 'A' },
-      { ...round(1), ...closed, player1Choice: 'B', player1Points: 12, player1TimeMs: 4000 },
-      { ...round(2), ...closed, player1Choice: 'C', player2Choice: 'B', player2Points: 12, player2TimeMs: 5000 },
+      { ...round(0), ...closed, answers: [answer('PLAYER_1', 'B', 18, 1500), answer('PLAYER_2', 'A')] },
+      { ...round(1), ...closed, answers: [answer('PLAYER_1', 'B', 12, 4000)] },
+      { ...round(2), ...closed, answers: [answer('PLAYER_1', 'C'), answer('PLAYER_2', 'B', 12, 5000)] },
       round(3),
       round(4),
       round(5),
-      { ...round(6), ...closed, player1Choice: 'B', player1Points: 25, player1TimeMs: 6000 },
+      { ...round(6), ...closed, answers: [answer('PLAYER_1', 'B', 25, 6000)] },
     ],
   })
 
@@ -47,6 +46,7 @@ describe('gameResultOf', () => {
       myAnswer: { choice: 'B', correct: true, points: 12, timeMs: 5000 },
       opponentAnswer: { choice: 'C', correct: false, points: 0, timeMs: 0 },
     })
+    expect(result.rounds[0]).toMatchObject({ questionText: 'Question 1', answers: { B: 'b' }, imageAlt: null })
     expect(result.rounds[3]?.bonus).toBe(true)
     expect(result.myScore).toBe(12)
   })
@@ -54,7 +54,12 @@ describe('gameResultOf', () => {
 
 describe('playerGameOf', () => {
   it('orients a finished game to the reader', () => {
-    const game = createdGame({ status: 'FINISHED', winnerId: 'u1', player1Score: 70, player2Score: 50, endedAt: 'end' })
+    const game = createdGame({
+      status: 'FINISHED',
+      winnerId: 'u1',
+      participants: players(70, 50),
+      endedAt: 'end',
+    })
     expect(playerGameOf(game, 'u2')).toEqual({
       gameId: 'g1',
       topicId: 't1',

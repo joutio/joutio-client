@@ -4,34 +4,34 @@ import { onUserStatusEvent, type UserStatusResponse } from '../domain/player-res
 import { duelStatsOf, onBadgeProgressEvent, type BadgeProgressResponse } from '../domain/progression-resource.js'
 
 const progress: BadgeProgressResponse = {
-  userId: 'u1',
-  humanDuels: 1,
-  humanWins: 1,
-  currentWinStreak: 1,
-  bestWinStreak: 1,
-  perfectDuels: 0,
-  fastAnswersTotal: 0,
-  imageCorrectTotal: 0,
-  xpByTopic: {},
-  currentDayStreak: 1,
-  longestDayStreak: 1,
-  lastActiveDay: '2026-12-01',
-  followersGained: 0,
-  challengesSent: 0,
+  playerId: 'u1',
+  counters: {
+    humanDuels: 1,
+    humanWins: 1,
+    winStreak: { current: 1, best: 1 },
+    perfectDuels: 0,
+    fastAnswers: 0,
+    imageCorrectAnswers: 0,
+    topicXp: {},
+    dayStreak: { currentStreak: 1, longestStreak: 1, lastActiveDay: '2026-12-01' },
+    followersGained: 0,
+    challengesSent: 0,
+  },
   badges: [],
   version: 1,
 }
 const event = { query: 'badge-progress', key: 'u1', version: 2 } as const
 
 describe('badge-progress', () => {
-  it('takes the whole progress an earned badge carries', () => {
-    const after = { ...progress, badges: ['FIRST_WIN' as const], version: 2 }
+  it('adds an earned badge once', () => {
     const earned = {
       ...event,
       type: 'BadgeEarnedEvent',
-      payload: { userId: 'u1', badge: 'FIRST_WIN', earnedAt: '2026-12-01T10:00:00Z', gameId: 'g1', progress: after },
+      payload: { playerId: 'u1', badge: 'FIRST_WIN', earnedAt: '2026-12-01T10:00:00Z', gameId: 'g1' },
     } as const
-    expect(onBadgeProgressEvent(progress, earned)).toBe(after)
+    const after = onBadgeProgressEvent(progress, earned)
+    expect(after.badges).toEqual(['FIRST_WIN'])
+    expect(onBadgeProgressEvent(after, earned).badges).toEqual(['FIRST_WIN'])
   })
 
   it('names a badge from the catalog', () => {
@@ -47,15 +47,14 @@ describe('badge-progress', () => {
 describe('duelStatsOf', () => {
   it('counts the human duels from their outcomes', () => {
     const stats = duelStatsOf({
-      userId: 'u1',
+      playerId: 'u1',
       rating: 220,
       peakRating: 230,
       ratedGames: 4,
       wins: 3,
       draws: 1,
       losses: 0,
-      currentWinStreak: 2,
-      bestWinStreak: 3,
+      winStreak: { current: 2, best: 3 },
       bestScore: 900,
       version: 4,
     })
@@ -78,7 +77,7 @@ describe('user-status', () => {
       key: 'u1',
       version: 2,
       type: 'UserStatusDeletedEvent',
-      payload: { userId: 'u1', deletedAt: '2026-12-01T10:00:00Z' },
+      payload: { userId: 'u1' },
     } as const
     expect(onUserStatusEvent(status, deleted)).toBeNull()
   })

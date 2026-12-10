@@ -1,6 +1,6 @@
 import type { AbortSignalLike, HttpClient } from '../../../core/http.js'
 import { segment } from '../../../core/http.js'
-import type { PageResponse } from '../../../core/types/common.js'
+import type { SearchResponse } from '../../../core/types/common.js'
 import { cardViewOf } from '../domain/topic-card.js'
 import type { TopicFollowResponse, TopicResponse } from '../domain/topic-resource.js'
 import type {
@@ -70,7 +70,7 @@ const page = (
   index: number,
   signal?: AbortSignalLike,
 ) =>
-  http.get<PageResponse<TopicCardResponse>>('/api/topics', {
+  http.get<SearchResponse<TopicCardResponse>>('/api/topics', {
     query: {
       q: filters.query || undefined,
       category,

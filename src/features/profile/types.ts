@@ -210,7 +210,7 @@ export interface BadgeCollectionView {
 
 /** `GET /api/profiles/{id}/activity` : série et jours joués (fenêtre de 365 jours par défaut). */
 export interface ActivityView {
-  userId: string
+  playerId: string
   currentStreak: number
   longestStreak: number
   /** `YYYY-MM-DD`, fuseau d'activité du profil. */

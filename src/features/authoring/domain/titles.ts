@@ -30,11 +30,6 @@ export const MASTERY_TIER_LABELS: Record<MasteryTier, string> = {
 /** Titres d'un sujet : langue (`fr`, `en`) → palier → libellé. */
 export type TopicTitles = Record<string, Record<string, string>>
 
-/** Corps de `PUT /api/topics/{id}/titles` ; `null` efface tous les titres (repli partout). */
-export interface UpdateTopicTitlesRequest {
-  titles: TopicTitles | null
-}
-
 /** Titre saisi pour un palier, dans la langue demandée, sinon en français ; `null` sans titre. */
 export function customTitle(titles: TopicTitles | null | undefined, tier: MasteryTier, language = 'fr'): string | null {
   const label = titles?.[language]?.[tier] ?? titles?.fr?.[tier]

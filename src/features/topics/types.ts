@@ -1,5 +1,5 @@
 import type { MasteryTier } from '../profile/types.js'
-import type { PageResponse } from '../../core/types/common.js'
+import type { SearchResponse } from '../../core/types/common.js'
 
 /** Noms d'un sujet par langue (`fr` requis, `en` facultatif). */
 export type TopicNames = Record<string, string>
@@ -68,7 +68,7 @@ export type LeaderboardScope = 'WORLD' | 'FOLLOWING' | 'COUNTRY'
 
 /** `GET /api/topics/{id}/leaderboard`. */
 export interface TopicLeaderboardView {
-  entries: PageResponse<LeaderboardEntryView>
+  entries: SearchResponse<LeaderboardEntryView>
   me: LeaderboardEntryView | null
 }
 
@@ -80,8 +80,8 @@ export interface LeaderboardEntryView {
   country: string | null
   /** Elo global (bordure d'avatar). */
   rating: number
-  totalXp: number
-  monthlyXp: number
+  /** XP de la période du classement (depuis toujours, ou du mois). */
+  xp: number
   suspended: boolean
   /** Premium accordé (badge après le pseudonyme) ; un admin n'en a pas d'office. */
   premium: boolean
@@ -139,30 +139,39 @@ export interface TopicPage {
 export interface TopicCardResponse {
   topicId: string
   names: TopicNames
-  description: string | null
   descriptions: TopicNames
   category: string | null
   imageUrl: string | null
   bannerUrl: string | null
   pictogramUrl: string | null
-  followersCount: number
-  questionsCount: number
+  followers: number
+  games: number
+  approvedQuestions: number
   status: TopicStatus
   official: boolean
-  creatorId: string | null
+  creatorId: string
   titles: Record<string, Record<string, string>>
 }
 
-/** Entrée brute du classement (leaderboard) : id, pays (filtre « pays ») et XP ; l'identité vient de `profile`. */
+/**
+ * Entrée brute du classement (`LeaderboardEntry`, leaderboard) : joueur, pays (filtre « pays ») et XP de la période ;
+ * l'identité vient de `profile`.
+ */
 export interface LeaderboardEntryResponse {
-  userId: string
+  topicId: string
+  playerId: string
+  xp: number
   country: string | null
-  totalXp: number
-  monthlyXp: number
 }
 
-/** `GET /api/topics/{id}/leaderboard` (leaderboard) : une page et le rang du lecteur. */
+/** Le rang d'un joueur dans un classement (`LeaderboardRank`). */
+export interface LeaderboardRankResponse {
+  entry: LeaderboardEntryResponse
+  rank: number
+}
+
+/** `GET /api/topics/{id}/leaderboard` : une page du classement et le rang du lecteur. */
 export interface TopicBoardResponse {
-  page: { entries: LeaderboardEntryResponse[]; page: number; size: number; totalElements: number; totalPages: number }
-  me: { rank: number; entry: LeaderboardEntryResponse } | null
+  page: SearchResponse<LeaderboardEntryResponse>
+  me: LeaderboardRankResponse | null
 }

@@ -49,7 +49,7 @@ export interface QuestionAnswer {
   text: string
 }
 
-/** Contenu localisé (`QuestionEditorView.ContentView`). */
+/** Contenu localisé d'une question, tel que l'éditeur l'affiche et l'envoie (`QuestionContentRequest`). */
 export interface QuestionContent {
   language: Language
   text: string
@@ -58,7 +58,44 @@ export interface QuestionContent {
   imageAlt?: string | null
 }
 
-/** Question vue par l'auteur du sujet (`QuestionEditorView`), champs lus par l'app. */
+/** Un contenu par langue tel que theme le sert (`QuestionContent`) : texte, réponses par choix, description d'image. */
+export interface QuestionContentResponse {
+  text: string
+  answers: Record<QuestionChoice, string>
+  imageAlt: string | null
+}
+
+/**
+ * `GET /api/topics/{id}/questions` : une question de l'atelier (`EditorQuestion`, theme), contenus par langue.
+ * `editorQuestionOf` en fait la `QuestionEditorView` de l'éditeur.
+ */
+export interface EditorQuestionResponse {
+  questionId: string
+  topicId: string
+  contents: Record<string, QuestionContentResponse>
+  correctAnswer: QuestionChoice
+  imageUrl: string | null
+  status: QuestionModeration
+  difficulty: string | null
+  suspended: boolean
+  suspensionReason: string | null
+  suspensionNote: string | null
+  suspendedAt: string | null
+  reinstatedAt: string | null
+  archived: boolean
+  archiveNote: string | null
+  archivedAt: string | null
+  restoredAt: string | null
+  openReportCount: number
+  totalReportCount: number
+  lastReportedAt: string | null
+  createdAt: string
+  updatedAt: string
+  creatorId: string
+  rejectionReason: string | null
+}
+
+/** Question vue par l'éditeur (`editorQuestionOf`) : contenus en liste, réponses dans l'ordre des choix. */
 export interface QuestionEditorView {
   questionId: string
   creatorId?: string
@@ -89,7 +126,7 @@ export type ReportSnapshot = NonNullable<OwnerQuestionReport['snapshot']>
  * (`question-report-thread`), suivi ensuite par sa requête.
  */
 export interface ReportedQuestionResponse {
-  question: QuestionEditorView
+  question: EditorQuestionResponse
   thread: QueryPayload<'question-report-thread'>
 }
 

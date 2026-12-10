@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useJoutioQueries } from '../../../core/catalog/use-joutio-queries.js'
 import { useJoutioQuery } from '../../../core/catalog/use-joutio-query.js'
 import { useJoutio } from '../../../core/runtime/context.js'
-import type { PageResponse } from '../../../core/types/common.js'
+import type { SearchResponse } from '../../../core/types/common.js'
 import { isPremiumAt } from '../../profile/domain/player-resources.js'
 import { userStatusQuery, profileQuery } from '../../profile/query/catalog.js'
 import { cardOf } from '../../topics/domain/topic-card.js'
@@ -11,6 +11,7 @@ import { topicPermissions } from '../../topics/domain/topic-permissions.js'
 import { roleIn } from '../../topics/domain/topic-resource.js'
 import { useMyPublishedTopics, useMyTopics, useTopicCards, useTopicPermissions } from '../../topics/hooks/use-topics.js'
 import { topicPopularityQuery, topicQuery } from '../../topics/query/catalog.js'
+import { editorQuestionOf } from '../authoring.js'
 import { sameNameTopic } from '../domain/topic-name.js'
 import { questionReportThreadKey, reportedQuestionOf } from '../domain/workshop-lists.js'
 import { questionReportThreadQuery, topicModerationQuery } from '../query/catalog.js'
@@ -18,14 +19,16 @@ import { authoringQueries, SAME_NAME_MIN_LENGTH } from '../query/queries.js'
 import type { ReportedQuestion, TeamMember, TopicTodo, TopicWorkshop } from '../types.js'
 
 /** Une liste en page unique, comme celles que servait le BFF. */
-const pageOf = <T>(content: T[]): PageResponse<T> => ({
+const pageOf = <T>(content: T[]): SearchResponse<T> => ({
   content,
-  page: 0,
-  size: content.length,
+  pageNumber: 0,
+  pageSize: content.length,
   totalElements: content.length,
   totalPages: 1,
+  sorts: [],
   first: true,
   last: true,
+  empty: content.length === 0,
 })
 
 /** L'état d'une lecture du catalogue, sous la forme qu'en attendent les apps. */
@@ -153,7 +156,8 @@ export function useReportQueue(topicId: string | undefined, userId: string | und
     return snapshots
       .flatMap((item) => {
         const key = questionReportThreadKey(userId, item.question.questionId)
-        const reported = reportedQuestionOf(item.question, byKey.has(key) ? byKey.get(key) : item.thread)
+        const thread = byKey.has(key) ? byKey.get(key) : item.thread
+        const reported = reportedQuestionOf(editorQuestionOf(item.question), thread)
         return reported ? [reported] : []
       })
       .sort((a, b) => (b.reports[0]?.createdAt ?? '').localeCompare(a.reports[0]?.createdAt ?? ''))
@@ -165,7 +169,7 @@ export function useReportQueue(topicId: string | undefined, userId: string | und
 export function useTeam(topicId: string | undefined) {
   const { clock } = useJoutio()
   const topic = useJoutioQuery(topicQuery, topicId)
-  const ids = useMemo(() => Object.keys(topic.data?.members ?? {}), [topic.data])
+  const ids = useMemo(() => Object.keys(topic.data?.team ?? {}), [topic.data])
   const profiles = useJoutioQueries(profileQuery, ids)
   const statuses = useJoutioQueries(userStatusQuery, ids)
   const data = useMemo<TeamMember[] | undefined>(() => {
@@ -173,7 +177,7 @@ export function useTeam(topicId: string | undefined) {
     const profileById = new Map(profiles.map((item) => [item.key, item.data]))
     const statusById = new Map(statuses.map((item) => [item.key, item.data]))
     const now = clock()
-    return Object.entries(topic.data.members).map(([userId, role]) => {
+    return Object.entries(topic.data.team).map(([userId, role]) => {
       const profile = profileById.get(userId)
       const status = statusById.get(userId)
       return {
