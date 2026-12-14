@@ -27,5 +27,6 @@ export const topicRefOf = (topicId: string, topic: TopicResponse | null | undefi
   category: topic?.category ?? null,
   imageUrl: topic?.imageUrl ?? null,
   pictogramUrl: topic?.pictogramUrl ?? null,
+  titles: topic?.titles ?? null,
   official: topic?.official ?? false,
 })

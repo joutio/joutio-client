@@ -11,6 +11,9 @@ export const MASTERY_THRESHOLDS: readonly (readonly [MasteryTier, number])[] = [
   ['DIAMANT', 45_000],
 ]
 
+/** Paliers de maîtrise, du premier au dernier. */
+export const MASTERY_TIERS: readonly MasteryTier[] = MASTERY_THRESHOLDS.map(([tier]) => tier)
+
 /** Palier atteint pour une XP cumulée dans un sujet, la progression vers le suivant et l'XP qui reste. */
 export function masteryOf(xp: number) {
   const index = MASTERY_THRESHOLDS.reduce((reached, [, threshold], at) => (xp >= threshold ? at : reached), 0)

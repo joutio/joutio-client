@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   customizedTierCount,
-  customTitle,
   normalizeTitles,
-  titleLabel,
   titlesChanged,
   titlesDraft,
   tooLongTitle,
@@ -12,14 +10,6 @@ import {
 
 describe('titles', () => {
   const saved = { fr: { OR: 'Connétable', FER: 'Écuyer' }, en: { OR: 'Constable' } }
-
-  it('label falls back to French, then to "tier · topic"', () => {
-    expect(titleLabel(saved, 'OR', 'Histoire', 'en')).toBe('Constable')
-    expect(titleLabel(saved, 'FER', 'Histoire', 'en')).toBe('Écuyer')
-    expect(titleLabel(saved, 'DIAMANT', 'Histoire')).toBe('Diamant · Histoire')
-    expect(titleLabel(null, 'EMERAUDE', 'Java')).toBe('Émeraude · Java')
-    expect(customTitle({ fr: { OR: '  ' } }, 'OR')).toBeNull()
-  })
 
   it('counts tiers customized in at least one language', () => {
     expect(customizedTierCount(saved)).toBe(2)

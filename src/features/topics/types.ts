@@ -5,6 +5,9 @@ import type { SearchResponse } from '../../core/types/common.js'
 /** Noms d'un sujet par langue (`fr` requis, `en` facultatif). */
 export type TopicNames = Record<string, string>
 
+/** Titres thématiques d'un sujet : langue (`fr`, `en`) → palier → libellé. */
+export type TopicTitles = Record<string, Record<string, string>>
+
 export type TopicStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
 
 /** Tri du catalogue (`TopicSort` de `joutio-theme-domain`). */
@@ -31,7 +34,7 @@ export interface TopicCardView {
   /** Badge « Officiel » (2026-11-15) : sujet éditorial de Joutio ; absent d'un BFF plus ancien. */
   official?: boolean
   /** Titres thématiques par langue puis palier (fiche du sujet) ; absent des cartes composées par le BFF. */
-  titles?: Record<string, Record<string, string>>
+  titles?: TopicTitles
 }
 
 /** Lecture `topic-facets` : nombre de sujets par univers pour une recherche. */
@@ -41,7 +44,7 @@ export type TopicFacetsView = ReadResult<'topic-facets'>
 export interface TopicOverviewView {
   topic: TopicCardView
   /** Titres thématiques par langue puis palier (`{ fr: { OR: "Connétable" } }`). Absent : repli « palier · sujet ». */
-  titles: Record<string, Record<string, string>> | null
+  titles: TopicTitles | null
   myRank: number | null
   myProgress: TopicProgressView | null
   permissions?: import('../authoring/types.js').TopicPermissions
@@ -93,7 +96,7 @@ export interface TopicRefView {
   imageUrl: string | null
   pictogramUrl: string | null
   /** Titres thématiques par langue puis palier (`{ fr: { OR: "Connétable" } }`) ; absent : repli « palier · sujet ». */
-  titles?: Record<string, Record<string, string>> | null
+  titles?: TopicTitles | null
   /** Badge « Officiel » (2026-11-15). */
   official?: boolean
 }

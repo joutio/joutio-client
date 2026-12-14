@@ -1,5 +1,6 @@
 export * from './types.js'
 export * from './domain/topic-resource.js'
+export * from './domain/topic-title.js'
 export * from './domain/topic-card.js'
 export * from './domain/mastery.js'
 export { DEFAULT_RANKING_FILTERS, DEFAULT_TOPIC_SORT, PAGE_SIZE } from './services/topics-query.service.js'

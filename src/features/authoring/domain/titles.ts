@@ -1,4 +1,6 @@
+import { MASTERY_TIERS } from '../../topics/domain/mastery.js'
 import type { MasteryTier } from '../../profile/types.js'
+import type { TopicTitles } from '../../topics/types.js'
 
 /**
  * Titres thématiques par palier (`creation.md` § Titres, `titres.md`) : le créateur d'un sujet nomme librement chaque
@@ -6,45 +8,12 @@ import type { MasteryTier } from '../../profile/types.js'
  * Règles miroir de `TopicTitles` (`joutio-theme-domain`) : paliers connus, libellé non vide, 40 caractères au plus.
  */
 
-/** Paliers de maîtrise, du premier au dernier. */
-export const MASTERY_TIERS: readonly MasteryTier[] = ['FER', 'BRONZE', 'ARGENT', 'OR', 'PLATINE', 'EMERAUDE', 'DIAMANT']
-
 /** Longueur maximale d'un titre (`TopicTitles.MAX_LABEL_LENGTH`). */
 export const TITLE_MAX_LENGTH = 40
 
 /** Langues de saisie des titres, dans l'ordre des onglets. */
 export const TITLE_LANGUAGES = ['fr', 'en'] as const
 export type TitleLanguage = (typeof TITLE_LANGUAGES)[number]
-
-/** Libellés français des paliers (repli « Or · Sujet »). */
-export const MASTERY_TIER_LABELS: Record<MasteryTier, string> = {
-  FER: 'Fer',
-  BRONZE: 'Bronze',
-  ARGENT: 'Argent',
-  OR: 'Or',
-  PLATINE: 'Platine',
-  EMERAUDE: 'Émeraude',
-  DIAMANT: 'Diamant',
-}
-
-/** Titres d'un sujet : langue (`fr`, `en`) → palier → libellé. */
-export type TopicTitles = Record<string, Record<string, string>>
-
-/** Titre saisi pour un palier, dans la langue demandée, sinon en français ; `null` sans titre. */
-export function customTitle(titles: TopicTitles | null | undefined, tier: MasteryTier, language = 'fr'): string | null {
-  const label = titles?.[language]?.[tier] ?? titles?.fr?.[tier]
-  return label && label.trim() !== '' ? label : null
-}
-
-/** Libellé affiché d'un titre : titre saisi, sinon « Or · Sujet ». */
-export function titleLabel(
-  titles: TopicTitles | null | undefined,
-  tier: MasteryTier,
-  topicName: string,
-  language = 'fr',
-): string {
-  return customTitle(titles, tier, language) ?? `${MASTERY_TIER_LABELS[tier]} · ${topicName}`
-}
 
 /** Nombre de paliers qui ont au moins un titre saisi (« 3/7 personnalisés »). */
 export function customizedTierCount(titles: TopicTitles | null | undefined): number {

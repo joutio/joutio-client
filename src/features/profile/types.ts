@@ -2,6 +2,17 @@ import type { ReadResult } from '../../core/catalog/catalog.js'
 /** Palier de maîtrise d'un sujet (`MasteryTier` de `joutio-progression-domain`), mêmes codes que les tokens `tier`. */
 export type MasteryTier = 'FER' | 'BRONZE' | 'ARGENT' | 'OR' | 'PLATINE' | 'EMERAUDE' | 'DIAMANT'
 
+/** Titre porté par un joueur : un palier de maîtrise dans un sujet, sans libellé (clé persistée `topicId:TIER`). */
+export interface EquippedTitle {
+  topicId: string
+  tier: MasteryTier
+}
+
+/** Titre porté prêt à afficher : le palier sémantique et son libellé dans la langue du lecteur. */
+export interface EquippedTopicTitle extends EquippedTitle {
+  label: string
+}
+
 /** Présence affichée : en ligne, en partie (une partie humaine en cours), hors ligne. */
 export type PresenceStatus = 'ONLINE' | 'IN_GAME' | 'OFFLINE'
 

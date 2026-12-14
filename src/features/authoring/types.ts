@@ -186,7 +186,7 @@ export interface TopicWorkshop {
   topic: import('../topics/types.js').TopicCardView
   permissions: TopicPermissions
   /** Titres par palier saisis par le créateur (`{ fr: { OR: "Connétable" } }`) ; vide ou absent : repli partout. */
-  titles?: import('./domain/titles.js').TopicTitles | null
+  titles?: import('../topics/types.js').TopicTitles | null
   /** Motif de fermeture par la modération (2026-11-15) ; absent ou `null` : sujet ouvert. */
   closedReason?: string | null
 }
