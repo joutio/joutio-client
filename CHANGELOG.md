@@ -1,3 +1,16 @@
+## [0.8.0](https://github.com/joutio/joutio-client/compare/v0.7.0...v0.8.0) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* **profile:** customTitle, titleLabel, MASTERY_TIERS and MASTERY_TIER_LABELS
+are no longer exported by @joutio/client/authoring; MASTERY_TIERS comes from
+@joutio/client/topics and titleLabel takes ({ names, titles }, tier, language)
+from @joutio/client/topics.
+
+### Features
+
+* **profile:** resolve equipped topic titles in the reader language ([1bf3ac5](https://github.com/joutio/joutio-client/commit/1bf3ac538a166502d463a9bf1651a4dd97c79193))
+
 ## [0.7.0](https://github.com/joutio/joutio-client/compare/v0.6.0...v0.7.0) (2026-12-10)
 
 ### ⚠ BREAKING CHANGES
