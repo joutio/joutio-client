@@ -1,4 +1,4 @@
-// Généré par `npm run contract` depuis l'OpenAPI du catalogue du BFF (0.7.0). Ne pas éditer.
+// Généré par `npm run contract` depuis l'OpenAPI du catalogue du BFF (0.9.0). Ne pas éditer.
 
 export interface paths {
     "/api/queries/account/{key}": {
@@ -1505,6 +1505,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/commands/register-push-device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["commandRegisterPushDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/commands/reinstate-question": {
         parameters: {
             query?: never;
@@ -1835,6 +1851,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["commandUnreadNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/commands/unregister-push-device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["commandUnregisterPushDevice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2378,7 +2410,7 @@ export interface components {
             payload: components["schemas"]["BadgeProgress"];
         };
         /** @enum {string} */
-        BffErrorType: "urn:joutio:authorization:micahLocked" | "urn:joutio:authorization:premiumRequired" | "urn:joutio:bff:account:invalidDeletionCode" | "urn:joutio:bff:challenge:alreadyPending" | "urn:joutio:bff:challenge:invalidRematch" | "urn:joutio:bff:challenge:opponentDeleted" | "urn:joutio:bff:challenge:opponentSuspended" | "urn:joutio:bff:challenge:quotaExceeded" | "urn:joutio:bff:challenge:rematchNotAllowed" | "urn:joutio:bff:command:forbidden" | "urn:joutio:bff:command:invalidBody" | "urn:joutio:bff:command:targetGone" | "urn:joutio:bff:command:unknown" | "urn:joutio:bff:media:fileMissing" | "urn:joutio:bff:media:invalidAdminRequest" | "urn:joutio:bff:media:invalidImage" | "urn:joutio:bff:media:notFound" | "urn:joutio:bff:media:objectNotFound" | "urn:joutio:bff:media:quotaExceeded" | "urn:joutio:bff:media:referenceCheckUnavailable" | "urn:joutio:bff:media:referenced" | "urn:joutio:bff:media:rightsNotDeclared" | "urn:joutio:bff:media:storageUnavailable" | "urn:joutio:bff:media:tooLarge" | "urn:joutio:bff:media:unsupportedFormat" | "urn:joutio:bff:notice:goodFaithRequired" | "urn:joutio:bff:notice:notFound" | "urn:joutio:bff:notice:tooMany" | "urn:joutio:bff:player:notFound" | "urn:joutio:bff:player:unavailable" | "urn:joutio:bff:profile:invalidActivityRange" | "urn:joutio:bff:profile:invalidAvatarOptions" | "urn:joutio:bff:profile:invalidInterests" | "urn:joutio:bff:profile:invalidTitle" | "urn:joutio:bff:profile:titleNotEarned" | "urn:joutio:bff:push:disabled" | "urn:joutio:bff:query:forbidden" | "urn:joutio:bff:query:notFound" | "urn:joutio:bff:query:unknown" | "urn:joutio:bff:question:invalidRequest" | "urn:joutio:bff:question:quotaExceeded" | "urn:joutio:bff:question:reportNotAllowed" | "urn:joutio:bff:question:reportNotFound" | "urn:joutio:bff:request:invalidParameter" | "urn:joutio:bff:room:alreadyOpenOnTopic" | "urn:joutio:bff:room:quotaExceeded" | "urn:joutio:bff:topic:overQuota" | "urn:joutio:bff:topic:quotaExceeded" | "urn:joutio:bff:upstream:timeout" | "urn:joutio:bff:user:invalidSuspension" | "urn:joutio:bff:user:protectedAccount" | "urn:joutio:bff:user:reportNotAllowed" | "urn:joutio:bff:userReport:targetDeleted";
+        BffErrorType: "urn:joutio:authorization:micahLocked" | "urn:joutio:authorization:premiumRequired" | "urn:joutio:bff:account:invalidDeletionCode" | "urn:joutio:bff:challenge:alreadyPending" | "urn:joutio:bff:challenge:invalidRematch" | "urn:joutio:bff:challenge:opponentDeleted" | "urn:joutio:bff:challenge:opponentSuspended" | "urn:joutio:bff:challenge:quotaExceeded" | "urn:joutio:bff:challenge:rematchNotAllowed" | "urn:joutio:bff:command:forbidden" | "urn:joutio:bff:command:invalidBody" | "urn:joutio:bff:command:targetGone" | "urn:joutio:bff:command:unknown" | "urn:joutio:bff:media:fileMissing" | "urn:joutio:bff:media:invalidAdminRequest" | "urn:joutio:bff:media:invalidImage" | "urn:joutio:bff:media:notFound" | "urn:joutio:bff:media:objectNotFound" | "urn:joutio:bff:media:quotaExceeded" | "urn:joutio:bff:media:referenceCheckUnavailable" | "urn:joutio:bff:media:referenced" | "urn:joutio:bff:media:rightsNotDeclared" | "urn:joutio:bff:media:storageUnavailable" | "urn:joutio:bff:media:tooLarge" | "urn:joutio:bff:media:unsupportedFormat" | "urn:joutio:bff:notice:goodFaithRequired" | "urn:joutio:bff:notice:notFound" | "urn:joutio:bff:notice:tooMany" | "urn:joutio:bff:player:notFound" | "urn:joutio:bff:player:unavailable" | "urn:joutio:bff:profile:invalidActivityRange" | "urn:joutio:bff:profile:invalidAvatarOptions" | "urn:joutio:bff:profile:invalidInterests" | "urn:joutio:bff:profile:invalidTitle" | "urn:joutio:bff:profile:titleNotEarned" | "urn:joutio:bff:query:forbidden" | "urn:joutio:bff:query:notFound" | "urn:joutio:bff:query:unknown" | "urn:joutio:bff:question:invalidRequest" | "urn:joutio:bff:question:quotaExceeded" | "urn:joutio:bff:question:reportNotAllowed" | "urn:joutio:bff:request:invalidParameter" | "urn:joutio:bff:room:alreadyOpenOnTopic" | "urn:joutio:bff:room:quotaExceeded" | "urn:joutio:bff:topic:overQuota" | "urn:joutio:bff:topic:quotaExceeded" | "urn:joutio:bff:upstream:timeout" | "urn:joutio:bff:user:invalidSuspension" | "urn:joutio:bff:user:protectedAccount" | "urn:joutio:bff:user:reportNotAllowed" | "urn:joutio:bff:userReport:targetDeleted";
         BlockedPlayersQueryResult: components["schemas"]["PlayerBlock"][];
         CommandResult: {
             id: string | null;
@@ -2725,6 +2757,15 @@ export interface components {
         };
         NotificationCatalogNotificationCommandRequest: {
             notificationId: string;
+        };
+        NotificationCatalogPushDeviceRequest: {
+            installationId: string;
+            token: string;
+            /** @enum {string} */
+            platform: "ANDROID" | "IOS";
+        };
+        NotificationCatalogPushInstallationRequest: {
+            installationId: string;
         };
         NotificationInbox: {
             recipientId: string;
@@ -6626,6 +6667,39 @@ export interface operations {
             };
         };
     };
+    commandRegisterPushDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationCatalogPushDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description Commande acceptée */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
     commandReinstateQuestion: {
         parameters: {
             query?: never;
@@ -7296,6 +7370,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NotificationCatalogNotificationCommandRequest"];
+            };
+        };
+        responses: {
+            /** @description Commande acceptée */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
+                };
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    commandUnregisterPushDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationCatalogPushInstallationRequest"];
             };
         };
         responses: {
