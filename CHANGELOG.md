@@ -1,3 +1,9 @@
+## [0.9.0](https://github.com/joutio/joutio-client/compare/v0.8.0...v0.9.0) (2026-12-15)
+
+### Features
+
+* **catalog:** BFF 0.9.0 contract, push device commands ([c788985](https://github.com/joutio/joutio-client/commit/c7889856f86fb070ce95f044ddd1c091e7cb1fa4))
+
 ## [0.8.0](https://github.com/joutio/joutio-client/compare/v0.7.0...v0.8.0) (2026-12-14)
 
 ### ⚠ BREAKING CHANGES
