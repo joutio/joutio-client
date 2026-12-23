@@ -1,3 +1,13 @@
+## [0.10.0](https://github.com/joutio/joutio-client/compare/v0.9.0...v0.10.0) (2026-12-23)
+
+### ⚠ BREAKING CHANGES
+
+* the services and query layer are replaced by screen and action hooks.
+
+### Features
+
+* read BFF screens and actions typed from its OpenAPI ([5ab178b](https://github.com/joutio/joutio-client/commit/5ab178b65f8a9e3205e4c7292c26d0ed99f4bfd2))
+
 ## [0.9.0](https://github.com/joutio/joutio-client/compare/v0.8.0...v0.9.0) (2026-12-15)
 
 ### Features
