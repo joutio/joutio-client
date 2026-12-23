@@ -23,65 +23,35 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./account": {
+      "types": "./dist/features/account/index.d.ts",
+      "import": "./dist/features/account/index.js",
+      "default": "./dist/features/account/index.js"
+    },
     "./game": {
       "types": "./dist/features/game/index.d.ts",
       "import": "./dist/features/game/index.js",
       "default": "./dist/features/game/index.js"
-    },
-    "./rooms": {
-      "types": "./dist/features/rooms/index.d.ts",
-      "import": "./dist/features/rooms/index.js",
-      "default": "./dist/features/rooms/index.js"
-    },
-    "./authoring": {
-      "types": "./dist/features/authoring/index.d.ts",
-      "import": "./dist/features/authoring/index.js",
-      "default": "./dist/features/authoring/index.js"
-    },
-    "./profile": {
-      "types": "./dist/features/profile/index.d.ts",
-      "import": "./dist/features/profile/index.js",
-      "default": "./dist/features/profile/index.js"
-    },
-    "./me": {
-      "types": "./dist/features/me/index.d.ts",
-      "import": "./dist/features/me/index.js",
-      "default": "./dist/features/me/index.js"
     },
     "./home": {
       "types": "./dist/features/home/index.d.ts",
       "import": "./dist/features/home/index.js",
       "default": "./dist/features/home/index.js"
     },
+    "./player": {
+      "types": "./dist/features/player/index.d.ts",
+      "import": "./dist/features/player/index.js",
+      "default": "./dist/features/player/index.js"
+    },
     "./topics": {
       "types": "./dist/features/topics/index.d.ts",
       "import": "./dist/features/topics/index.js",
       "default": "./dist/features/topics/index.js"
     },
-    "./search": {
-      "types": "./dist/features/search/index.d.ts",
-      "import": "./dist/features/search/index.js",
-      "default": "./dist/features/search/index.js"
-    },
-    "./social": {
-      "types": "./dist/features/social/index.d.ts",
-      "import": "./dist/features/social/index.js",
-      "default": "./dist/features/social/index.js"
-    },
-    "./notifications": {
-      "types": "./dist/features/notifications/index.d.ts",
-      "import": "./dist/features/notifications/index.js",
-      "default": "./dist/features/notifications/index.js"
-    },
-    "./premium": {
-      "types": "./dist/features/premium/index.d.ts",
-      "import": "./dist/features/premium/index.js",
-      "default": "./dist/features/premium/index.js"
-    },
-    "./onboarding": {
-      "types": "./dist/features/onboarding/index.d.ts",
-      "import": "./dist/features/onboarding/index.js",
-      "default": "./dist/features/onboarding/index.js"
+    "./workshop": {
+      "types": "./dist/features/workshop/index.d.ts",
+      "import": "./dist/features/workshop/index.js",
+      "default": "./dist/features/workshop/index.js"
     },
     "./core": {
       "types": "./dist/core/index.d.ts",
@@ -132,7 +102,6 @@
   "devDependencies": {
     "@eslint/js": "^10",
     "@tanstack/eslint-plugin-query": "^5.0.0",
-    "@tanstack/query-core": "^5.108.0",
     "@tanstack/react-query": "^5.90.5",
     "@testing-library/react": "^16.0.0",
     "@types/react": "^19.0.0",
@@ -153,7 +122,7 @@
     "zod": "^4.6.7"
   },
   "joutio": {
-    "bff": "0.9.0"
+    "bff": "0.14.0"
   },
   "overrides": {
     "openapi-typescript": {

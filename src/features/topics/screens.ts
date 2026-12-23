@@ -1,0 +1,44 @@
+import type { ApiParams } from '../../core/api/types.js'
+import { useScreen } from '../../core/screen/use-screen.js'
+import { useScreenPages } from '../../core/screen/use-screen-pages.js'
+
+export type TopicsFilters = NonNullable<ApiParams<'get', '/api/screens/topics'>['query']>
+/** Tri du catalogue (`POPULAR` par défaut côté serveur). */
+export type TopicSort = NonNullable<TopicsFilters['sort']>
+/** Portée « Mes thèmes » (`ALL` par défaut côté serveur). */
+export type TopicScope = NonNullable<TopicsFilters['scope']>
+
+/** Le catalogue des sujets : saisie, univers, portée, tri, en pages. */
+export const useTopicsScreen = (filters: TopicsFilters) =>
+  useScreenPages(
+    '/api/screens/topics',
+    { query: filters },
+    { triggers: ['FOLLOWED_TOPICS'], pageOf: (screen) => screen.topics },
+  )
+
+/** La fiche d'un sujet, relue quand le joueur le suit ou ne le suit plus, et à chaque part comptée d'une partie. */
+export const useTopicScreen = (topicId: string) =>
+  useScreen(
+    '/api/screens/topics/{topicId}',
+    { path: { topicId } },
+    {
+      triggers: [{ type: 'FOLLOWED_TOPICS', id: topicId }, 'PROGRESSION', 'LOCKER', 'GAMES', 'GAME_REWARD'],
+    },
+  )
+
+export type LeaderboardFilters = NonNullable<ApiParams<'get', '/api/screens/topics/{topicId}/leaderboard'>['query']>
+/** Période d'un classement (`ALL_TIME` par défaut côté serveur). */
+export type LeaderboardPeriod = NonNullable<LeaderboardFilters['period']>
+/** Portée d'un classement (`WORLD` par défaut côté serveur). */
+export type LeaderboardScope = NonNullable<LeaderboardFilters['scope']>
+
+/** Tous les classements d'un sujet, en pages. */
+export const useLeaderboardScreen = (topicId: string, filters: LeaderboardFilters) =>
+  useScreenPages(
+    '/api/screens/topics/{topicId}/leaderboard',
+    { path: { topicId }, query: filters },
+    {
+      triggers: ['GAME_REWARD'],
+      pageOf: (screen) => screen.rows,
+    },
+  )

@@ -1,6 +1,0 @@
-export * from './types.js'
-export * from './domain/player-popularity-resource.js'
-export * from './domain/relation-resource.js'
-export * from './hooks/use-contacts.js'
-export * from './hooks/use-relation.js'
-export * from './hooks/use-social-mutations.js'

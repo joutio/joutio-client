@@ -7,14 +7,14 @@ import {
   TRANSITION_GRACE_MS,
   VS_DURATION_MS,
   isBonusRound,
-} from './game-constants.js'
+} from './constants.js'
 import { answerDeadlineMs } from './round.js'
 
-import type { GameRoundState, GameState } from '../types.js'
+import type { DuelRound, DuelState } from '../types.js'
 
 /**
  * Scène courante de l'arène, dérivée **exclusivement** des instants serveur portés par le
- * `Game` (`firstRoundAt`, `shownAt`/`revealAt`, `revealedAt`/`answerDeadlineAt`,
+ * `DuelState` (`firstRoundAt`, `shownAt`/`revealAt`, `revealedAt`/`answerDeadlineAt`,
  * `closedAt`/`nextRoundAt`).
  *
  * <p>Principe : une animation n'est jouée que si sa fenêtre serveur est encore active, et elle
@@ -40,7 +40,7 @@ export type ArenaScene =
   | {
       kind: 'question'
       round: number
-      roundState: GameRoundState
+      roundState: DuelRound
       locked: boolean
       /**
        * Le chrono tourne : réponses révélées **et** apparues (`answerDeadlineAt − ROUND_SECONDS`). Pendant
@@ -54,7 +54,7 @@ export type ArenaScene =
   | {
       kind: 'reveal'
       round: number
-      roundState: GameRoundState
+      roundState: DuelRound
       timeLeft: number
       elapsedMs: number
       overdue: boolean
@@ -70,21 +70,16 @@ interface PhaseWindow {
   deadlineAt: number | null
 }
 
-function roundNumberOf(round: string): number {
-  const parsed = Number(round.replace('ROUND_', ''))
-  return Number.isFinite(parsed) ? parsed : 0
-}
-
-/** Rounds triés par numéro (l'ordre d'insertion du fold n'est pas garanti). */
-function sortedRounds(game: GameState): GameRoundState[] {
-  return Object.values(game.rounds).sort((a, b) => roundNumberOf(a.round) - roundNumberOf(b.round))
+/** Manches triées par numéro. */
+function sortedRounds(game: DuelState): DuelRound[] {
+  return [...game.rounds].sort((a, b) => a.round - b.round)
 }
 
 /**
  * Construit la liste ordonnée des fenêtres de phase. Chaque fenêtre s'appuie sur des instants
  * absolus : aucune durée locale n'est utilisée pour décider d'une transition.
  */
-function buildWindows(game: GameState): PhaseWindow[] {
+function buildWindows(game: DuelState): PhaseWindow[] {
   const windows: PhaseWindow[] = []
   const rounds = sortedRounds(game)
   const firstRoundAt = instantToMillis(game.firstRoundAt)
@@ -194,7 +189,7 @@ function clamp(value: number, min: number, max: number): number {
  *
  * @param graceMs tolérance avant de signaler `overdue` (transition serveur manquée).
  */
-function sceneAt(game: GameState, now: number, graceMs: number = TRANSITION_GRACE_MS): ArenaScene {
+function sceneAt(game: DuelState, now: number, graceMs: number = TRANSITION_GRACE_MS): ArenaScene {
   const rounds = sortedRounds(game)
   const last = rounds[rounds.length - 1] ?? null
   const lastClosedAt = instantToMillis(last?.closedAt)
@@ -300,7 +295,7 @@ function sceneAt(game: GameState, now: number, graceMs: number = TRANSITION_GRAC
   return { kind: 'waiting', overdue: true }
 }
 
-function revealScene(round: GameRoundState, index: number, now: number, overdue = false): ArenaScene {
+function revealScene(round: DuelRound, index: number, now: number, overdue = false): ArenaScene {
   const closedAt = instantToMillis(round.closedAt) ?? now
   return {
     kind: 'reveal',
@@ -314,18 +309,18 @@ function revealScene(round: GameRoundState, index: number, now: number, overdue 
 
 /**
  * Arène : projection déterministe du temps serveur en scènes d'écran, pour une partie donnée.
- * Construite à la demande sur le `Game` (aucun état propre) — le serveur reste seul maître du
+ * Construite à la demande sur l'état du duel (aucun état propre) — le serveur reste seul maître du
  * temps, ce modèle ne fait que dériver ses instants.
  */
 export class Arena {
-  private readonly game: GameState
+  private readonly game: DuelState
 
-  constructor(game: GameState) {
+  constructor(game: DuelState) {
     this.game = game
   }
 
   /** Rounds triés par numéro (l'ordre d'insertion du fold n'est pas garanti). */
-  sortedRounds(): GameRoundState[] {
+  sortedRounds(): DuelRound[] {
     return sortedRounds(this.game)
   }
 
@@ -346,7 +341,7 @@ function instantToMillis(value?: string | null): number | null {
  * Chrono gelé d'un round clos : temps restant réel au moment de la clôture (0 si expiré).
  * Dérivé du serveur (`answerDeadlineAt` − `closedAt`) — pas du dernier tick client.
  */
-function frozenTimeLeft(round: GameRoundState | null): number {
+function frozenTimeLeft(round: DuelRound | null): number {
   if (!round?.answerDeadlineAt || !round?.closedAt) return 0
   const deadline = Date.parse(round.answerDeadlineAt)
   const closed = Date.parse(round.closedAt)

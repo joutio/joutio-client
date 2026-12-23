@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { renderHook } from '@testing-library/react'
-import { createElement, type ReactNode } from 'react'
+import { createElement, useSyncExternalStore, type ReactNode } from 'react'
 import { vi } from 'vitest'
 import type { HttpClient } from '../core/http.js'
 import { queryClientDefaults } from '../core/query/client.js'
@@ -25,17 +25,6 @@ export function fakeHttp(handlers: Partial<Record<'get' | 'post' | 'put' | 'patc
   } satisfies Record<keyof HttpClient, unknown>
 }
 
-/** Commande en attente, résolue ou rejetée par le test : le changement optimiste se lit entre les deux. */
-export function deferred<T = void>() {
-  let resolve: (value: T) => void = () => undefined
-  let reject: (error: unknown) => void = () => undefined
-  const promise = new Promise<T>((ok, ko) => {
-    resolve = ok
-    reject = ko
-  })
-  return { promise, resolve, reject }
-}
-
 /** Transport temps réel de test : `push` simule une trame, `reconnect` une reconnexion. */
 export function fakeRealtime() {
   const listeners = new Map<string, Set<{ onMessage: (message: { body: string }) => void; onConnect?: () => void }>>()
@@ -58,7 +47,27 @@ export function fakeRealtime() {
   }
 }
 
-export const NOW = Date.parse('2026-11-24T10:00:00Z')
+const NOW = Date.parse('2026-11-24T10:00:00Z')
+
+/** Visibilité des écrans de test : `set(false)` masque l'écran, `set(true)` le ramène. */
+export function fakeVisibility(initial = true) {
+  let visible = initial
+  const listeners = new Set<() => void>()
+  return {
+    useScreenVisible: () =>
+      useSyncExternalStore(
+        (listener) => {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        },
+        () => visible,
+      ),
+    set: (next: boolean) => {
+      visible = next
+      listeners.forEach((listener) => listener())
+    },
+  }
+}
 
 /** Rend un hook sous `JoutioClientProvider`, avec la politique de cache des apps et une horloge figée. */
 export function renderWithJoutio<T>(
@@ -67,20 +76,28 @@ export function renderWithJoutio<T>(
     http = fakeHttp(),
     realtime = fakeRealtime().transport,
     client = createTestClient(),
-  }: { http?: ReturnType<typeof fakeHttp>; realtime?: RealtimeTransport; client?: QueryClient } = {},
+    visibility = fakeVisibility(),
+  }: {
+    http?: ReturnType<typeof fakeHttp>
+    realtime?: RealtimeTransport
+    client?: QueryClient
+    visibility?: ReturnType<typeof fakeVisibility>
+  } = {},
 ) {
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(JoutioClientProvider, {
       http: http as unknown as HttpClient,
       realtime,
       clock: () => NOW,
+      useScreenVisible: visibility.useScreenVisible,
+      useAppVisible: visibility.useScreenVisible,
       queryClient: client,
       children,
     })
   return { ...renderHook(hook, { wrapper }), client, http }
 }
 
-export function createTestClient() {
+function createTestClient() {
   return new QueryClient({
     defaultOptions: { ...queryClientDefaults, queries: { ...queryClientDefaults.queries, retry: false } },
   })

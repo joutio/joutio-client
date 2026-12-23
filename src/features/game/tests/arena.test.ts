@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import { Arena } from '../domain/arena.js'
+import { duelState, round } from './duel-fixture.js'
+import {
+  ANSWERS_APPEAR_MS,
+  MATCH_INTRO_MS,
+  QUESTION_READ_MS,
+  RESULT_DELAY_MS,
+  ROUND_SECONDS,
+} from '../domain/constants.js'
+
+const SHOWN = Date.parse('2026-11-11T10:00:00.000Z')
+const REVEALED = SHOWN + QUESTION_READ_MS
+const DEADLINE = REVEALED + ANSWERS_APPEAR_MS + ROUND_SECONDS * 1000
+const iso = (ms: number) => new Date(ms).toISOString()
+
+const game = duelState({
+  rounds: [
+    {
+      ...round(0),
+      status: 'ANSWERABLE',
+      shownAt: iso(SHOWN),
+      revealAt: iso(REVEALED),
+      revealedAt: iso(REVEALED),
+      answerDeadlineAt: iso(DEADLINE),
+    },
+    ...[1, 2, 3, 4, 5, 6].map(round),
+  ],
+})
+
+function question(now: number) {
+  const scene = new Arena(game).sceneAt(now)
+  if (scene.kind !== 'question') throw new Error(`scène ${scene.kind}`)
+  return scene
+}
+
+describe('Arena.sceneAt, manche ouverte', () => {
+  it('verrouille la question pendant la lecture, chrono plein et arrêté', () => {
+    const scene = question(SHOWN + 500)
+    expect(scene.locked).toBe(true)
+    expect(scene.timerRunning).toBe(false)
+    expect(scene.timeLeft).toBe(ROUND_SECONDS)
+  })
+
+  it("ouvre les réponses à la révélation sans lancer le chrono pendant l'apparition", () => {
+    const scene = question(REVEALED + ANSWERS_APPEAR_MS - 1)
+    expect(scene.locked).toBe(false)
+    expect(scene.timerRunning).toBe(false)
+    expect(scene.timeLeft).toBe(ROUND_SECONDS)
+  })
+
+  it("lance le chrono à la fin de l'apparition", () => {
+    const start = REVEALED + ANSWERS_APPEAR_MS
+    expect(question(start).timerRunning).toBe(true)
+    expect(question(start + 2500).timeLeft).toBeCloseTo(7.5)
+  })
+
+  it("tombe à 0 à l'échéance serveur", () => {
+    const scene = question(DEADLINE)
+    expect(scene.timerRunning).toBe(true)
+    expect(scene.timeLeft).toBe(0)
+  })
+})
+
+describe('Arena.sceneAt, autour des manches', () => {
+  const FIRST = Date.parse('2026-11-11T09:00:00.000Z')
+
+  it("joue l'écran VS au début de l'intro de la partie", () => {
+    const scene = new Arena(duelState({ firstRoundAt: iso(FIRST) })).sceneAt(FIRST - MATCH_INTRO_MS + 100)
+    expect(scene).toMatchObject({ kind: 'vs', elapsedMs: 100 })
+  })
+
+  it("attend tant que le premier tour n'est pas daté", () => {
+    expect(new Arena(duelState()).sceneAt(FIRST)).toEqual({ kind: 'waiting', overdue: false })
+  })
+
+  it('laisse finir la révélation de la dernière manche avant le résultat', () => {
+    const closed = FIRST + 60_000
+    const finished = duelState({
+      status: 'FINISHED',
+      rounds: [...[0, 1, 2, 3, 4, 5].map(round), { ...round(6), status: 'CLOSED', closedAt: iso(closed) }],
+    })
+    expect(new Arena(finished).sceneAt(closed + 100).kind).toBe('reveal')
+    expect(new Arena(finished).sceneAt(closed + RESULT_DELAY_MS).kind).toBe('result')
+  })
+
+  it("montre le résultat d'une partie annulée", () => {
+    expect(new Arena(duelState({ status: 'CANCELED' })).sceneAt(FIRST).kind).toBe('result')
+  })
+})

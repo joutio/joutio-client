@@ -1,17 +1,17 @@
-// Génère les types du catalogue du BFF (ADR 0002) depuis son OpenAPI.
+// Génère les types de l'API du BFF (écrans, actions, records poussés) depuis son OpenAPI (ADR 0005).
 //
 //   npm run contract                 → openapi.json de la release du BFF épinglée (package.json › joutio.bff),
 //                                      lue par `gh release download` (session gh, dépôt privé joutio/joutio-bff)
-//   npm run contract -- --file <p>   → un openapi.json local (BFF : `mvn test -Dtest=CatalogContractTest`)
+//   npm run contract -- --file <p>   → un openapi.json local (BFF : `mvn test -Dtest=ApiContractTest`)
 //
-// Écrit src/core/catalog/contract.ts, commité : un écart avec le code casse `npm run typecheck`.
+// Écrit src/core/api/contract.ts, commité : un écart avec le code casse `npm run typecheck`.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import openapiTS, { astToString } from 'openapi-typescript'
 
 const root = new URL('..', import.meta.url)
-const output = new URL('src/core/catalog/contract.ts', root)
+const output = new URL('src/core/api/contract.ts', root)
 const args = process.argv.slice(2)
 const fileIndex = args.indexOf('--file')
 
@@ -36,6 +36,6 @@ if (fileIndex >= 0) {
 
 const document = JSON.parse(source)
 const ast = await openapiTS(document)
-const header = `// Généré par \`npm run contract\` depuis l'OpenAPI du catalogue du BFF (${document.info?.version ?? '?'}). Ne pas éditer.\n\n`
+const header = `// Généré par \`npm run contract\` depuis l'OpenAPI du BFF (${document.info?.version ?? '?'}). Ne pas éditer.\n\n`
 writeFileSync(output, header + astToString(ast))
 console.log(`contract.ts écrit ${origin} → ${fileURLToPath(output)}`)

@@ -16,7 +16,7 @@ export type Translator = (key: MessageKey, values?: MessageValues) => string
 
 export const LANGUAGES: readonly Language[] = ['fr', 'en']
 
-export const dictionaries: Record<Language, Messages> = { fr, en }
+const dictionaries: Record<Language, Messages> = { fr, en }
 
 /** Langue prise en charge la plus proche d'une locale (`en-GB` → `en`) ; le français à défaut. */
 export function languageOf(locale: string | null | undefined): Language {

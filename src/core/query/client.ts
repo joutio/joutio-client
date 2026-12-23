@@ -13,26 +13,19 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 }
 
 /**
- * Politique de fraîcheur des deux apps (`docs/frontend/donnees-et-etat.md`) : une donnée ne se relit jamais d'elle-même.
- * Elle change par le premier chargement, les mutations optimistes, les valeurs temps réel et le tiré pour
- * rafraîchir. Une vue qu'un changement a rendue périmée (`refetchType: 'none'`) est relue à sa prochaine ouverture
- * (`refetchOnMount` par défaut : seulement si périmée).
+ * Politique des deux apps (`docs/frontend/donnees-et-etat.md`) : un écran est toujours périmé, il se relit à son
+ * ouverture, au retour au premier plan (le `focusManager` branché par l'app) et sur un signal du fil. La reconnexion
+ * du réseau ne relit rien d'elle-même : c'est la reconnexion du fil qui relit les écrans.
  */
 export const queryClientDefaults = {
   queries: {
-    staleTime: Number.POSITIVE_INFINITY,
-    refetchOnWindowFocus: false,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     refetchOnReconnect: false,
     retry: shouldRetry,
   },
   mutations: { retry: false },
 } satisfies NonNullable<QueryClientConfig['defaultOptions']>
-
-/**
- * Lecture REST non vivante qu'un calcul du serveur change sans la pousser (rang, complétion, historique, classement) :
- * relue à chaque ouverture de son écran, jamais pendant qu'il reste affiché.
- */
-export const READ_ON_OPEN = { staleTime: 0 } as const
 
 export function createJoutioQueryClient(config: Omit<QueryClientConfig, 'defaultOptions'> = {}): QueryClient {
   return new QueryClient({ ...config, defaultOptions: queryClientDefaults })

@@ -1,0 +1,68 @@
+import { z } from 'zod'
+import type { Schema } from '../../core/api/types.js'
+import type { MessageKey } from '../../core/i18n/translate.js'
+import { birthDateIssue } from './domain/age.js'
+
+/** Code à usage unique reçu par e-mail (connexion, suppression du compte) : chiffres, longueur fixe. */
+export const OTP_LENGTH = 6
+/** Délai avant de pouvoir redemander un code. */
+export const OTP_RESEND_SECONDS = 60
+
+const key = (message: MessageKey) => ({ error: message })
+
+/** Connexion par code : adresse e-mail. */
+export const loginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .pipe(z.email(key('form.invalidEmail'))),
+})
+
+/** Code à usage unique : exactement `OTP_LENGTH` chiffres. */
+export const otpSchema = z.object({
+  code: z.string().regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), key('form.otpIncomplete')),
+})
+
+/**
+ * Date de naissance (`AAAA-MM-JJ`) au jour `today` : règles de `domain/age`. Le refus pour âge (`underage`) porte sa
+ * propre clé : l'écran l'affiche en page d'arrêt, pas sous le champ.
+ */
+export const birthDateSchema = (today: string) =>
+  z.object({
+    birthDate: z.string().superRefine((value, context) => {
+      const issue = birthDateIssue(value, today)
+      if (issue)
+        context.addIssue({
+          code: 'custom',
+          message: issue === 'underage' ? 'tooYoung.title' : 'account.birthDateInvalid',
+        })
+    }),
+  })
+
+export type ContentNoticeCategory = Schema<'SubmitContentNoticeRequest'>['category']
+
+/** Motifs proposés pour signaler un contenu illicite, dans l'ordre d'affichage. */
+export const CONTENT_NOTICE_CATEGORIES: readonly ContentNoticeCategory[] = [
+  'COPYRIGHT',
+  'IMAGE_RIGHTS',
+  'IMPERSONATION',
+  'OTHER_ILLEGAL',
+]
+
+/** Description d'un signalement de contenu : 20 à 4 000 caractères (`SubmitContentNoticeRequest` du BFF). */
+export const CONTENT_NOTICE_MIN_DESCRIPTION = 20
+export const MAX_NOTICE_DESCRIPTION = 4000
+
+/** Signalement de contenu illicite (sujet) : catégorie, description motivée, déclaration de bonne foi. */
+export const contentNoticeSchema = z.object({
+  category: z.custom<ContentNoticeCategory>(
+    (value) => CONTENT_NOTICE_CATEGORIES.includes(value as ContentNoticeCategory),
+    key('form.required'),
+  ),
+  description: z
+    .string()
+    .trim()
+    .max(MAX_NOTICE_DESCRIPTION, key('form.tooLong'))
+    .min(CONTENT_NOTICE_MIN_DESCRIPTION, key('form.tooShort')),
+  goodFaith: z.boolean().refine((value) => value, key('form.required')),
+})
