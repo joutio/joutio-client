@@ -1,4 +1,4 @@
-import { skipToken, useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { request } from '../api/request.js'
 import type { ApiParams, ApiPath, ApiResponse } from '../api/types.js'
 import type { ApiError, SearchResponse } from '../types/common.js'
@@ -35,12 +35,12 @@ export function useScreenPages<P extends PagedPath>(
     number
   >({
     queryKey: screenPagesKey(path, params),
-    queryFn: enabled
-      ? ({ pageParam, signal }) => {
-          const { query } = params as { query?: Record<string, unknown> }
-          return request(http, 'get', path, { ...params, query: { ...query, page: pageParam }, signal } as never)
-        }
-      : skipToken,
+    // Toujours une fonction, jamais `skipToken` : voir `useScreen`.
+    queryFn: ({ pageParam, signal }) => {
+      const { query } = params as { query?: Record<string, unknown> }
+      return request(http, 'get', path, { ...params, query: { ...query, page: pageParam }, signal } as never)
+    },
+    enabled,
     initialPageParam: 0,
     getNextPageParam: (last) => {
       const page = pageOf(last)

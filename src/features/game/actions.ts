@@ -15,20 +15,19 @@ export const useRemindRoom = () => useAction('post', '/api/rooms/{roomId}/remind
 
 /** Chercher un adversaire (`201` : `{ matchmakingId }`). */
 export const useStartMatchmaking = () => useAction('post', '/api/matchmakings')
-export const useCancelMatchmaking = () => useAction('delete', '/api/matchmakings/{matchmakingId}')
 
 /** Délai entre deux envois d'une réponse tant que la manche est ouverte ([parties](docs/api/parties.md)). */
 export const ANSWER_RETRY_DELAY_MS = 2_500
 
 /**
  * Répondre à une manche. Le serveur est idempotent par manche : une erreur réseau ou serveur est renvoyée toutes les
- * 2,5 s, quatre fois au plus ; une 4xx (manche close, échéance dépassée) ne l'est pas. Le score vient du canal de la
- * partie.
+ * 2,5 s, quatre fois au plus ; une 4xx (manche close, échéance dépassée) ne l'est pas. Le score vient de l'état poussé.
  */
 export const useAnswerRound = () =>
   useAction('put', '/api/games/{gameId}/rounds/{round}/answer', {
     retry: (failureCount, error) => failureCount < 4 && !isClientError(error),
     retryDelay: ANSWER_RETRY_DELAY_MS,
+    immediate: true,
   })
 
-export const useForfeitGame = () => useAction('put', '/api/games/{gameId}/forfeit')
+export const useForfeitGame = () => useAction('put', '/api/games/{gameId}/forfeit', { immediate: true })

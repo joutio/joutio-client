@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
-import { useChannelState } from '../../core/channel/use-channel-state.js'
-import { useSubscription } from '../../core/realtime/use-subscription.js'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
+import { useAction } from '../../core/action/use-action.js'
+import { duelStateKey, newestState } from '../../core/realtime/duel-state.js'
 import { useScreen } from '../../core/screen/use-screen.js'
 import { useScreenPages } from '../../core/screen/use-screen-pages.js'
-import { roomRefusalOf, type RoomRefusal } from './domain/room-refusal.js'
-import type { AcceptedChallengeItem, ChallengeItem, RoomEntryRefusal } from './types.js'
+import type { AcceptedChallengeItem, ChallengeItem, DuelState } from './types.js'
 
 /**
  * Défis ([écrans](docs/api/ecrans.md#défis--get-apiscreenschallengespagesize)) : reçus en pages, le reste dans la
@@ -36,54 +36,44 @@ export function useSentChallenge(challengeId: string | null): ChallengeItem | un
   return screen.data?.pages[0]?.sent.find((challenge) => challenge.challengeId === challengeId)
 }
 
-/**
- * L'aperçu d'un salon avant d'y entrer (lien partagé) : l'écran seul, sans son canal, donc sans présence. Tout joueur
- * connecté le lit.
- */
-export const useRoomPreview = (roomId: string) =>
-  useScreen('/api/screens/rooms/{roomId}', { path: { roomId } }, { triggers: [] })
+/** Un salon, relu à chaque changement. Le lire n'y fait pas entrer (`useRoomPresence`). */
+export const useRoomScreen = (roomId: string) =>
+  useScreen('/api/screens/rooms/{roomId}', { path: { roomId } }, { triggers: [{ type: 'ROOMS', id: roomId }] })
 
-/**
- * Un salon : l'écran, puis son état poussé sur le canal `/user/queue/rooms/{roomId}`, dont l'abonnement vaut présence
- * (le joueur est dans le salon tant que l'écran est monté). Un joueur nouveau dans l'état fait relire l'écran.
- */
-export function useRoomScreen(roomId: string) {
-  const screen = useRoomPreview(roomId)
-  const state = useChannelState(`/user/queue/rooms/${roomId}`, screen.data?.state)
-  const unknownPlayer = state?.places.some(
-    (place) => !screen.data?.players.some((card) => card.player.playerId === place.playerId),
-  )
-  const { refetch } = screen
-  useEffect(() => {
-    if (unknownPlayer) void refetch()
-  }, [unknownPlayer, refetch])
-  return { ...screen, data: screen.data && state ? { ...screen.data, state } : screen.data }
-}
-
-/**
- * Une recherche d'adversaire : l'écran, puis son état poussé sur `/user/queue/matchmakings/{matchmakingId}` ; quitter
- * l'écran annule la recherche. L'adversaire trouvé fait relire l'écran.
- */
+/** Une recherche d'adversaire, relue à chaque changement. Quitter l'écran pendant qu'elle tourne l'annule. */
 export function useMatchmakingScreen(matchmakingId: string) {
-  const screen = useScreen('/api/screens/matchmakings/{matchmakingId}', { path: { matchmakingId } }, { triggers: [] })
-  const state = useChannelState(`/user/queue/matchmakings/${matchmakingId}`, screen.data?.state)
-  const unknownOpponent = state?.opponentId != null && screen.data?.opponent?.player.playerId !== state.opponentId
-  const { refetch } = screen
+  const screen = useScreen(
+    '/api/screens/matchmakings/{matchmakingId}',
+    { path: { matchmakingId } },
+    { triggers: [{ type: 'MATCHMAKINGS', id: matchmakingId }] },
+  )
+  const { mutate: cancel } = useAction('delete', '/api/matchmakings/{matchmakingId}', { immediate: true })
+  const searching = useRef(false)
   useEffect(() => {
-    if (unknownOpponent) void refetch()
-  }, [unknownOpponent, refetch])
-  return { ...screen, data: screen.data && state ? { ...screen.data, state } : screen.data }
+    searching.current = screen.data?.state.status === 'SEARCHING'
+  })
+  useEffect(
+    () => () => {
+      if (searching.current) cancel({ path: { matchmakingId } })
+    },
+    [cancel, matchmakingId],
+  )
+  return screen
 }
 
-/** L'arène : l'écran, puis l'état du duel poussé sur `/user/queue/games/{gameId}`, masqué selon le lecteur. */
+const pushedOnly = () => Promise.reject<DuelState>(new Error('duel state is only pushed by the realtime feed'))
+
+/** L'arène : l'écran, puis chaque état du duel dès qu'il est poussé, masqué selon le lecteur. */
 export function useDuelScreen(gameId: string) {
   const screen = useScreen(
     '/api/screens/games/{gameId}',
     { path: { gameId } },
     { triggers: [{ type: 'GAMES', id: gameId }] },
   )
-  const state = useChannelState(`/user/queue/games/${gameId}`, screen.data?.state)
-  return { ...screen, data: screen.data && state ? { ...screen.data, state } : screen.data }
+  // Jamais lu par requête : le fil l'écrit. La `queryFn` existe pour TanStack, qui refuse une requête qui n'en a pas.
+  const { data: pushed } = useQuery<DuelState>({ queryKey: duelStateKey(gameId), queryFn: pushedOnly, enabled: false })
+  const state = newestState(screen.data?.state, pushed)
+  return { ...screen, data: screen.data && state && { ...screen.data, state } }
 }
 
 /** Le résultat d'une partie, relu à chaque part comptée de ce qu'elle a rapporté (`GAME_REWARD`). */
@@ -98,22 +88,3 @@ export const useResultScreen = (gameId: string) =>
       ],
     },
   )
-
-const parseRefusal = (body: string): RoomEntryRefusal | undefined => {
-  try {
-    const value = JSON.parse(body) as Partial<RoomEntryRefusal> | null
-    return typeof value?.roomId === 'string' && value.problem ? (value as RoomEntryRefusal) : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/**
- * Refus d'entrée dans le salon `roomId` (`/user/queue/room-presence`) : salle pleine, joueur non invité, salle
- * disparue, ou indisponible.
- */
-export function useRoomRefusal(roomId: string, onRefusal: (refusal: RoomRefusal) => void) {
-  useSubscription('/user/queue/room-presence', parseRefusal, (event) => {
-    if (event.roomId === roomId) onRefusal(roomRefusalOf(event.problem.type))
-  })
-}

@@ -1,12 +1,12 @@
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { createContext, createElement, useContext, useMemo, type ReactNode } from 'react'
 import type { HttpClient } from '../http.js'
-import type { RealtimeTransport } from '../realtime/transport.js'
+import type { Realtime } from '../realtime/realtime.js'
 
 /** Ce que l'app fournit une fois, à la racine : HTTP, temps réel, horloge et visibilité de l'app et des écrans. */
 export interface JoutioRuntime {
   http: HttpClient
-  realtime: RealtimeTransport
+  realtime: Realtime
   /** Instant courant en epoch ms (`Date.now` dans les apps, une horloge figée dans les tests). */
   clock: () => number
   /**

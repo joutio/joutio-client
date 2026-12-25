@@ -20,13 +20,3 @@ export const triggeredBy = (trigger: ScreenTrigger, signal: FeedSignal): boolean
   typeof trigger === 'string'
     ? trigger === signal.type
     : trigger.type === signal.type && signal.ids.includes(trigger.id)
-
-/** Lit une trame du fil ; `undefined` si elle est illisible. */
-export function parseSignal(body: string): FeedSignal | undefined {
-  try {
-    const value = JSON.parse(body) as Partial<FeedSignal> | null
-    return typeof value?.type === 'string' && Array.isArray(value.ids) ? (value as FeedSignal) : undefined
-  } catch {
-    return undefined
-  }
-}

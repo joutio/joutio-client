@@ -1,57 +1,111 @@
 // @vitest-environment jsdom
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { useRealtime } from '../../../core/realtime/use-realtime.js'
 import { fakeHttp, fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
-import { useAcceptedChallenge, useRoomRefusal, useRoomScreen } from '../screens.js'
+import { useRoomPresence } from '../presence.js'
+import { useAcceptedChallenge, useDuelScreen, useMatchmakingScreen } from '../screens.js'
 
-const card = (playerId: string) => ({ player: { playerId }, rating: null, country: null })
-const state = (version: number, players: string[]) => ({
-  status: 'WAITING_PLAYERS',
-  expiresAt: '2026-11-24T11:00:00Z',
-  places: players.map((playerId) => ({ playerId, role: 'GUEST', present: true, remindableAt: null })),
-  gameId: null,
-  failureReason: null,
-  version,
-})
+// La lib compile sans DOM : seule la partie de `console` que le test observe.
+declare const console: { error: (...args: unknown[]) => void }
 
-describe('useRoomScreen', () => {
-  it("prend l'état poussé, et relit l'écran quand un joueur nouveau arrive", async () => {
-    let reads = 0
-    const http = fakeHttp({
-      get: () => {
-        reads += 1
-        const players = reads === 1 ? ['me'] : ['me', 'ada']
-        return { roomId: 'r1', players: players.map(card), state: state(reads, players) }
+const duel = (version: number, gameId = 'g1') => ({ gameId, status: 'IN_PROGRESS', rounds: [], version })
+
+describe('useDuelScreen', () => {
+  it("garde le plus récent de l'état lu et de l'état poussé, pour ce duel seulement", async () => {
+    const http = fakeHttp({ get: () => ({ gameId: 'g1', state: duel(2) }) })
+    const fake = fakeRealtime()
+    const errors = vi.spyOn(console, 'error')
+    const { result } = renderWithJoutio(
+      () => {
+        useRealtime()
+        return useDuelScreen('g1')
       },
-    })
-    const realtime = fakeRealtime()
-    const { result } = renderWithJoutio(() => useRoomScreen('r1'), { http, realtime: realtime.transport })
-    await waitFor(() => expect(result.current.data?.players).toHaveLength(1))
-    expect(realtime.subscribed('/user/queue/rooms/r1')).toBe(true)
-
-    act(() => realtime.push('/user/queue/rooms/r1', state(5, ['me', 'ada'])))
-
-    expect(result.current.data?.state.version).toBe(5)
-    await waitFor(() => expect(result.current.data?.players).toHaveLength(2))
-    expect(result.current.data?.state.version).toBe(5)
+      { http, realtime: fake.realtime },
+    )
+    act(() => fake.push('games', duel(3)))
+    await waitFor(() => expect(result.current.data?.state.version).toBe(3))
+    act(() => fake.push('games', duel(1)))
+    act(() => fake.push('games', duel(9, 'g2')))
+    expect(result.current.data?.state.version).toBe(3)
+    act(() => fake.push('games', duel(4)))
+    await waitFor(() => expect(result.current.data?.state.version).toBe(4))
+    expect(errors).not.toHaveBeenCalled()
+    errors.mockRestore()
   })
 })
 
-describe('useRoomRefusal', () => {
-  it('rend le refus du salon affiché, et ignore les autres', () => {
-    const realtime = fakeRealtime()
-    const onRefusal = vi.fn()
-    renderWithJoutio(() => useRoomRefusal('r1', onRefusal), { realtime: realtime.transport })
-
-    act(() =>
-      realtime.push('/user/queue/room-presence', { roomId: 'r2', problem: { type: 'urn:joutio:room:alreadyFull' } }),
+describe('useRoomPresence', () => {
+  const render = (http = fakeHttp()) => {
+    const fake = fakeRealtime()
+    const sent = () => [...http.put.mock.calls.map(() => 'PUT'), ...http.delete.mock.calls.map(() => 'DELETE')]
+    const view = renderWithJoutio(
+      () => {
+        useRealtime()
+        return useRoomPresence('r1')
+      },
+      { http, realtime: fake.realtime },
     )
-    act(() =>
-      realtime.push('/user/queue/room-presence', { roomId: 'r1', problem: { type: 'urn:joutio:room:alreadyFull' } }),
-    )
+    return { ...fake, ...view, sent }
+  }
 
-    expect(onRefusal).toHaveBeenCalledOnce()
-    expect(onRefusal).toHaveBeenCalledWith('FULL')
+  it("entre à l'ouverture et à chaque reconnexion, sort en quittant l'écran", async () => {
+    const { lose, reconnect, unmount, sent } = render()
+    await waitFor(() => expect(sent()).toEqual(['PUT']))
+    act(lose)
+    expect(sent()).toEqual(['PUT'])
+    act(reconnect)
+    await waitFor(() => expect(sent()).toEqual(['PUT', 'PUT']))
+    unmount()
+    await waitFor(() => expect(sent()).toEqual(['PUT', 'PUT', 'DELETE']))
+  })
+
+  it("n'envoie la sortie qu'une fois l'entrée terminée", async () => {
+    let entered = () => {}
+    const { unmount, sent } = render(fakeHttp({ put: () => new Promise<void>((resolve) => (entered = resolve)) }))
+    await waitFor(() => expect(sent()).toEqual(['PUT']))
+    unmount()
+    await Promise.resolve()
+    expect(sent()).toEqual(['PUT'])
+    entered()
+    await waitFor(() => expect(sent()).toEqual(['PUT', 'DELETE']))
+  })
+
+  it("rend le refus d'entrée, et réessaie", async () => {
+    let full = true
+    const http = fakeHttp({
+      put: () => {
+        if (full) throw { type: 'urn:joutio:room:alreadyFull', statusCode: 400 }
+      },
+    })
+    const { result } = render(http)
+    await waitFor(() => expect(result.current.refusal).toBe('FULL'))
+    full = false
+    act(() => result.current.retry())
+    await waitFor(() => expect(result.current.refusal).toBeNull())
+  })
+})
+
+describe('useMatchmakingScreen', () => {
+  const render = (status: string) => {
+    const http = fakeHttp({ get: () => ({ matchmakingId: 'm1', state: { status } }) })
+    return renderWithJoutio(() => useMatchmakingScreen('m1'), { http, strict: true })
+  }
+
+  it("quitter l'écran annule la recherche en cours, une seule fois", async () => {
+    const { result, http, unmount } = render('SEARCHING')
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    expect(http.delete).not.toHaveBeenCalled()
+    unmount()
+    await waitFor(() => expect(http.delete).toHaveBeenCalledOnce())
+  })
+
+  it("quitter l'écran après la recherche n'annule rien", async () => {
+    const { result, http, unmount } = render('COMPLETED')
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    unmount()
+    await Promise.resolve()
+    expect(http.delete).not.toHaveBeenCalled()
   })
 })
 

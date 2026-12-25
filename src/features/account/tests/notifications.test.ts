@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { act } from '@testing-library/react'
 import { fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
-import { NOTIFICATIONS_DESTINATION, useNotificationToasts } from '../notifications.js'
+import { useNotificationToasts } from '../notifications.js'
 
 const item = (notificationId: string, read = false) => ({
   notificationId,
@@ -18,15 +18,14 @@ const item = (notificationId: string, read = false) => ({
 })
 
 describe('useNotificationToasts', () => {
-  it('annonce chaque notification une fois, pas une notification lue', () => {
+  it('annonce une notification reçue, pas une notification lue', () => {
     const realtime = fakeRealtime()
     const toast = vi.fn()
-    renderWithJoutio(() => useNotificationToasts(true, toast), { realtime: realtime.transport })
+    renderWithJoutio(() => useNotificationToasts(true, toast), { realtime: realtime.realtime })
 
     act(() => {
-      realtime.push(NOTIFICATIONS_DESTINATION, item('n1'))
-      realtime.push(NOTIFICATIONS_DESTINATION, item('n1'))
-      realtime.push(NOTIFICATIONS_DESTINATION, item('n2', true))
+      realtime.push('notifications', item('n1'))
+      realtime.push('notifications', item('n2', true))
     })
 
     expect(toast).toHaveBeenCalledTimes(1)

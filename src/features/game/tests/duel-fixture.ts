@@ -19,6 +19,7 @@ export const round = (index: number): DuelRound => ({
 
 /** Un duel en cours, sept manches, à la version 0. */
 export const duelState = (overrides: Partial<DuelState> = {}): DuelState => ({
+  gameId: 'g1',
   status: 'IN_PROGRESS',
   startedAt: null,
   firstRoundAt: null,

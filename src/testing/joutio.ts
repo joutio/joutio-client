@@ -4,7 +4,7 @@ import { createElement, useSyncExternalStore, type ReactNode } from 'react'
 import { vi } from 'vitest'
 import type { HttpClient } from '../core/http.js'
 import { queryClientDefaults } from '../core/query/client.js'
-import type { RealtimeTransport } from '../core/realtime/transport.js'
+import type { Pushed, Realtime, RealtimeStatus } from '../core/realtime/realtime.js'
 import { JoutioClientProvider } from '../core/runtime/context.js'
 
 type Handler = (path: string, options?: { body?: unknown; query?: unknown }) => unknown
@@ -25,25 +25,36 @@ export function fakeHttp(handlers: Partial<Record<'get' | 'post' | 'put' | 'patc
   } satisfies Record<keyof HttpClient, unknown>
 }
 
-/** Transport temps réel de test : `push` simule une trame, `reconnect` une reconnexion. */
+/** Connexion de test : `push` simule un message d'une file ; `lose` et `reconnect`, une coupure et son retour. */
 export function fakeRealtime() {
-  const listeners = new Map<string, Set<{ onMessage: (message: { body: string }) => void; onConnect?: () => void }>>()
-  const transport: RealtimeTransport = {
-    subscribe: (destination, onMessage, onConnect) => {
-      const entry = { onMessage, onConnect }
-      const set = listeners.get(destination) ?? new Set()
-      set.add(entry)
-      listeners.set(destination, set)
-      onConnect?.()
-      return () => set.delete(entry)
+  const listeners = new Map<string, Set<(message: never) => void>>()
+  const watchers = new Set<() => void>()
+  let status: RealtimeStatus = 'idle'
+  const change = (next: RealtimeStatus) => {
+    status = next
+    watchers.forEach((watcher) => watcher())
+  }
+  const realtime: Realtime = {
+    open: () => change('online'),
+    close: () => change('idle'),
+    restart: vi.fn(),
+    listen: (queue, listener) => {
+      const set = listeners.get(queue) ?? new Set()
+      listeners.set(queue, set.add(listener))
+      return () => void set.delete(listener)
+    },
+    status: () => status,
+    watch: (watcher) => {
+      watchers.add(watcher)
+      return () => void watchers.delete(watcher)
     },
   }
   return {
-    transport,
-    push: (destination: string, frame: unknown) =>
-      listeners.get(destination)?.forEach((entry) => entry.onMessage({ body: JSON.stringify(frame) })),
-    reconnect: () => listeners.forEach((set) => set.forEach((entry) => entry.onConnect?.())),
-    subscribed: (destination: string) => (listeners.get(destination)?.size ?? 0) > 0,
+    realtime,
+    push: (queue: keyof Pushed, message: unknown) =>
+      listeners.get(queue)?.forEach((listener) => listener(message as never)),
+    lose: () => change('reconnecting'),
+    reconnect: () => change('online'),
   }
 }
 
@@ -74,14 +85,17 @@ export function renderWithJoutio<T>(
   hook: () => T,
   {
     http = fakeHttp(),
-    realtime = fakeRealtime().transport,
+    realtime = fakeRealtime().realtime,
     client = createTestClient(),
     visibility = fakeVisibility(),
+    strict = false,
   }: {
     http?: ReturnType<typeof fakeHttp>
-    realtime?: RealtimeTransport
+    realtime?: Realtime
     client?: QueryClient
     visibility?: ReturnType<typeof fakeVisibility>
+    /** Monté deux fois, comme en développement. */
+    strict?: boolean
   } = {},
 ) {
   const wrapper = ({ children }: { children: ReactNode }) =>
@@ -94,7 +108,7 @@ export function renderWithJoutio<T>(
       queryClient: client,
       children,
     })
-  return { ...renderHook(hook, { wrapper }), client, http }
+  return { ...renderHook(hook, { wrapper, reactStrictMode: strict }), client, http }
 }
 
 function createTestClient() {

@@ -114,9 +114,11 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8",
     "vitest": "^5.0.5",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@stomp/stompjs": "^7.5.0"
   },
   "peerDependencies": {
+    "@stomp/stompjs": "^7.3.0",
     "@tanstack/react-query": "^5.90.5",
     "react": ">=18",
     "zod": "^4.6.7"

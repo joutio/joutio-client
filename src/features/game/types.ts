@@ -19,7 +19,6 @@ export type AnswerView = Schema<'AnswerView'>
 export type ResultScreen = Schema<'ResultScreen'>
 export type ReviewRound = Schema<'ReviewRound'>
 export type MatchItem = Schema<'MatchItem'>
-export type RoomEntryRefusal = Schema<'RoomPresenceRefusal'>
 
 /** Niveau du robot d'un entraînement (`POST /api/rooms`, `type: BOT`). */
 export type BotDifficulty = NonNullable<Schema<'CreateRoomRequest'>['difficulty']>

@@ -1,4 +1,4 @@
-import { skipToken, useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { request } from '../api/request.js'
 import type { ApiParams, ApiPath, ApiResponse } from '../api/types.js'
 import type { ScreenTrigger } from '../feed/signals.js'
@@ -43,7 +43,9 @@ export function useScreen<P extends ApiPath<'get'>>(
   const visible = useVisible(scope)
   return useQuery({
     queryKey: screenKey(path, params),
-    queryFn: enabled ? ({ signal }) => request(http, 'get', path, { ...params, signal }) : skipToken,
+    // Pas de `skipToken` : les observateurs d'une clé partagent sa requête, et un inactif en retirerait la lecture.
+    queryFn: ({ signal }) => request(http, 'get', path, { ...params, signal }),
+    enabled,
     meta: { triggers },
     subscribed: visible,
     placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === path ? previous : undefined),

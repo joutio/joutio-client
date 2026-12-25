@@ -1473,6 +1473,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rooms/{roomId}/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["enterRoom"];
+        post?: never;
+        delete: operations["leaveRoom"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/questions/{questionId}": {
         parameters: {
             query?: never;
@@ -2278,6 +2294,8 @@ export interface components {
             unreadNotifications: number;
             /** Format: int64 */
             challengesBadge: number;
+            /** Format: int64 */
+            moderationBadge: number;
             incomingRematch: components["schemas"]["ShellScreenIncomingRematch"] | null;
             activeGames: components["schemas"]["ShellScreenActiveGame"][];
         };
@@ -2348,8 +2366,6 @@ export interface components {
             gameId: string | null;
             /** @enum {string|null} */
             failureReason: "PLAYED_QUESTIONS_FAILED" | "PLAYED_QUESTIONS_TIMEOUT" | "QUESTION_DRAW_FAILED" | "QUESTION_DRAW_TIMEOUT" | "TOPIC_NOT_AVAILABLE_IN_LANGUAGE" | "TOPIC_UNAVAILABLE" | "TOPIC_CHECK_FAILED" | "GAME_CREATION_TIMEOUT" | "ROOM_PREPARATION_STALLED" | "ROOM_PREPARATION_FAILED" | null;
-            /** Format: int64 */
-            version: number;
         };
         RoomStatePlace: {
             playerId: string;
@@ -2562,8 +2578,6 @@ export interface components {
             deadlineAt: string;
             opponentId: string | null;
             roomId: string | null;
-            /** Format: int64 */
-            version: number;
         };
         HomeScreen: {
             pseudonym: string | null;
@@ -2653,6 +2667,7 @@ export interface components {
             state: components["schemas"]["DuelState"];
         };
         DuelState: {
+            gameId: string;
             /** @enum {string} */
             status: "IN_PROGRESS" | "FINISHED" | "CANCELED";
             /** Format: date-time */
@@ -2908,17 +2923,8 @@ export interface components {
         };
         FeedSignal: {
             /** @enum {string} */
-            type: "ACCOUNT" | "CHALLENGES" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "LOCKER" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_REWARD" | "WORKSHOP";
+            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "LOCKER" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_REWARD" | "WORKSHOP";
             ids: string[];
-        };
-        RoomPresenceRefusal: {
-            roomId: string;
-            problem: components["schemas"]["RoomRefusal"];
-        };
-        RoomRefusal: {
-            type: string | null;
-            title: string | null;
-            detail: string | null;
         };
     };
     responses: never;
@@ -6264,6 +6270,64 @@ export interface operations {
         };
     };
     cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    enterRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    leaveRoom: {
         parameters: {
             query?: never;
             header?: never;

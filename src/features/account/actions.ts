@@ -10,7 +10,7 @@ export const useRequestDeletionCode = () => useAction('post', '/api/me/deletion-
 export const useDeleteAccount = () => useAction('post', '/api/me/deletion')
 
 /** Notifications : lire, supprimer, une ou toutes ; activer ou couper une catégorie. */
-export const useReadNotification = () => useAction('put', '/api/me/notifications/{notificationId}/read')
+export const useReadNotification = () => useAction('put', '/api/me/notifications/{notificationId}/read', { immediate: true })
 export const useReadAllNotifications = () => useAction('put', '/api/me/notifications/read')
 export const useDeleteNotification = () => useAction('delete', '/api/me/notifications/{notificationId}')
 export const useDeleteAllNotifications = () => useAction('delete', '/api/me/notifications')
@@ -18,8 +18,8 @@ export const useEnableNotificationCategory = () => useAction('put', '/api/me/not
 export const useDisableNotificationCategory = () => useAction('delete', '/api/me/notification-categories/{category}')
 
 /** Appareils push (mobile). */
-export const useRegisterPushDevice = () => useAction('put', '/api/me/push-devices/{installationId}')
-export const useUnregisterPushDevice = () => useAction('delete', '/api/me/push-devices/{installationId}')
+export const useRegisterPushDevice = () => useAction('put', '/api/me/push-devices/{installationId}', { immediate: true })
+export const useUnregisterPushDevice = () => useAction('delete', '/api/me/push-devices/{installationId}', { immediate: true })
 
 /** Signalement d'un contenu par un visiteur (DSA), connecté ou non. */
 export const useSubmitContentNotice = () => useAction('post', '/api/public/content-notices')

@@ -1,9 +1,9 @@
 import type { Translator } from '../../../core/i18n/translate.js'
 
-/** Pourquoi l'entrée dans un salon est refusée, d'après le problème poussé par le BFF. */
+/** Pourquoi l'entrée dans un salon est refusée, d'après l'erreur de l'action. */
 export type RoomRefusal = 'FULL' | 'NOT_INVITED' | 'GONE' | 'UNAVAILABLE'
 
-export function roomRefusalOf(problemType: string | null): RoomRefusal {
+export function roomRefusalOf(problemType: string | undefined): RoomRefusal {
   if (problemType === 'urn:joutio:room:alreadyFull') return 'FULL'
   if (problemType === 'urn:joutio:room:notInvited' || problemType === 'urn:joutio:room:invitationPending')
     return 'NOT_INVITED'

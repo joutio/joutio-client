@@ -4,6 +4,13 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 /** Garde-fous de l'ADR 0001 (avenant 2026-11-22) : `react` et `@tanstack/react-query` seulement, aucune plateforme. */
+/** Les observateurs d'une clé partagent sa requête : un `skipToken` retirerait sa lecture à ceux qui sont actifs. */
+const NO_SKIP_TOKEN = {
+  name: '@tanstack/react-query',
+  importNames: ['skipToken'],
+  message: 'Utiliser `enabled` : un observateur inactif en skipToken casse la relecture des actifs.',
+}
+
 export default tseslint.config(
   { ignores: ['dist', '*.cjs'] },
   {
@@ -26,6 +33,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
+          paths: [NO_SKIP_TOKEN],
           patterns: [
             {
               group: [
@@ -82,6 +90,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
+          paths: [NO_SKIP_TOKEN],
           patterns: [
             { group: ['**/features/**', '**/sync/**'], message: "core ne dépend d'aucune feature." },
             {

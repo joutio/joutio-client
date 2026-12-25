@@ -1,5 +1,6 @@
 export * from './types.js'
 export * from './screens.js'
+export * from './presence.js'
 export * from './actions.js'
 export * from './domain/arena.js'
 export * from './domain/clock.js'

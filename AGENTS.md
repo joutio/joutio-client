@@ -13,8 +13,8 @@ BFF ([`docs/api/`](../../docs/api/README.md)) et ses écrans ([`ecrans.md`](../.
 ## Modèle
 
 Le BFF sert des **écrans assemblés** (`GET /api/screens/…`), un **fil personnel de signaux** (`/user/queue/feed`,
-`FeedSignal { type, ids }`), un canal par écran de jeu, des **actions REST** et des toasts
-(`/user/queue/notifications`). La lib n'assemble rien et ne rejoue aucune règle d'un service :
+`FeedSignal { type, ids }`), l'état du duel (`/user/queue/games`), des **actions REST** et des toasts
+(`/user/queue/notifications`). L'ancien serveur garde un canal par écran jusqu'à la bascule. La lib n'assemble rien et ne rejoue aucune règle d'un service :
 
 - **Écran** : `useScreen(chemin, paramètres, { triggers, enabled })` (`core/screen`), une `useQuery` dont la clé est
   le chemin et ses paramètres, et `meta.triggers` les signaux qui la rendent périmée ; `useScreenPages` pour un écran
@@ -22,15 +22,27 @@ Le BFF sert des **écrans assemblés** (`GET /api/screens/…`), un **fil person
   `MAX_PAGES` = 10). Un écran masqué ne se relit pas (`subscribed` = `useScreenVisible()` du runtime, ou
   `useAppVisible()` pour un écran de portée `app`, lu hors de toute route : l'entrée, la coque) ; il se relit à son
   retour s'il a été signalé entre-temps.
-- **Fil** : `useFeed()` (`core/feed`), monté une fois par l'app connectée : chaque signal invalide les écrans dont un
-  déclencheur correspond (`ScreenTrigger` : un type, ou `{ type, id }` pour un écran d'une ressource) ; une reconnexion
-  invalide tous les écrans. Les déclencheurs de chaque écran sont ceux de [`ecrans.md`](../../docs/api/ecrans.md).
-- **Canal** : `useChannelState(destination, lu)` (`core/channel`) : l'état versionné poussé par un canal de jeu
-  (salle, appariement, duel) remplace l'état lu s'il est plus récent.
+- L'ancien serveur garde un canal par écran jusqu'à la bascule. **Temps réel** (`core/realtime`) :
+  `createRealtime({ url, accessToken, stomp? })`, une connexion par appareil et trois files fixes (`feed`,
+  `notifications`, `games`) ; `@stomp/stompjs` est une dépendance pair. `useRealtime()`, monté une fois par l'app
+  connectée, ouvre au premier plan, relit les écrans à chaque connexion et sur signal (déclencheurs de `core/feed` :
+  `ScreenTrigger`, un type ou `{ type, id }`), garde le dernier état de chaque duel et repart quand le réseau revient.
+  `useConnectionStatus()` : `idle`, `connecting`, `online`, `reconnecting`, `offline`. Les déclencheurs de chaque écran
+  sont ceux de [`ecrans.md`](../../docs/api/ecrans.md).
 - **Action** : `useAction(méthode, chemin, renvoi?)` (`core/action`), une `useMutation` sans changement optimiste : le
   bouton attend la réponse, puis l'écran se relit sur le signal du fil que l'action provoque. Une création renvoie
   l'identifiant créé. Les hooks ne prennent pas de callbacks : l'app passe les siens à `mutate`. `useCommand(fonction)`
-  : une commande hors du contrat du BFF, exécutée par l'app (la connexion par identity), sans lecture du cache.
+  : une commande hors du contrat du BFF, exécutée par l'app (la connexion par identity), sans lecture du cache. Son
+  second argument (`onSuccess`, `onError`, `onSettled`) porte ce qui change d'écran : il s'applique après la durée
+  minimale, encore en attente.
+- **Attente visible** (`core/action/hold.ts`, seul mécanisme : aucun minuteur dans les apps) : l'attente d'une action ou
+  d'une commande dure au moins `MIN_PENDING_MS` (500 ms), succès comme refus, toasts, navigation et fermetures compris.
+  Pendant cette durée les relectures demandées par le fil attendent ; l'action ne rend la main qu'une fois les écrans
+  relus arrivés (au plus 2 s de plus), pour ne jamais revenir à l'ancien libellé. Des actions enchaînées dans un même
+  geste n'attendent qu'une fois. `immediate: true`, sans durée minimale : réponse à une manche, abandon, présence en
+  salon, annulation d'une recherche en la quittant, lecture d'une notification, appareils push.
+- Un écran peut se relire avant qu'un `mutate` rende la main : un retour qui doit survivre à la disparition de la ligne
+  pressée passe par la promesse (`mutateAsync().then`), pas par les callbacks de `mutate`.
 - **Contrat** : `core/api/contract.ts`, généré depuis l'OpenAPI du BFF (`npm run contract`, `ApiContractTest`), jamais
   édité. Typage par chemin (`ApiPath`, `ApiParams`, `ApiResponse`, `Schema<'Nom'>`) ; `request(http, méthode, chemin,
   { path, query, body, signal })` remplace les `{paramètres}` et joint une liste en `a,b`. Un écart avec le BFF casse
@@ -44,13 +56,13 @@ contrat), `screens.ts` (un hook par écran, ses déclencheurs), `actions.ts` (un
 
 | `@joutio/client/<sous-chemin>` | Contenu |
 |---|---|
-| `game` | Défis (`useChallengesScreen`, pages des reçus ; `useSentChallenge` : un défi lancé suivi tant qu'il attend ; `useAcceptedChallenge` : un défi accepté suivi jusqu'à son salon), salle (`useRoomPreview` : aperçu sans canal, pour un lien partagé ; `useRoomScreen` : écran + canal `/user/queue/rooms/{id}`, relu si un joueur poussé est inconnu ; `useRoomRefusal`, `roomRefusalOf`, `roomRefusalText`), appariement (`useMatchmakingScreen`), duel (`useDuelScreen` : écran + canal `/user/queue/games/{id}`), résultat (`useResultScreen`) ; actions : défis (lancer, annuler, accepter, refuser, relancer), salles (créer, annuler, relancer), appariement (lancer, annuler), réponse à une manche (`useAnswerRound`, renvoyée sauf 4xx), abandon ; domaine : arène (`arena.ts`), horloge, décompte, manche (`round.ts`), étapes de préparation, salon (`room.ts` : places, précision d'attente, motif d'échec, relance possible), constantes du duel, `QUESTION_CHOICES`, `BotDifficulty` |
+| `game` | Défis (`useChallengesScreen`, pages des reçus ; `useSentChallenge` : un défi lancé suivi tant qu'il attend ; `useAcceptedChallenge` : un défi accepté suivi jusqu'à son salon), salle (L'ancien serveur garde un canal par écran jusqu'à la bascule : `useRoomScreen`, écran ordinaire ; `useRoomPresence` : `{ refusal, retry }` ; `roomRefusalOf`, `roomRefusalText`), appariement (`useMatchmakingScreen` : quitter pendant la recherche l'annule), duel (`useDuelScreen` : écran, puis le plus récent des états lus et poussés), résultat (`useResultScreen`) ; actions : défis (lancer, annuler, accepter, refuser, relancer), salles (créer, annuler, relancer), appariement (lancer, annuler), réponse à une manche (`useAnswerRound`, renvoyée sauf 4xx), abandon ; domaine : arène (`arena.ts`), horloge, décompte, manche (`round.ts`), étapes de préparation, salon (`room.ts` : places, précision d'attente, motif d'échec, relance possible), constantes du duel, `QUESTION_CHOICES`, `BotDifficulty` |
 | `home` | Coque (`useShellScreen` : pastilles), Accueil (`useHomeScreen`), sujets suivis (`useFollowedTopicsScreen`) |
 | `topics` | Catalogue (`useTopicsScreen`), fiche d'un sujet (`useTopicScreen`), classement (`useLeaderboardScreen`) ; suivre, ne plus suivre ; `titleLabel` (titre saisi dans la langue du lecteur, sinon « Palier · Sujet » traduit), `MASTERY_TIERS` |
 | `player` | Mon profil, édition, sujets joués, série, avatar, toutes les parties, titres, fiche d'un joueur, social, recherche (`useSearchScreen`, dès `MIN_SEARCH_LENGTH`), disponibilité d'un pseudonyme (`usePseudonymAvailability`, lue pour un pseudonyme valide) ; actions : profil (un champ par action, `DELETE` efface), casier (avatar, titre), suivis, blocages, signalement ; domaine : règles du pseudonyme (miroir de `Pseudonym`), familles de badges (`badgeFamiliesOf`, `badgeUnlockTextOf`), série (`weekOf`, `streakHint`, `calendarOf`, `nextStreakMilestone`) ; schémas profil et signalement |
 | `workshop` | Mes sujets, nouveau sujet (`useNewTopicScreen` : homonyme publié), mon sujet, équipe et candidats, questions, éditeur, modération, signalements d'une question et d'un signalement (lien de notification) : déclencheurs `{ WORKSHOP, id: sujet }` et `ACCOUNT` ; actions : sujet (un champ par action et par langue, publication), équipe, question (un champ par action, une action par transition), signaler, clore le fil ; domaine : brouillon de question et plan d'écriture (`buildQuestionPlan` : seuls les champs changés), titres par palier (`changedTitleLanguages` : une action par langue changée), longueurs des champs ; schémas |
 | `account` | Entrée (`useSessionScreen`), notifications (boîte paginée ; toasts `useNotificationToasts(visible, toast)` : une fois chacun, selon `shouldToast`), réglages, joueurs bloqués ; actions : réglages, date de naissance, code puis suppression du compte, notifications et catégories, appareils push, signalement de contenu ; domaine : écran qu'ouvre une notification (`notificationTarget`, que chaque app traduit en route), âge et date de naissance, refus de plafond (`quotaRefusalOf` : plafond atteint et `limit` du joueur ; `premiumOfferOf` : raison de l'accroche, `limit` et `premiumLimit` du refus, `null` si Premium ne le lève pas) ; schémas connexion, code, date de naissance, signalement de contenu |
-| `core` | runtime (`JoutioClientProvider`, `useJoutio` : `http`, `realtime`, `clock`, `useScreenVisible`, `useAppVisible`), `HttpClient`, `segment()` ; `api`, `screen`, `feed`, `channel`, `action` (le modèle ci-dessus) ; `query` (`createJoutioQueryClient` : `staleTime` 0, relecture au focus, pas à la reconnexion, `shouldRetry` jamais sur une 4xx) ; `realtime` (`RealtimeTransport`, `useSubscription`) ; `types` (`ApiError`, `Language`) |
+| `core` | runtime (`JoutioClientProvider`, `useJoutio` : `http`, `realtime`, `clock`, `useScreenVisible`, `useAppVisible`), `HttpClient`, `segment()` ; `api`, `screen`, `feed`, `action` (le modèle ci-dessus) ; `query` (`createJoutioQueryClient` : `staleTime` 0, relecture au focus, pas à la reconnexion, `shouldRetry` jamais sur une 4xx) ; `realtime` (`createRealtime`, `useRealtime`, `useConnectionStatus` ; L'ancien serveur garde un canal par écran jusqu'à la bascule) ; `types` (`ApiError`, `Language`) |
 | `core/geo` | pays ISO 3166-1 alpha-2 : liste, noms FR/EN embarqués, tri, recherche sans accents, drapeaux |
 | `core/share` | liens universels `go.joutio.com` : construction et analyse |
 | `core/i18n` | textes FR/EN des deux apps (`fr.ts` fait foi, `en.ts` typé), `translate`, `formatNumber`, `formatDate`, `dayLabel`, `pluralOf`, `tierKey`, `categoryKey`, `avatarLabel`. Préfixes : aucun (commun), `mobile.`, `ds.` |
@@ -96,7 +108,7 @@ npm run contract   # contrat depuis l'OpenAPI de la release du BFF épinglée (g
 npm run contract -- --file ../../services/joutio-bff/joutio-bff-infrastructure/target/openapi.json   # build local
 ```
 
-Tests de hooks : `renderWithJoutio`, `fakeHttp` (compte les lectures), `fakeRealtime` (`push` une trame, `reconnect`),
+Tests de hooks : `renderWithJoutio`, `fakeHttp` (compte les lectures), `fakeRealtime` (`push` un message d'une file, `lose`, `reconnect`),
 `fakeVisibility` (`set(false)` masque l'écran), dans `src/testing/` (hors build). Un hook d'écran couvre :
 relu sur son signal et pas sur un autre, pas relu masqué puis relu à son retour, relu à la reconnexion.
 

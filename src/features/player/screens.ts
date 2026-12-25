@@ -1,4 +1,4 @@
-import { skipToken, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { request } from '../../core/api/request.js'
 import type { ApiParams } from '../../core/api/types.js'
 import { useJoutio } from '../../core/runtime/context.js'
@@ -94,9 +94,8 @@ export function usePseudonymAvailability(pseudonym: string) {
   // eslint-disable-next-line @tanstack/query/exhaustive-deps
   return useQuery<PseudonymAvailability, ApiError>({
     queryKey: ['pseudonym-availability', pseudonymKey(pseudonym)],
-    queryFn: isValidPseudonym(pseudonym)
-      ? ({ signal }) =>
-          request(http, 'get', '/api/pseudonyms/{pseudonym}/availability', { path: { pseudonym }, signal })
-      : skipToken,
+    queryFn: ({ signal }) =>
+      request(http, 'get', '/api/pseudonyms/{pseudonym}/availability', { path: { pseudonym }, signal }),
+    enabled: isValidPseudonym(pseudonym),
   })
 }

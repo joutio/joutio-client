@@ -4,7 +4,7 @@ import { useScreenPages } from '../../core/screen/use-screen-pages.js'
 
 /** La coque, sur tous les onglets : pastilles, revanche reçue, parties en cours. */
 export const useShellScreen = () =>
-  useScreen('/api/screens/shell', {}, { triggers: ['NOTIFICATIONS', 'CHALLENGES', 'ROOMS', 'GAMES'], scope: 'app' })
+  useScreen('/api/screens/shell', {}, { triggers: ['NOTIFICATIONS', 'CHALLENGES', 'ROOMS', 'GAMES', 'WORKSHOP'], scope: 'app' })
 
 /** L'Accueil : en-tête du joueur et rails de sujets. */
 export const useHomeScreen = () =>
