@@ -291,6 +291,8 @@ export const fr = {
   'result.details': 'Détails du duel',
   'result.swipeUp': 'Glisse vers le haut pour revoir les questions',
   'result.openDetails': 'Revoir les questions du duel',
+  'result.reviewEmpty': 'Aucune question à revoir',
+  'result.reviewEmptyText': 'Aucune manche de ce duel ne peut être revue.',
   'result.reportQuestion': 'Signaler la question',
   'result.questionReported': 'Question signalée',
   'result.questionOf': 'Question {index} sur {total}',

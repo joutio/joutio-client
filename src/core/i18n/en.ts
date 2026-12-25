@@ -291,6 +291,8 @@ export const en: Messages = {
   'result.details': 'Duel details',
   'result.swipeUp': 'Swipe up to review the questions',
   'result.openDetails': "Review the duel's questions",
+  'result.reviewEmpty': 'No question to review',
+  'result.reviewEmptyText': 'No round of this duel can be reviewed.',
   'result.reportQuestion': 'Report the question',
   'result.questionReported': 'Question reported',
   'result.questionOf': 'Question {index} of {total}',
