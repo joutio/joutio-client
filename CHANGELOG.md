@@ -1,3 +1,13 @@
+## [0.11.0](https://github.com/joutio/joutio-client/compare/v0.10.0...v0.11.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* target joutio-app: screens, actions and a single realtime connection
+
+### Features
+
+* target joutio-app: screens, actions and a single realtime connection ([d2d4816](https://github.com/joutio/joutio-client/commit/d2d481632d1121814bf73aba24c02296b6f9eb06))
+
 ## [0.10.0](https://github.com/joutio/joutio-client/compare/v0.9.0...v0.10.0) (2026-12-23)
 
 ### ⚠ BREAKING CHANGES
