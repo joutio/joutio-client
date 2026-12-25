@@ -1,3 +1,9 @@
+## [0.12.0](https://github.com/joutio/joutio-client/compare/v0.11.0...v0.12.0) (2026-12-25)
+
+### Features
+
+* add the texts of a duel review without questions ([f2ba769](https://github.com/joutio/joutio-client/commit/f2ba76992d692bdda89319b472e0441d57b6be0d))
+
 ## [0.11.0](https://github.com/joutio/joutio-client/compare/v0.10.0...v0.11.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES
