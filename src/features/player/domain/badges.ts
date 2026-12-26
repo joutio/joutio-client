@@ -5,77 +5,19 @@ import type { BadgeCollection, BadgeCollectionItem, BadgeFamily, BadgeItem } fro
 
 type BadgeCode = BadgeItem['code']
 type BadgeMetric = BadgeItem['metric']
+/** Un compteur d'échelle : `ONE_SHOT` n'a pas de textes, un exploit dit son propre critère. */
 type Counter = Exclude<BadgeMetric, 'ONE_SHOT'>
 
-const badgeTexts = <C extends BadgeCode>(code: C) => ({ name: `badges.name.${code}` as const, featRule: null })
-const featTexts = <C extends 'FIRST_WIN' | 'LIGHTNING' | 'PERFECT' | 'STREAK_MASTER'>(code: C) => ({
-  name: `badges.name.${code}` as const,
-  featRule: `badges.featRule.${code}` as const,
-})
-const metricTexts = <M extends Counter>(metric: M) => ({
-  criterionOne: `badges.criterionOne.${metric}` as const,
-  criterionMany: `badges.criterionMany.${metric}` as const,
-  unitOne: `badges.unitOne.${metric}` as const,
-  unitMany: `badges.unitLong.${metric}` as const,
-  ruleUnit: `badges.unit.${metric}` as const,
-})
-const familyTexts = <F extends BadgeFamily>(family: F) => ({
-  name: `badges.family.${family}` as const,
-  description: `badges.family.${family}.text` as const,
-})
-
-/** Nom de chaque badge du serveur, et critère des exploits : un badge de plus sans texte casse le typecheck. */
-const BADGES: Record<BadgeCode, { name: MessageKey; featRule: MessageKey | null }> = {
-  FIRST_WIN: featTexts('FIRST_WIN'),
-  LIGHTNING: featTexts('LIGHTNING'),
-  PERFECT: featTexts('PERFECT'),
-  STREAK_MASTER: featTexts('STREAK_MASTER'),
-  DUELIST: badgeTexts('DUELIST'),
-  WINNER: badgeTexts('WINNER'),
-  MASTER: badgeTexts('MASTER'),
-  SERIES: badgeTexts('SERIES'),
-  ASSIDUITY: badgeTexts('ASSIDUITY'),
-  PRECISION: badgeTexts('PRECISION'),
-  SPEED: badgeTexts('SPEED'),
-  VISION: badgeTexts('VISION'),
-  SOCIAL: badgeTexts('SOCIAL'),
-  CHALLENGES: badgeTexts('CHALLENGES'),
-  EXPLORER: badgeTexts('EXPLORER'),
-  COLLECTOR: badgeTexts('COLLECTOR'),
+const FEAT_RULES: Partial<Record<BadgeCode, MessageKey>> = {
+  FIRST_WIN: 'badges.featRule.FIRST_WIN',
+  LIGHTNING: 'badges.featRule.LIGHTNING',
+  PERFECT: 'badges.featRule.PERFECT',
+  STREAK_MASTER: 'badges.featRule.STREAK_MASTER',
 }
 
-/** Textes de chaque compteur ; `ONE_SHOT` n'en a pas, un exploit dit son propre critère. */
-const METRICS: Record<BadgeMetric, ReturnType<typeof metricTexts<Counter>> | null> = {
-  HUMAN_DUELS: metricTexts('HUMAN_DUELS'),
-  HUMAN_WINS: metricTexts('HUMAN_WINS'),
-  TOPIC_MASTERY: metricTexts('TOPIC_MASTERY'),
-  DISTINCT_TOPICS: metricTexts('DISTINCT_TOPICS'),
-  WIN_STREAK: metricTexts('WIN_STREAK'),
-  PERFECT_DUELS: metricTexts('PERFECT_DUELS'),
-  FAST_ANSWERS: metricTexts('FAST_ANSWERS'),
-  DAILY_STREAK: metricTexts('DAILY_STREAK'),
-  FOLLOWERS_GAINED: metricTexts('FOLLOWERS_GAINED'),
-  CHALLENGES_SENT: metricTexts('CHALLENGES_SENT'),
-  IMAGE_CORRECT: metricTexts('IMAGE_CORRECT'),
-  EARNED_BADGES: metricTexts('EARNED_BADGES'),
-  ONE_SHOT: null,
-}
-
-const FAMILIES: Record<BadgeFamily, ReturnType<typeof familyTexts<BadgeFamily>>> = {
-  VOLUME: familyTexts('VOLUME'),
-  VICTORY: familyTexts('VICTORY'),
-  MASTERY: familyTexts('MASTERY'),
-  EXPLOIT: familyTexts('EXPLOIT'),
-  SERIES: familyTexts('SERIES'),
-  ASSIDUITY: familyTexts('ASSIDUITY'),
-  SOCIAL: familyTexts('SOCIAL'),
-  CHALLENGES: familyTexts('CHALLENGES'),
-  VISION: familyTexts('VISION'),
-  PRECISION: familyTexts('PRECISION'),
-  SPEED: familyTexts('SPEED'),
-  EXPLORATION: familyTexts('EXPLORATION'),
-  COLLECTION: familyTexts('COLLECTION'),
-}
+/** L'unité d'un compteur en toutes lettres, accordée avec la quantité. */
+const unitOf = (metric: Counter, quantity: number, t: Translator) =>
+  t(quantity > 1 ? `badges.unitLong.${metric}` : `badges.unitOne.${metric}`)
 
 /** Un palier d'une famille, tel que l'affiche l'échelle. */
 export interface BadgeRung {
@@ -104,7 +46,7 @@ export interface BadgeFamilySummary {
 
 /** « Duelliste · Bronze » pour le palier d'une échelle, « Éclair » pour un exploit. */
 export function badgeNameOf({ code, type, tier }: Pick<BadgeItem, 'code' | 'type' | 'tier'>, t: Translator) {
-  const name = t(BADGES[code].name)
+  const name = t(`badges.name.${code}`)
   return type === 'FEAT' ? name : `${name} · ${t(tierKey(tier))}`
 }
 
@@ -115,30 +57,32 @@ function summaryOf(
   language: string,
 ): BadgeFamilySummary {
   const count = (value: number) => formatNumber(value, language)
-  const rungs = badges.flatMap((badge) => badge.tiers.map((step) => ({ badge, ...step, earned: step.earnedAt !== null })))
+  const rungs = badges.flatMap((badge) =>
+    badge.tiers.map((step) => ({ ...step, badge, earned: step.earnedAt !== null })),
+  )
+  type Rung = (typeof rungs)[number]
   const next = rungs.find((rung) => !rung.earned)
   const reached = next ? Math.min(next.badge.current, next.target) : 0
   // Exploits : un haut fait nommé par ligne, avec son critère de déblocage en toutes lettres (jamais « 1 exploit »).
   const feat = badges.every((badge) => badge.type === 'FEAT')
 
-  /** Unité en toutes lettres et accordée (« Encore 1 victoire », « Encore 1 166 points d'expérience »). */
-  const remainingOf = ({ badge, target }: (typeof rungs)[number]) => {
-    const texts = METRICS[badge.metric]
-    if (!texts) return undefined
-    const left = target - Math.min(badge.current, target)
-    const many = left > 1
-    const unit = t(many ? texts.unitMany : texts.unitOne)
-    return t(many ? 'badges.remainingMany' : 'badges.remainingOne', { count: count(left), unit })
+  /** « Encore 1 victoire », « Encore 1 166 points d'expérience ». */
+  const remainingOf = ({ badge: { metric, current }, target }: Rung) => {
+    if (metric === 'ONE_SHOT') return undefined
+    const left = target - Math.min(current, target)
+    const sentence = left > 1 ? 'badges.remainingMany' : 'badges.remainingOne'
+    return t(sentence, { count: count(left), unit: unitOf(metric, left, t) })
   }
 
-  const ruleOf = ({ badge, target }: (typeof rungs)[number]) => {
-    const rule = BADGES[badge.code].featRule
-    if (rule) return t(rule)
-    const texts = METRICS[badge.metric]
-    return texts ? `${count(target)} ${t(target > 1 ? texts.ruleUnit : texts.unitOne)}` : ''
+  const ruleOf = ({ badge: { code, metric }, target }: Rung) => {
+    const featRule = FEAT_RULES[code]
+    if (featRule) return t(featRule)
+    if (metric === 'ONE_SHOT') return ''
+    const unit = target > 1 ? t(`badges.unit.${metric}`) : t(`badges.unitOne.${metric}`)
+    return `${count(target)} ${unit}`
   }
 
-  const statusOf = (rung: (typeof rungs)[number]) => {
+  const statusOf = (rung: Rung) => {
     if (rung.earned) return t('badges.earned')
     if (feat || rung !== next) return '—'
     return `${count(reached)} / ${count(rung.target)}`
@@ -146,15 +90,15 @@ function summaryOf(
 
   return {
     family,
-    name: t(FAMILIES[family].name),
-    description: t(FAMILIES[family].description),
+    name: t(`badges.family.${family}`),
+    description: t(`badges.family.${family}.text`),
     earned: rungs.filter((rung) => rung.earned).length,
     progress: next ? Math.round((reached / next.target) * 100) : 100,
     remaining: next && !feat ? remainingOf(next) : undefined,
     feats: feat ? rungs.map(({ tier, earned }) => ({ tier, earned })) : undefined,
     rungs: rungs.map((rung) => ({
       tier: rung.tier,
-      title: feat ? t(BADGES[rung.badge.code].name) : undefined,
+      title: feat ? t(`badges.name.${rung.badge.code}`) : undefined,
       rule: ruleOf(rung),
       status: statusOf(rung),
       earned: rung.earned,
@@ -175,30 +119,30 @@ export const badgeFamiliesOf = (collection: BadgeCollection, t: Translator, lang
 
 /** Les textes de l'écran de déblocage d'un badge (`resultat.md` § 3) : nom, famille, critère atteint et palier suivant. */
 export function badgeUnlockTextOf(badge: BadgeItem, t: Translator, language: string) {
-  const texts = METRICS[badge.metric]
-  const featRule = BADGES[badge.code].featRule
+  const { metric, target, next } = badge
 
   const criterion = () => {
+    const featRule = FEAT_RULES[badge.code]
     if (featRule) return t(featRule)
-    if (!texts) return ''
-    return t(badge.target > 1 ? texts.criterionMany : texts.criterionOne, {
-      count: formatNumber(badge.target, language),
-    })
+    if (metric === 'ONE_SHOT') return ''
+    const sentence =
+      target > 1 ? (`badges.criterionMany.${metric}` as const) : (`badges.criterionOne.${metric}` as const)
+    return t(sentence, { count: formatNumber(target, language) })
   }
 
   const nextRule = () => {
-    if (!badge.next || !texts) return undefined
+    if (!next || metric === 'ONE_SHOT') return undefined
     return t('badges.nextRule', {
-      count: formatNumber(badge.next.target, language),
-      unit: t(badge.next.target > 1 ? texts.unitMany : texts.unitOne),
+      count: formatNumber(next.target, language),
+      unit: unitOf(metric, next.target, t),
     })
   }
 
   return {
     name: badgeNameOf(badge, t),
-    family: t(FAMILIES[badge.family].name),
+    family: t(`badges.family.${badge.family}`),
     text: criterion(),
-    next: badge.next?.tier,
+    next: next?.tier,
     nextRule: nextRule(),
   }
 }
