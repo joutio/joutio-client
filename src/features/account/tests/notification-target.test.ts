@@ -40,6 +40,17 @@ describe('notificationTarget', () => {
     expect(notificationTarget(notice({ type: 'ACCOUNT_SUSPENDED' }), now)).toEqual({ kind: 'suspended' })
   })
 
+  it("ouvre le sujet d'un ajout à son équipe, même depuis un push ouvert après l'échéance de livraison", () => {
+    const push: NotificationLink = {
+      notificationId: 'n1',
+      type: 'TOPIC_MEMBER_ADDED',
+      sourceId: 't1',
+      gameId: null,
+      expiresAt: '2026-11-12T11:00:00Z',
+    }
+    expect(notificationTarget(push, now)).toEqual({ kind: 'topic', topicId: 't1' })
+  })
+
   it("n'ouvre rien pour un défi accepté ou refusé, même avec une partie", () => {
     expect(notificationTarget(notice({ type: 'CHALLENGE_DECLINED' }), now)).toEqual({ kind: 'none' })
     expect(notificationTarget(notice({ type: 'CHALLENGE_ACCEPTED', gameId: 'g1' }), now)).toEqual({ kind: 'none' })

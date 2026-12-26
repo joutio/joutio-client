@@ -43,7 +43,8 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
   const fallback: NotificationTarget = {
     kind: 'fallback',
     challenges: INVITATIONS[notice.type] ?? null,
-    expired: isExpired(notice.expiresAt, now),
+    // Seule une invitation expire : un push porte aussi l'échéance de sa livraison, sans rapport avec sa cible.
+    expired: notice.type in INVITATIONS && isExpired(notice.expiresAt, now),
   }
   if (INFORMATIVE.has(notice.type)) return { kind: 'none' }
   if (fallback.expired) return fallback
@@ -61,6 +62,9 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
       return { kind: 'question-report', reportId: notice.sourceId }
     case 'TOPIC_UNPUBLISHED':
       return notice.topic ? { kind: 'topic', topicId: notice.topic.topicId } : fallback
+    // `sourceId` est le sujet : un push ne porte pas `topic`.
+    case 'TOPIC_MEMBER_ADDED':
+      return { kind: 'topic', topicId: notice.sourceId }
     case 'ACCOUNT_SUSPENDED':
       return { kind: 'suspended' }
   }

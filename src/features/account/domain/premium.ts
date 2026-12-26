@@ -8,6 +8,7 @@ import type { ApiError } from '../../../core/types/common.js'
 export const QUOTA_PROBLEMS = {
   challenges: 'urn:joutio:challenge:quotaExceeded',
   rooms: 'urn:joutio:room:quotaExceeded',
+  drafts: 'urn:joutio:topic:draftQuotaExceeded',
   topics: 'urn:joutio:topic:quotaExceeded',
   questions: 'urn:joutio:question:quotaExceeded',
   frozen: 'urn:joutio:topic:overQuota',
@@ -44,11 +45,12 @@ export function quotaRefusalOf(error: unknown): QuotaRefusal | null {
 }
 
 /** Raisons d'ouvrir la feuille Premium (`design/specs/screens/premium.md` § 2). */
-export type PremiumReason = 'quota' | 'topics' | 'questions' | 'team' | 'frozen'
+export type PremiumReason = 'quota' | 'drafts' | 'topics' | 'questions' | 'team' | 'frozen'
 
 const REASONS: Record<QuotaProblem, PremiumReason> = {
   challenges: 'quota',
   rooms: 'quota',
+  drafts: 'drafts',
   topics: 'topics',
   questions: 'questions',
   frozen: 'frozen',

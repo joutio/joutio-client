@@ -118,6 +118,7 @@ export const problemsInEnglish: Record<PlayerProblem, readonly [title: string, t
   'topic:notFound': ['Topic not found', 'This topic does not exist.'],
   'topic:notInDraft': ['Topic is published', 'Move the topic back to draft to make this change.'],
   'topic:notOwner': ['Not allowed', 'Your role in the team does not allow this action.'],
+  'topic:draftQuotaExceeded': ['Draft limit reached', 'You already have {limit} drafts: delete one to create a topic.'],
   'topic:overQuota': [
     'Too many published topics',
     'You exceed the {limit} published topics of the free plan: unpublish some or renew Premium.',

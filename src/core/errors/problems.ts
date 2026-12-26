@@ -108,6 +108,7 @@ export const PLAYER_PROBLEMS = [
   'topic:notFound',
   'topic:notInDraft',
   'topic:notOwner',
+  'topic:draftQuotaExceeded',
   'topic:overQuota',
   'topic:quotaExceeded',
   'topic:unavailable',

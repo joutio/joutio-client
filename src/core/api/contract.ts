@@ -1569,6 +1569,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/topics/{topicId}/members/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["leaveTopic"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1844,6 +1860,7 @@ export interface components {
             questions: number;
             /** Format: int32 */
             todo: number;
+            creatorPseudonym: string | null;
         };
         PlayerAvatar: {
             /** @enum {string} */
@@ -1911,7 +1928,7 @@ export interface components {
             closedReason: string | null;
             /** @enum {string|null} */
             role: "CREATOR" | "ADMIN" | "WRITER" | null;
-            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE")[];
+            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
             frozen: boolean;
             playable: components["schemas"]["WorkshopTopicScreenPlayableItem"];
             questions: components["schemas"]["QuestionCountItem"];
@@ -1919,6 +1936,7 @@ export interface components {
             moderationTodo: number;
             members: components["schemas"]["TeamMemberItem"][];
             tiers: components["schemas"]["WorkshopTopicScreenTierItem"][];
+            ownQuestions: components["schemas"]["OwnQuestionsItem"] | null;
         };
         WorkshopTopicScreenPlayableItem: {
             /** Format: int32 */
@@ -1933,7 +1951,7 @@ export interface components {
             xpThreshold: number;
         };
         TeamScreen: {
-            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE")[];
+            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
             members: components["schemas"]["TeamMemberItem"][];
         };
         PlayerRowItem: {
@@ -1973,7 +1991,7 @@ export interface components {
         WorkshopQuestionsScreen: {
             /** @enum {string} */
             status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
-            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE")[];
+            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
             questions: components["schemas"]["QuestionCountItem"];
             page: components["schemas"]["SearchResponseWorkshopQuestionRow"];
         };
@@ -2227,6 +2245,7 @@ export interface components {
             topicId: string;
             /** @enum {string} */
             tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            title: string | null;
         };
         SearchResponseTitleItem: {
             content: components["schemas"]["TitleItem"][];
@@ -2248,6 +2267,7 @@ export interface components {
             topicId: string;
             /** @enum {string} */
             tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            title: string | null;
             /** Format: date-time */
             unlockedAt: string;
         };
@@ -2533,7 +2553,7 @@ export interface components {
         NotificationItem: {
             notificationId: string;
             /** @enum {string} */
-            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "ACCOUNT_SUSPENDED";
+            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "TOPIC_MEMBER_ADDED" | "ACCOUNT_SUSPENDED";
             actor: components["schemas"]["PlayerCard"] | null;
             topic: components["schemas"]["TopicItem"] | null;
             sourceId: string;
@@ -2940,6 +2960,14 @@ export interface components {
             /** @enum {string} */
             type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "LOCKER" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_REWARD" | "WORKSHOP";
             ids: string[];
+        };
+        OwnQuestionsItem: {
+            /** Format: int64 */
+            pending: number;
+            /** Format: int64 */
+            approved: number;
+            /** Format: int64 */
+            rejected: number;
         };
     };
     responses: never;
@@ -6487,6 +6515,35 @@ export interface operations {
             header?: never;
             path: {
                 challengeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    leaveTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
             };
             cookie?: never;
         };

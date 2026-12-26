@@ -12,6 +12,7 @@ export type TopicAction = WorkshopTopicScreen['actions'][number]
 export type TopicTitles = WorkshopTopicScreen['titles']
 export type TitleLanguage = keyof TopicTitles
 export type TeamMemberItem = Schema<'TeamMemberItem'>
+export type OwnQuestionsItem = Schema<'OwnQuestionsItem'>
 export type TeamScreen = Schema<'TeamScreen'>
 export type TeamCandidatesScreen = Schema<'TeamCandidatesScreen'>
 export type WorkshopQuestionsScreen = Schema<'WorkshopQuestionsScreen'>

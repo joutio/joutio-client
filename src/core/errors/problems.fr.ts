@@ -130,6 +130,7 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'topic:notFound': ['Sujet introuvable', 'Ce sujet n’existe pas.'],
   'topic:notInDraft': ['Sujet publié', 'Repasse le sujet en brouillon pour faire cette modification.'],
   'topic:notOwner': ['Droits insuffisants', 'Ton rôle dans l’équipe ne permet pas cette action.'],
+  'topic:draftQuotaExceeded': ['Limite de brouillons atteinte', 'Tu as déjà {limit} brouillons : supprimes-en un pour créer un sujet.'],
   'topic:overQuota': [
     'Publications dépassées',
     'Tu dépasses les {limit} sujets publiés de l’offre gratuite : dépublie-en ou repasse Premium.',

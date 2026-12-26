@@ -19,6 +19,8 @@ export const useUnpublishTopic = () => useAction('delete', '/api/topics/{topicId
 export const useAddTopicMember = () => useAction('post', '/api/topics/{topicId}/members')
 export const useUpdateTopicMemberRole = () => useAction('put', '/api/topics/{topicId}/members/{memberId}/role')
 export const useRemoveTopicMember = () => useAction('delete', '/api/topics/{topicId}/members/{memberId}')
+/** Un membre, hors créateur, quitte l'équipe de lui-même (`LEAVE`). */
+export const useLeaveTopic = () => useAction('delete', '/api/topics/{topicId}/members/me')
 
 /** Question : création, un champ par action, puis une action par transition. */
 export const useCreateQuestion = () => useAction('post', '/api/topics/{topicId}/questions')

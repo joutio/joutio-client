@@ -18,6 +18,11 @@ describe("offre Premium d'un refus de plafond", () => {
     expect(premiumOfferOf(refusal('urn:joutio:question:quotaExceeded', 30, 150))?.reason).toBe('questions')
   })
 
+  it('propose Premium au plafond de brouillons gratuit, pas au plafond Premium', () => {
+    expect(premiumOfferOf(refusal('urn:joutio:topic:draftQuotaExceeded', 3, 20))?.reason).toBe('drafts')
+    expect(premiumOfferOf(refusal('urn:joutio:topic:draftQuotaExceeded', 20, 20))).toBeNull()
+  })
+
   it('ne propose rien quand Premium ne monte pas le plafond', () => {
     expect(premiumOfferOf(refusal('urn:joutio:room:quotaExceeded', 5, 5))).toBeNull()
     expect(premiumOfferOf(refusal('urn:joutio:challenge:quotaExceeded', 20, 20))).toBeNull()
