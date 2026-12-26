@@ -1,3 +1,13 @@
+## [0.13.0](https://github.com/joutio/joutio-client/compare/v0.12.0...v0.13.0) (2026-12-26)
+
+### ⚠ BREAKING CHANGES
+
+* describe badges by type, own their names and report errors by their true origin
+
+### Features
+
+* describe badges by type, own their names and report errors by their true origin ([e4d7aea](https://github.com/joutio/joutio-client/commit/e4d7aeadd106063bc715faba9eb7ad379e5f525b))
+
 ## [0.12.0](https://github.com/joutio/joutio-client/compare/v0.11.0...v0.12.0) (2026-12-25)
 
 ### Features
