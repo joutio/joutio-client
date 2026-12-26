@@ -1,3 +1,9 @@
+## [0.14.0](https://github.com/joutio/joutio-client/compare/v0.13.0...v0.14.0) (2026-12-26)
+
+### Features
+
+* add writer view, draft limit, member notification and equipped title texts ([53b1eb4](https://github.com/joutio/joutio-client/commit/53b1eb43534769f60c991c7d3d906c59fd466e39))
+
 ## [0.13.0](https://github.com/joutio/joutio-client/compare/v0.12.0...v0.13.0) (2026-12-26)
 
 ### ⚠ BREAKING CHANGES
