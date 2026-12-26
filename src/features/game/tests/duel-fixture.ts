@@ -26,6 +26,7 @@ export const duelState = (overrides: Partial<DuelState> = {}): DuelState => ({
   endedAt: null,
   winnerId: null,
   forfeiterId: null,
+  opponentForfeitAt: null,
   cancelReason: null,
   myScore: 0,
   opponentScore: 0,

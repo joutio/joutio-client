@@ -9,11 +9,13 @@ const key = (message: MessageKey) => ({ error: message })
 const text = (max: number) => z.string().trim().max(max, key('form.tooLong'))
 const required = (max: number) => text(max).min(1, key('form.required'))
 
-/** Création d'un sujet : nom et univers. */
-export const createTopicSchema = z.object({ name: required(MAX_NAME), category: z.string().min(1) })
-
-/** Nom d'un sujet par langue : le français est requis, l'anglais facultatif. */
-export const topicNamesSchema = z.object({ fr: required(MAX_NAME), en: text(MAX_NAME) })
+/** Nom d'un sujet par langue : au moins un des deux, et un nom enregistré se remplace sans se retirer. */
+export const topicNamesSchema = (saved: { fr: string; en: string }) => {
+  const name = (current: string) => (current ? required(MAX_NAME) : text(MAX_NAME))
+  return z
+    .object({ fr: name(saved.fr), en: name(saved.en) })
+    .refine(({ fr, en }) => fr !== '' || en !== '', { error: 'form.required', path: ['fr'] })
+}
 
 /** Description d'un sujet par langue, chacune facultative. */
 export const topicDescriptionsSchema = z.object({ fr: text(MAX_DESCRIPTION), en: text(MAX_DESCRIPTION) })

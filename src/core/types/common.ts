@@ -6,6 +6,8 @@ export type Language = 'fr' | 'en'
 export interface ApiError {
   message: string
   statusCode?: number
+  /** La requête n'a pas atteint le serveur (hors ligne, échec de `fetch`, délai dépassé) : posé par l'app. */
+  network?: boolean
   title?: string
   detail?: string
   /** URI du problème (ex. `urn:joutio:authorization:accountSuspended`). */

@@ -25,6 +25,6 @@ export type SocialScreen = Schema<'SocialScreen'>
 export type SearchScreen = Schema<'SearchScreen'>
 export type BadgeCollection = Schema<'BadgeCollection'>
 export type BadgeCollectionItem = Schema<'BadgeCollectionItem'>
-export type BadgeFamily = Schema<'BadgeCollectionFamily'>['family']
+export type BadgeFamily = Schema<'BadgeCollectionItem'>['family']
 export type BadgeItem = Schema<'BadgeItem'>
 export type PseudonymAvailability = Schema<'PseudonymAvailability'>

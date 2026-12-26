@@ -4,7 +4,7 @@ import type { Schema } from '../../core/api/types.js'
 export type WorkshopScreen = Schema<'WorkshopScreen'>
 export type CreationQuotaItem = Schema<'CreationQuotaItem'>
 export type WorkshopTopicItem = Schema<'WorkshopTopicItem'>
-export type NewTopicScreen = Schema<'NewTopicScreen'>
+export type SameNameScreen = Schema<'SameNameScreen'>
 export type WorkshopTopicScreen = Schema<'WorkshopTopicScreen'>
 export type TopicStatus = WorkshopTopicScreen['status']
 export type TopicRole = NonNullable<WorkshopTopicScreen['role']>

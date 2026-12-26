@@ -58,6 +58,11 @@
       "import": "./dist/core/index.js",
       "default": "./dist/core/index.js"
     },
+    "./core/errors": {
+      "types": "./dist/core/errors/index.d.ts",
+      "import": "./dist/core/errors/index.js",
+      "default": "./dist/core/errors/index.js"
+    },
     "./core/types": {
       "types": "./dist/core/types/index.d.ts",
       "import": "./dist/core/types/index.js",

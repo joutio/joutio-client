@@ -977,14 +977,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/screens/workshop/new": {
+    "/api/screens/workshop/same-name": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["newTopic"];
+        get: operations["sameName"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1680,16 +1680,6 @@ export interface components {
             /** Format: int64 */
             clientElapsedMs: number | null;
         };
-        CreateTopicRequest: {
-            names: {
-                fr?: string;
-                en?: string;
-            };
-            description: string | null;
-            /** @enum {string} */
-            category: "ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD";
-            bannerUrl: string | null;
-        };
         TopicCreated: {
             topicId: string;
         };
@@ -1890,8 +1880,8 @@ export interface components {
                 fr?: string;
                 en?: string;
             };
-            /** @enum {string} */
-            category: "ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD";
+            /** @enum {string|null} */
+            category: "ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD" | null;
             bannerUrl: string | null;
             pictogramUrl: string | null;
             titles: {
@@ -2103,7 +2093,7 @@ export interface components {
             last: boolean;
             empty: boolean;
         };
-        NewTopicScreen: {
+        SameNameScreen: {
             sameName: components["schemas"]["TopicItem"] | null;
         };
         SearchResponseTopicItem: {
@@ -2380,26 +2370,26 @@ export interface components {
             earnedCount: number;
             /** Format: int32 */
             totalCount: number;
-            families: components["schemas"]["BadgeCollectionFamily"][];
-        };
-        BadgeCollectionFamily: {
-            /** @enum {string} */
-            family: "VOLUME" | "VICTORY" | "MASTERY" | "EXPLOIT" | "SERIES" | "ASSIDUITY" | "SOCIAL" | "CHALLENGES" | "VISION" | "PRECISION" | "SPEED" | "EXPLORATION" | "COLLECTION";
             badges: components["schemas"]["BadgeCollectionItem"][];
         };
         BadgeCollectionItem: {
             /** @enum {string} */
-            code: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST_FER" | "DUELIST_BRONZE" | "DUELIST_ARGENT" | "DUELIST_OR" | "DUELIST_PLATINE" | "DUELIST_EMERAUDE" | "DUELIST_DIAMANT" | "WINNER_FER" | "WINNER_BRONZE" | "WINNER_ARGENT" | "WINNER_OR" | "WINNER_PLATINE" | "WINNER_EMERAUDE" | "WINNER_DIAMANT" | "MASTER_FER" | "MASTER_BRONZE" | "MASTER_ARGENT" | "MASTER_OR" | "MASTER_PLATINE" | "MASTER_EMERAUDE" | "MASTER_DIAMANT" | "SERIES_FER" | "SERIES_BRONZE" | "SERIES_ARGENT" | "SERIES_OR" | "SERIES_PLATINE" | "SERIES_EMERAUDE" | "SERIES_DIAMANT" | "ASSIDUITY_FER" | "ASSIDUITY_BRONZE" | "ASSIDUITY_ARGENT" | "ASSIDUITY_OR" | "ASSIDUITY_PLATINE" | "ASSIDUITY_EMERAUDE" | "ASSIDUITY_DIAMANT" | "PRECISION_FER" | "PRECISION_BRONZE" | "PRECISION_ARGENT" | "PRECISION_OR" | "PRECISION_PLATINE" | "PRECISION_EMERAUDE" | "PRECISION_DIAMANT" | "SPEED_FER" | "SPEED_BRONZE" | "SPEED_ARGENT" | "SPEED_OR" | "SPEED_PLATINE" | "SPEED_EMERAUDE" | "SPEED_DIAMANT" | "VISION_FER" | "VISION_BRONZE" | "VISION_ARGENT" | "VISION_OR" | "VISION_PLATINE" | "VISION_EMERAUDE" | "VISION_DIAMANT" | "SOCIAL_FER" | "SOCIAL_BRONZE" | "SOCIAL_ARGENT" | "SOCIAL_OR" | "SOCIAL_PLATINE" | "SOCIAL_EMERAUDE" | "SOCIAL_DIAMANT" | "CHALLENGES_FER" | "CHALLENGES_BRONZE" | "CHALLENGES_ARGENT" | "CHALLENGES_OR" | "CHALLENGES_PLATINE" | "CHALLENGES_EMERAUDE" | "CHALLENGES_DIAMANT" | "EXPLORER_FER" | "EXPLORER_BRONZE" | "EXPLORER_ARGENT" | "EXPLORER_OR" | "EXPLORER_PLATINE" | "EXPLORER_EMERAUDE" | "EXPLORER_DIAMANT" | "COLLECTOR_FER" | "COLLECTOR_BRONZE" | "COLLECTOR_ARGENT" | "COLLECTOR_OR" | "COLLECTOR_PLATINE" | "COLLECTOR_EMERAUDE" | "COLLECTOR_DIAMANT";
-            label: string;
+            code: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST" | "WINNER" | "MASTER" | "SERIES" | "ASSIDUITY" | "PRECISION" | "SPEED" | "VISION" | "SOCIAL" | "CHALLENGES" | "EXPLORER" | "COLLECTOR";
             /** @enum {string} */
-            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            type: "LADDER" | "FEAT";
+            /** @enum {string} */
+            family: "VOLUME" | "VICTORY" | "MASTERY" | "EXPLOIT" | "SERIES" | "ASSIDUITY" | "SOCIAL" | "CHALLENGES" | "VISION" | "PRECISION" | "SPEED" | "EXPLORATION" | "COLLECTION";
             /** @enum {string} */
             metric: "HUMAN_DUELS" | "HUMAN_WINS" | "TOPIC_MASTERY" | "DISTINCT_TOPICS" | "WIN_STREAK" | "PERFECT_DUELS" | "FAST_ANSWERS" | "DAILY_STREAK" | "FOLLOWERS_GAINED" | "CHALLENGES_SENT" | "IMAGE_CORRECT" | "EARNED_BADGES" | "ONE_SHOT";
             /** Format: int32 */
-            target: number;
-            earned: boolean;
+            current: number;
+            tiers: components["schemas"]["BadgeTierItem"][];
+        };
+        BadgeTierItem: {
+            /** @enum {string} */
+            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
             /** Format: int32 */
-            progress: number;
+            target: number;
             /** Format: date-time */
             earnedAt: string | null;
         };
@@ -2478,7 +2468,18 @@ export interface components {
             games: number;
         };
         MicahRewardItem: {
-            badge: components["schemas"]["BadgeCollectionItem"];
+            /** @enum {string} */
+            code: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST" | "WINNER" | "MASTER" | "SERIES" | "ASSIDUITY" | "PRECISION" | "SPEED" | "VISION" | "SOCIAL" | "CHALLENGES" | "EXPLORER" | "COLLECTOR";
+            /** @enum {string} */
+            type: "LADDER" | "FEAT";
+            /** @enum {string} */
+            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            /** Format: int32 */
+            target: number;
+            /** Format: int32 */
+            progress: number;
+            /** Format: date-time */
+            earnedAt: string | null;
             unlocked: boolean;
             worn: boolean;
         };
@@ -2685,6 +2686,8 @@ export interface components {
             /** Format: int32 */
             opponentScore: number;
             rounds: components["schemas"]["DuelRound"][];
+            /** Format: date-time */
+            opponentForfeitAt: string | null;
             /** Format: int64 */
             version: number;
         };
@@ -2704,12 +2707,24 @@ export interface components {
         };
         BadgeItem: {
             /** @enum {string} */
-            code: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST_FER" | "DUELIST_BRONZE" | "DUELIST_ARGENT" | "DUELIST_OR" | "DUELIST_PLATINE" | "DUELIST_EMERAUDE" | "DUELIST_DIAMANT" | "WINNER_FER" | "WINNER_BRONZE" | "WINNER_ARGENT" | "WINNER_OR" | "WINNER_PLATINE" | "WINNER_EMERAUDE" | "WINNER_DIAMANT" | "MASTER_FER" | "MASTER_BRONZE" | "MASTER_ARGENT" | "MASTER_OR" | "MASTER_PLATINE" | "MASTER_EMERAUDE" | "MASTER_DIAMANT" | "SERIES_FER" | "SERIES_BRONZE" | "SERIES_ARGENT" | "SERIES_OR" | "SERIES_PLATINE" | "SERIES_EMERAUDE" | "SERIES_DIAMANT" | "ASSIDUITY_FER" | "ASSIDUITY_BRONZE" | "ASSIDUITY_ARGENT" | "ASSIDUITY_OR" | "ASSIDUITY_PLATINE" | "ASSIDUITY_EMERAUDE" | "ASSIDUITY_DIAMANT" | "PRECISION_FER" | "PRECISION_BRONZE" | "PRECISION_ARGENT" | "PRECISION_OR" | "PRECISION_PLATINE" | "PRECISION_EMERAUDE" | "PRECISION_DIAMANT" | "SPEED_FER" | "SPEED_BRONZE" | "SPEED_ARGENT" | "SPEED_OR" | "SPEED_PLATINE" | "SPEED_EMERAUDE" | "SPEED_DIAMANT" | "VISION_FER" | "VISION_BRONZE" | "VISION_ARGENT" | "VISION_OR" | "VISION_PLATINE" | "VISION_EMERAUDE" | "VISION_DIAMANT" | "SOCIAL_FER" | "SOCIAL_BRONZE" | "SOCIAL_ARGENT" | "SOCIAL_OR" | "SOCIAL_PLATINE" | "SOCIAL_EMERAUDE" | "SOCIAL_DIAMANT" | "CHALLENGES_FER" | "CHALLENGES_BRONZE" | "CHALLENGES_ARGENT" | "CHALLENGES_OR" | "CHALLENGES_PLATINE" | "CHALLENGES_EMERAUDE" | "CHALLENGES_DIAMANT" | "EXPLORER_FER" | "EXPLORER_BRONZE" | "EXPLORER_ARGENT" | "EXPLORER_OR" | "EXPLORER_PLATINE" | "EXPLORER_EMERAUDE" | "EXPLORER_DIAMANT" | "COLLECTOR_FER" | "COLLECTOR_BRONZE" | "COLLECTOR_ARGENT" | "COLLECTOR_OR" | "COLLECTOR_PLATINE" | "COLLECTOR_EMERAUDE" | "COLLECTOR_DIAMANT";
-            label: string;
+            code: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST" | "WINNER" | "MASTER" | "SERIES" | "ASSIDUITY" | "PRECISION" | "SPEED" | "VISION" | "SOCIAL" | "CHALLENGES" | "EXPLORER" | "COLLECTOR";
+            /** @enum {string} */
+            type: "LADDER" | "FEAT";
             /** @enum {string} */
             family: "VOLUME" | "VICTORY" | "MASTERY" | "EXPLOIT" | "SERIES" | "ASSIDUITY" | "SOCIAL" | "CHALLENGES" | "VISION" | "PRECISION" | "SPEED" | "EXPLORATION" | "COLLECTION";
             /** @enum {string} */
             tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            /** @enum {string} */
+            metric: "HUMAN_DUELS" | "HUMAN_WINS" | "TOPIC_MASTERY" | "DISTINCT_TOPICS" | "WIN_STREAK" | "PERFECT_DUELS" | "FAST_ANSWERS" | "DAILY_STREAK" | "FOLLOWERS_GAINED" | "CHALLENGES_SENT" | "IMAGE_CORRECT" | "EARNED_BADGES" | "ONE_SHOT";
+            /** Format: int32 */
+            target: number;
+            next: components["schemas"]["NextBadgeItem"] | null;
+        };
+        NextBadgeItem: {
+            /** @enum {string} */
+            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            /** Format: int32 */
+            target: number;
         };
         ResultScreen: {
             gameId: string;
@@ -4556,11 +4571,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTopicRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Created */
             201: {
@@ -5329,7 +5340,7 @@ export interface operations {
             };
         };
     };
-    newTopic: {
+    sameName: {
         parameters: {
             query: {
                 name: string;
@@ -5346,7 +5357,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NewTopicScreen"];
+                    "application/json": components["schemas"]["SameNameScreen"];
                 };
             };
             /** @description Problème RFC 7807 */

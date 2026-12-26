@@ -9,13 +9,13 @@ const workshop = (topicId: string) => [{ type: 'WORKSHOP', id: topicId } as cons
 export const useWorkshopScreen = () =>
   useScreenPages('/api/screens/workshop', {}, { triggers: ['WORKSHOP', 'ACCOUNT'], pageOf: (screen) => screen.topics })
 
-/** Saisie minimale du nom d'un nouveau sujet avant de chercher un homonyme. */
+/** Saisie minimale du nom d'un sujet avant de chercher un homonyme. */
 export const MIN_TOPIC_NAME_LOOKUP = 3
 
-/** Nouveau sujet : le sujet publié qui porte déjà ce nom ; sans signal, relu à chaque saisie (temporisée par l'app). */
-export const useNewTopicScreen = (name: string) =>
+/** Nom d'un sujet : le sujet publié qui porte déjà ce nom ; sans signal, relu à chaque saisie (temporisée par l'app). */
+export const useSameNameScreen = (name: string) =>
   useScreen(
-    '/api/screens/workshop/new',
+    '/api/screens/workshop/same-name',
     { query: { name } },
     {
       triggers: [],
