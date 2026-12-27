@@ -1,3 +1,9 @@
+## [0.16.0](https://github.com/joutio/joutio-client/compare/v0.15.0...v0.16.0) (2026-12-27)
+
+### Features
+
+* **topics:** let the topics screen wait before reading ([a879b72](https://github.com/joutio/joutio-client/commit/a879b7237dc1e87192f06eaef959df6e5e5ac691))
+
 ## [0.15.0](https://github.com/joutio/joutio-client/compare/v0.14.0...v0.15.0) (2026-12-27)
 
 ### Features
