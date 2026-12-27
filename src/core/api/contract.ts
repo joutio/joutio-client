@@ -794,7 +794,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["start"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1553,6 +1553,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matchmakings/{matchmakingId}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["start"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/challenges/{challengeId}": {
         parameters: {
             query?: never;
@@ -1788,10 +1804,12 @@ export interface components {
         ConfirmAccountDeletionRequest: {
             code: string;
         };
-        StartMatchmakingRequest: {
+        CreateMatchmakingRequest: {
+            /** Format: uuid */
             topicId: string;
         };
-        MatchmakingStarted: {
+        MatchmakingCreated: {
+            /** Format: uuid */
             matchmakingId: string;
         };
         IssueChallengeRequest: {
@@ -2594,9 +2612,11 @@ export interface components {
         };
         MatchmakingState: {
             /** @enum {string} */
-            status: "SEARCHING" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "FAILED";
+            status: "PREPARING" | "SEARCHING" | "COMPLETED" | "CANCELLED" | "EXPIRED";
             /** Format: date-time */
-            deadlineAt: string;
+            startedAt: string | null;
+            /** Format: date-time */
+            deadlineAt: string | null;
             opponentId: string | null;
             roomId: string | null;
         };
@@ -4979,7 +4999,7 @@ export interface operations {
             };
         };
     };
-    start: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4988,7 +5008,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartMatchmakingRequest"];
+                "application/json": components["schemas"]["CreateMatchmakingRequest"];
             };
         };
         responses: {
@@ -4998,7 +5018,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MatchmakingStarted"];
+                    "application/json": components["schemas"]["MatchmakingCreated"];
                 };
             };
             /** @description Problème RFC 7807 */
@@ -6506,6 +6526,26 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchmakingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

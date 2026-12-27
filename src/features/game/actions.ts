@@ -13,8 +13,11 @@ export const useCreateRoom = () => useAction('post', '/api/rooms')
 export const useCancelRoom = () => useAction('delete', '/api/rooms/{roomId}')
 export const useRemindRoom = () => useAction('post', '/api/rooms/{roomId}/reminders')
 
-/** Chercher un adversaire (`201` : `{ matchmakingId }`). */
-export const useStartMatchmaking = () => useAction('post', '/api/matchmakings')
+/**
+ * Créer une recherche d'adversaire (`201` : `{ matchmakingId }`). Elle ne démarre qu'une fois son écran affiché
+ * (`useSearchStart`).
+ */
+export const useCreateMatchmaking = () => useAction('post', '/api/matchmakings')
 
 /** Délai entre deux envois d'une réponse tant que la manche est ouverte ([parties](docs/api/parties.md)). */
 export const ANSWER_RETRY_DELAY_MS = 2_500

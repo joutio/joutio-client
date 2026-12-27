@@ -40,7 +40,7 @@ export function useSentChallenge(challengeId: string | null): ChallengeItem | un
 export const useRoomScreen = (roomId: string) =>
   useScreen('/api/screens/rooms/{roomId}', { path: { roomId } }, { triggers: [{ type: 'ROOMS', id: roomId }] })
 
-/** Une recherche d'adversaire, relue à chaque changement. Quitter l'écran pendant qu'elle tourne l'annule. */
+/** Une recherche d'adversaire, relue à chaque changement. Quitter l'écran avant son issue l'annule. */
 export function useMatchmakingScreen(matchmakingId: string) {
   const screen = useScreen(
     '/api/screens/matchmakings/{matchmakingId}',
@@ -50,7 +50,8 @@ export function useMatchmakingScreen(matchmakingId: string) {
   const { mutate: cancel } = useAction('delete', '/api/matchmakings/{matchmakingId}', { immediate: true })
   const searching = useRef(false)
   useEffect(() => {
-    searching.current = screen.data?.state.status === 'SEARCHING'
+    const status = screen.data?.state.status
+    searching.current = status === 'PREPARING' || status === 'SEARCHING'
   })
   useEffect(
     () => () => {
@@ -63,15 +64,19 @@ export function useMatchmakingScreen(matchmakingId: string) {
 
 const pushedOnly = () => Promise.reject<DuelState>(new Error('duel state is only pushed by the realtime feed'))
 
-/** L'arène : l'écran, puis chaque état du duel dès qu'il est poussé, masqué selon le lecteur. */
-export function useDuelScreen(gameId: string) {
+/**
+ * L'arène : l'écran, puis chaque état du duel dès qu'il est poussé, masqué selon le lecteur. `null` : partie pas encore
+ * connue, rien n'est lu.
+ */
+export function useDuelScreen(gameId: string | null) {
+  const id = gameId ?? ''
   const screen = useScreen(
     '/api/screens/games/{gameId}',
-    { path: { gameId } },
-    { triggers: [{ type: 'GAMES', id: gameId }] },
+    { path: { gameId: id } },
+    { triggers: [{ type: 'GAMES', id }], enabled: gameId !== null },
   )
   // Jamais lu par requête : le fil l'écrit. La `queryFn` existe pour TanStack, qui refuse une requête qui n'en a pas.
-  const { data: pushed } = useQuery<DuelState>({ queryKey: duelStateKey(gameId), queryFn: pushedOnly, enabled: false })
+  const { data: pushed } = useQuery<DuelState>({ queryKey: duelStateKey(id), queryFn: pushedOnly, enabled: false })
   const state = newestState(screen.data?.state, pushed)
   return { ...screen, data: screen.data && state && { ...screen.data, state } }
 }

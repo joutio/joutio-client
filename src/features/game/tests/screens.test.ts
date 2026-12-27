@@ -100,6 +100,13 @@ describe('useMatchmakingScreen', () => {
     await waitFor(() => expect(http.delete).toHaveBeenCalledOnce())
   })
 
+  it("quitter l'écran avant le démarrage annule aussi", async () => {
+    const { result, http, unmount } = render('PREPARING')
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    unmount()
+    await waitFor(() => expect(http.delete).toHaveBeenCalledOnce())
+  })
+
   it("quitter l'écran après la recherche n'annule rien", async () => {
     const { result, http, unmount } = render('COMPLETED')
     await waitFor(() => expect(result.current.data).toBeDefined())

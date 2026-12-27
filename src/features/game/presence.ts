@@ -5,9 +5,9 @@ import { roomRefusalOf } from './domain/room-refusal.js'
 
 /**
  * Le joueur est dans le salon tant que l'écran est ouvert : il entre à l'ouverture et à chaque reconnexion (une longue
- * coupure l'en a fait sortir), il sort en quittant l'écran. `refusal` : pourquoi il n'a pas pu entrer ; `retry` réessaie.
+ * coupure l'en a fait sortir), il sort en quittant l'écran, ou dès que `active` passe à faux. `refusal` : pourquoi il n'a pas pu entrer ; `retry` réessaie.
  */
-export function useRoomPresence(roomId: string) {
+export function useRoomPresence(roomId: string, { active = true }: { active?: boolean } = {}) {
   const status = useConnectionStatus()
   const scope = { id: `room-presence:${roomId}` }
   const { mutate: enter, error } = useAction('put', '/api/rooms/{roomId}/presence', { scope, immediate: true })
@@ -15,9 +15,12 @@ export function useRoomPresence(roomId: string) {
 
   const retry = useCallback(() => enter({ path: { roomId } }), [enter, roomId])
   useEffect(() => {
-    if (status === 'online') retry()
-  }, [retry, status])
-  useEffect(() => () => leave({ path: { roomId } }), [leave, roomId])
+    if (active && status === 'online') retry()
+  }, [active, retry, status])
+  useEffect(() => {
+    if (!active) return
+    return () => leave({ path: { roomId } })
+  }, [active, leave, roomId])
 
   return { refusal: error && roomRefusalOf(error.type), retry }
 }
