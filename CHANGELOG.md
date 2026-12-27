@@ -1,3 +1,9 @@
+## [0.15.0](https://github.com/joutio/joutio-client/compare/v0.14.0...v0.15.0) (2026-12-27)
+
+### Features
+
+* **i18n:** new sign-in slogan and account deletion confirmation ([405bc47](https://github.com/joutio/joutio-client/commit/405bc470d4922c91de7efa181d4193a102540202))
+
 ## [0.14.0](https://github.com/joutio/joutio-client/compare/v0.13.0...v0.14.0) (2026-12-26)
 
 ### Features
