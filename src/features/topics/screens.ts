@@ -9,11 +9,11 @@ export type TopicSort = NonNullable<TopicsFilters['sort']>
 export type TopicScope = NonNullable<TopicsFilters['scope']>
 
 /** Le catalogue des sujets : saisie, univers, portée, tri, en pages. */
-export const useTopicsScreen = (filters: TopicsFilters) =>
+export const useTopicsScreen = (filters: TopicsFilters, { enabled = true }: { enabled?: boolean } = {}) =>
   useScreenPages(
     '/api/screens/topics',
     { query: filters },
-    { triggers: ['FOLLOWED_TOPICS'], pageOf: (screen) => screen.topics },
+    { triggers: ['FOLLOWED_TOPICS'], enabled, pageOf: (screen) => screen.topics },
   )
 
 /** La fiche d'un sujet, relue quand le joueur le suit ou ne le suit plus, et à chaque part comptée d'une partie. */
