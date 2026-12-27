@@ -1,3 +1,9 @@
+## [0.17.0](https://github.com/joutio/joutio-client/compare/v0.16.0...v0.17.0) (2026-12-27)
+
+### Features
+
+* **game:** search start, room-to-duel transition and search timing from the server ([7b8ce58](https://github.com/joutio/joutio-client/commit/7b8ce58c24defd5a6b9f0ce939fef37bdbbc3983))
+
 ## [0.16.0](https://github.com/joutio/joutio-client/compare/v0.15.0...v0.16.0) (2026-12-27)
 
 ### Features
