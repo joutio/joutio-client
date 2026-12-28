@@ -30,11 +30,16 @@ export const ANSWER_ENTER_MS = 500
 export const ANSWERS_APPEAR_MS = 3 * ANSWER_REVEAL_STAGGER_MS + ANSWER_ENTER_MS
 
 /**
- * Durées purement présentationnelles (le serveur reste source de vérité du chrono) :
- * l'écran VS et la transition avant le premier round.
+ * Durée de la séquence du face-à-face (`VersusIntro`), purement présentationnelle : sa scène est en place à la moitié, et
+ * c'est l'annonce de la manche 1 qui la recouvre.
  */
-export const VS_DURATION_MS = 2700
-export const SWOOSH_DURATION_MS = 1450
+export const VS_DURATION_MS = 4150
+
+/**
+ * Le temps que le serveur laisse, depuis la création de la partie, pour que les deux joueurs se disent prêts ; au-delà
+ * elle est annulée ([parties](docs/api/parties.md#duel)).
+ */
+export const READY_CAP_MS = 5000
 
 /**
  * Durée de l'animation d'annonce d'une manche (`RoundIntro`) : celle que le serveur laisse entre `introAt` et `shownAt`.

@@ -1,7 +1,7 @@
 import {
+  READY_CAP_MS,
   RESULT_DELAY_MS,
   ROUND_SECONDS,
-  SWOOSH_DURATION_MS,
   TRANSITION_GRACE_MS,
   VS_DURATION_MS,
   isBonusRound,
@@ -26,7 +26,6 @@ import type { DuelRound, DuelState } from '../types.js'
 export type ArenaScene =
   | { kind: 'waiting'; overdue: boolean }
   | { kind: 'vs'; elapsedMs: number; remainingMs: number; overdue: boolean }
-  | { kind: 'swoosh'; elapsedMs: number; remainingMs: number; overdue: boolean }
   | {
       kind: 'roundIntro'
       round: number
@@ -60,7 +59,7 @@ export type ArenaScene =
   | { kind: 'result'; overdue: boolean }
 
 interface PhaseWindow {
-  kind: 'vs' | 'swoosh' | 'roundIntro' | 'question' | 'reveal'
+  kind: 'vs' | 'roundIntro' | 'question' | 'reveal'
   startAt: number
   endAt: number | null
   round: number
@@ -83,24 +82,15 @@ function buildWindows(game: DuelState): PhaseWindow[] {
   const startedAt = instantToMillis(game.startedAt)
 
   if (startedAt != null) {
-    windows.push(
-      {
-        kind: 'vs',
-        startAt: startedAt,
-        endAt: startedAt + VS_DURATION_MS,
-        round: 0,
-        locked: false,
-        deadlineAt: null,
-      },
-      {
-        kind: 'swoosh',
-        startAt: startedAt + VS_DURATION_MS,
-        endAt: startedAt + VS_DURATION_MS + SWOOSH_DURATION_MS,
-        round: 0,
-        locked: false,
-        deadlineAt: null,
-      },
-    )
+    // Le face-à-face dure jusqu'à l'annonce de la manche 1, fixée quand les deux joueurs sont prêts.
+    windows.push({
+      kind: 'vs',
+      startAt: startedAt,
+      endAt: instantToMillis(rounds[0]?.introAt) ?? startedAt + READY_CAP_MS,
+      round: 0,
+      locked: false,
+      deadlineAt: null,
+    })
   }
 
   rounds.forEach((round, index) => {
@@ -213,15 +203,6 @@ function sceneAt(game: DuelState, now: number, graceMs: number = TRANSITION_GRAC
     const elapsed = ahead ? 0 : clamp(now - active.startAt, 0, VS_DURATION_MS)
     return {
       kind: 'vs',
-      elapsedMs: elapsed,
-      remainingMs: Math.max(0, (active.endAt ?? now) - Math.max(now, active.startAt)),
-      overdue,
-    }
-  }
-  if (active.kind === 'swoosh') {
-    const elapsed = ahead ? 0 : clamp(now - active.startAt, 0, SWOOSH_DURATION_MS)
-    return {
-      kind: 'swoosh',
       elapsedMs: elapsed,
       remainingMs: Math.max(0, (active.endAt ?? now) - Math.max(now, active.startAt)),
       overdue,

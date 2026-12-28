@@ -545,6 +545,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/games/{gameId}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ready"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/games/{gameId}/forfeit": {
         parameters: {
             query?: never;
@@ -2753,6 +2769,7 @@ export interface components {
             gameId: string;
             /** @enum {string} */
             status: "IN_PROGRESS" | "FINISHED" | "CANCELED";
+            ready: boolean;
             /** Format: date-time */
             startedAt: string | null;
             /** Format: date-time */
@@ -2760,7 +2777,7 @@ export interface components {
             winnerId: string | null;
             forfeiterId: string | null;
             /** @enum {string|null} */
-            cancelReason: "PLAYER_CANCELLED" | "GAME_EXPIRED" | "GAME_STALLED" | "ACCOUNT_DELETED" | null;
+            cancelReason: "PLAYER_CANCELLED" | "GAME_EXPIRED" | "GAME_STALLED" | "ACCOUNT_DELETED" | "PLAYERS_NOT_READY" | null;
             /** Format: int32 */
             myScore: number;
             /** Format: int32 */
@@ -2812,7 +2829,7 @@ export interface components {
             outcome: "WIN" | "LOSS" | "DRAW" | "IN_PROGRESS" | "CANCELLED";
             forfeiterId: string | null;
             /** @enum {string|null} */
-            cancelReason: "PLAYER_CANCELLED" | "GAME_EXPIRED" | "GAME_STALLED" | "ACCOUNT_DELETED" | null;
+            cancelReason: "PLAYER_CANCELLED" | "GAME_EXPIRED" | "GAME_STALLED" | "ACCOUNT_DELETED" | "PLAYERS_NOT_READY" | null;
             topic: components["schemas"]["TopicItem"];
             me: components["schemas"]["DuelPlayerCard"];
             opponent: components["schemas"]["DuelPlayerCard"] | null;
@@ -4546,6 +4563,35 @@ export interface operations {
                 "application/json": components["schemas"]["AnswerQuestionRequest"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Problème RFC 7807 */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                };
+            };
+        };
+    };
+    ready: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {

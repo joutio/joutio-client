@@ -33,4 +33,12 @@ export const useAnswerRound = () =>
     immediate: true,
   })
 
+/** Annoncer que l'écran peut jouer. Idempotente : une erreur réseau ou serveur est renvoyée deux fois. */
+export const useReadyForGame = () =>
+  useAction('put', '/api/games/{gameId}/ready', {
+    retry: (failureCount, error) => failureCount < 2 && !isClientError(error),
+    retryDelay: 500,
+    immediate: true,
+  })
+
 export const useForfeitGame = () => useAction('put', '/api/games/{gameId}/forfeit', { immediate: true })

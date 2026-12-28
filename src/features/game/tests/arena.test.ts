@@ -75,6 +75,15 @@ describe('Arena.sceneAt, autour des manches', () => {
     expect(scene).toMatchObject({ kind: 'vs', elapsedMs: 100 })
   })
 
+  it("garde le VS jusqu'à l'annonce de la manche 1, puis relit la partie si elle tarde", () => {
+    const waiting = new Arena(duelState({ startedAt: iso(FIRST) }))
+    expect(waiting.sceneAt(FIRST + 4800)).toMatchObject({ kind: 'vs', overdue: false })
+    expect(waiting.sceneAt(FIRST + 7000)).toMatchObject({ kind: 'vs', overdue: true })
+    const arena = new Arena(duelState({ startedAt: iso(FIRST), rounds: [announced(0, FIRST + 1500)] }))
+    expect(arena.sceneAt(FIRST + 1499).kind).toBe('vs')
+    expect(arena.sceneAt(FIRST + 1500).kind).toBe('roundIntro')
+  })
+
   it("annonce la manche à l'instant prévu, après la correction de la précédente", () => {
     const closed = FIRST + 60_000
     const introAt = closed + RESULT_DELAY_MS
