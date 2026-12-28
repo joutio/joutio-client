@@ -41,7 +41,7 @@ export const SWOOSH_DURATION_MS = 1450
  * serveur entre deux rounds (`GameRules.ROUND_TRANSITION_MS`) est scindée en révélation
  * du round clos puis intro du round suivant.
  */
-export const ROUND_INTRO_MS = 1900
+export const ROUND_INTRO_MS = 2400
 
 /**
  * Budget serveur avant le premier round (`GameRules.MATCH_INTRO_MS`) : l'écran VS, la

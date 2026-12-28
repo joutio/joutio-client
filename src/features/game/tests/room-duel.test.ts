@@ -27,6 +27,13 @@ describe('useRoomDuel', () => {
     await waitFor(() => expect(result.current.ready).toBe(true))
     expect(result.current.destination).toEqual({ gameId: 'g1' })
     await waitFor(() => expect(http.delete).toHaveBeenCalledOnce())
+    expect(result.current.progress).toBe(1)
+  })
+
+  it('avance d’une part par étape de préparation', async () => {
+    const { result } = render({ status: 'FETCHING_QUESTIONS', gameId: null })
+    await waitFor(() => expect(result.current.progress).toBe(3 / 5))
+    expect(result.current.ready).toBe(false)
   })
 
   it('renvoie au salon sur un échec, avec le face-à-face du salon', async () => {

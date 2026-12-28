@@ -30,8 +30,11 @@ const INVITATIONS: Partial<Record<NotificationType, ChallengesTab>> = {
   WIZZ: 'received',
 }
 
-/** Défi accepté et défi refusé ne font qu'informer : marquées lues, sans redirection ni chevron. */
-const INFORMATIVE = new Set<NotificationType>(['CHALLENGE_ACCEPTED', 'CHALLENGE_DECLINED'])
+/**
+ * Elles ne font qu'informer : marquées lues, sans redirection ni chevron. Les signalements d'un joueur ou d'un contenu
+ * s'arbitrent dans la console, hors de l'app.
+ */
+const INFORMATIVE = new Set<NotificationType>(['CHALLENGE_ACCEPTED', 'CHALLENGE_DECLINED', 'PLAYER_REPORTED', 'CONTENT_NOTICE_RECEIVED'])
 
 /** Vrai si toucher la notification ouvre un écran (chevron de la ligne). */
 export const opensScreen = (type: NotificationType) => !INFORMATIVE.has(type)
@@ -51,6 +54,8 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
   switch (notice.type) {
     case 'CHALLENGE_ACCEPTED':
     case 'CHALLENGE_DECLINED':
+    case 'PLAYER_REPORTED':
+    case 'CONTENT_NOTICE_RECEIVED':
       return { kind: 'none' }
     case 'FOLLOW':
       return notice.actor ? { kind: 'player', id: notice.actor.playerId } : fallback
