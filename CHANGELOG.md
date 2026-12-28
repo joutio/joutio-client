@@ -1,3 +1,9 @@
+## [0.18.0](https://github.com/joutio/joutio-client/compare/v0.17.0...v0.18.0) (2026-12-28)
+
+### Features
+
+* cancel a found duel, explain an aborted one and announce player and content reports ([53e6a4a](https://github.com/joutio/joutio-client/commit/53e6a4a246f74eb467bfac9e72849c08734c5206))
+
 ## [0.17.0](https://github.com/joutio/joutio-client/compare/v0.16.0...v0.17.0) (2026-12-27)
 
 ### Features
