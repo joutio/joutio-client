@@ -1,3 +1,9 @@
+## [0.21.0](https://github.com/joutio/joutio-client/compare/v0.20.1...v0.21.0) (2026-12-28)
+
+### Features
+
+* wait for both players to be ready before the first round ([ab4c6e6](https://github.com/joutio/joutio-client/commit/ab4c6e6e746e8d07116cbe0378e31b70544ebeb7))
+
 ## [0.20.1](https://github.com/joutio/joutio-client/compare/v0.20.0...v0.20.1) (2026-12-28)
 
 ### Bug Fixes
