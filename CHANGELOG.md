@@ -1,3 +1,9 @@
+## [0.19.0](https://github.com/joutio/joutio-client/compare/v0.18.0...v0.19.0) (2026-12-28)
+
+### Features
+
+* **workshop:** keep a new topic as a local draft, judge the draft cap upfront and enter the duel once covered ([c769895](https://github.com/joutio/joutio-client/commit/c76989501ad56e522f285a7ff9359f3de85a0e9b))
+
 ## [0.18.0](https://github.com/joutio/joutio-client/compare/v0.17.0...v0.18.0) (2026-12-28)
 
 ### Features
