@@ -1,6 +1,7 @@
 export * from './types.js'
 export * from './screens.js'
 export * from './actions.js'
+export * from './new-topic.js'
 export * from './schema.js'
 export * from './domain/limits.js'
 export * from './domain/topic.js'

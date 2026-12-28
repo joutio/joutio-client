@@ -1737,6 +1737,42 @@ export interface components {
         QuestionCreated: {
             questionId: string;
         };
+        CreateTopicRequest: {
+            names: {
+                fr?: string;
+                en?: string;
+            };
+            descriptions: {
+                fr?: string;
+                en?: string;
+            };
+            /** @enum {string|null} */
+            category: "ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD" | null;
+            bannerUrl: string | null;
+            pictogramUrl: string | null;
+            titles: {
+                fr?: {
+                    FER?: string;
+                    BRONZE?: string;
+                    ARGENT?: string;
+                    OR?: string;
+                    PLATINE?: string;
+                    EMERAUDE?: string;
+                    DIAMANT?: string;
+                };
+                en?: {
+                    FER?: string;
+                    BRONZE?: string;
+                    ARGENT?: string;
+                    OR?: string;
+                    PLATINE?: string;
+                    EMERAUDE?: string;
+                    DIAMANT?: string;
+                };
+            };
+            questions: components["schemas"]["CreateQuestionRequest"][];
+            members: components["schemas"]["AddTopicMemberRequest"][];
+        };
         AddTopicMemberRequest: {
             playerId: string;
             /** @enum {string} */
@@ -1829,6 +1865,11 @@ export interface components {
             /** Format: int32 */
             premiumMaxPublishedTopics: number;
             /** Format: int32 */
+            maxDraftTopics: number;
+            /** Format: int32 */
+            premiumMaxDraftTopics: number;
+            canDraft: boolean;
+            /** Format: int32 */
             maxQuestionsPerTopic: number;
             /** Format: int32 */
             minimumPlayableQuestions: number;
@@ -1867,6 +1908,7 @@ export interface components {
             quota: components["schemas"]["CreationQuotaItem"];
             todo: components["schemas"]["WorkshopTopicItem"][];
             topics: components["schemas"]["SearchResponseWorkshopTopicItem"];
+            tiers: components["schemas"]["WorkshopTopicScreenTierItem"][];
         };
         WorkshopTopicItem: {
             topic: components["schemas"]["TopicItem"];
@@ -4619,7 +4661,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTopicRequest"];
+            };
+        };
         responses: {
             /** @description Created */
             201: {
