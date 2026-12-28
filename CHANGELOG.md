@@ -1,3 +1,9 @@
+## [0.20.1](https://github.com/joutio/joutio-client/compare/v0.20.0...v0.20.1) (2026-12-28)
+
+### Bug Fixes
+
+* fill the room duel progress when no game is coming ([0f61c36](https://github.com/joutio/joutio-client/commit/0f61c36a6e3597edcc3644e609ba73ba6eb1db76))
+
 ## [0.20.0](https://github.com/joutio/joutio-client/compare/v0.19.0...v0.20.0) (2026-12-28)
 
 ### Features
