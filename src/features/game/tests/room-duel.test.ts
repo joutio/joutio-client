@@ -46,6 +46,8 @@ describe('useRoomDuel', () => {
     const { result } = render({ status: 'FAILED', gameId: null })
     await waitFor(() => expect(result.current.destination).toEqual({ gameId: null }))
     expect(result.current.ready).toBe(true)
+    // Pas de partie : l'anneau va au bout avant la réouverture.
+    expect(result.current.progress).toBe(1)
     expect(result.current.faces?.opponent?.player.playerId).toBe('them')
   })
 

@@ -37,7 +37,8 @@ export function useRoomDuel(roomId: string, playerId: string, { enter }: { enter
   return {
     destination,
     ready,
-    progress: destination?.gameId ? (ready ? 1 : 0.5) : 0,
+    // La moitié quand la partie existe, le tout quand la suite est connue : la partie lue, ou pas de partie.
+    progress: destination === null ? 0 : ready ? 1 : 0.5,
     faces: duel.data ?? (room.data ? duelSidesOf(room.data, playerId) : null),
   }
 }
