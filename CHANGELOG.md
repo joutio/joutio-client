@@ -1,3 +1,9 @@
+## [0.20.0](https://github.com/joutio/joutio-client/compare/v0.19.0...v0.20.0) (2026-12-28)
+
+### Features
+
+* announce duel rounds as their own server phase ([ee20772](https://github.com/joutio/joutio-client/commit/ee20772f0244664a754be7d4786daa681b3d5944))
+
 ## [0.19.0](https://github.com/joutio/joutio-client/compare/v0.18.0...v0.19.0) (2026-12-28)
 
 ### Features
