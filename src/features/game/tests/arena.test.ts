@@ -3,9 +3,9 @@ import { Arena } from '../domain/arena.js'
 import { duelState, round } from './duel-fixture.js'
 import {
   ANSWERS_APPEAR_MS,
-  MATCH_INTRO_MS,
   QUESTION_READ_MS,
   RESULT_DELAY_MS,
+  ROUND_INTRO_MS,
   ROUND_SECONDS,
 } from '../domain/constants.js'
 
@@ -64,10 +64,30 @@ describe('Arena.sceneAt, manche ouverte', () => {
 
 describe('Arena.sceneAt, autour des manches', () => {
   const FIRST = Date.parse('2026-11-11T09:00:00.000Z')
+  const announced = (index: number, introAt: number) => ({
+    ...round(index),
+    introAt: iso(introAt),
+    shownAt: iso(introAt + ROUND_INTRO_MS),
+  })
 
-  it("joue l'écran VS au début de l'intro de la partie", () => {
-    const scene = new Arena(duelState({ firstRoundAt: iso(FIRST) })).sceneAt(FIRST - MATCH_INTRO_MS + 100)
+  it("joue l'écran VS au début de la partie", () => {
+    const scene = new Arena(duelState({ startedAt: iso(FIRST) })).sceneAt(FIRST + 100)
     expect(scene).toMatchObject({ kind: 'vs', elapsedMs: 100 })
+  })
+
+  it("annonce la manche à l'instant prévu, après la correction de la précédente", () => {
+    const closed = FIRST + 60_000
+    const introAt = closed + RESULT_DELAY_MS
+    const arena = new Arena(
+      duelState({ rounds: [{ ...round(0), status: 'CLOSED', closedAt: iso(closed) }, announced(1, introAt)] }),
+    )
+    expect(arena.sceneAt(introAt - 1).kind).toBe('reveal')
+    expect(arena.sceneAt(introAt + 100)).toMatchObject({
+      kind: 'roundIntro',
+      round: 1,
+      elapsedMs: 100,
+      remainingMs: ROUND_INTRO_MS - 100,
+    })
   })
 
   it("attend tant que le premier tour n'est pas daté", () => {

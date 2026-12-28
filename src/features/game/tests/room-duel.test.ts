@@ -10,7 +10,7 @@ const card = (playerId: string) => ({ player: { playerId }, rating: null, countr
 describe('useRoomDuel', () => {
   const render = (state: object, { enter = true, pending = false } = {}) => {
     const room = { roomId: 'r1', topic: { name: 'BTS' }, players: [card('me'), card('them')], state }
-    const duel = { gameId: 'g1', state: { gameId: 'g1', firstRoundAt: null, rounds: [], version: 1 } }
+    const duel = { gameId: 'g1', state: { gameId: 'g1', rounds: [], version: 1 } }
     const http = fakeHttp({ get: (path) => (path.includes('rooms') ? room : pending ? new Promise(() => {}) : duel) })
     const view = renderWithJoutio(
       () => {

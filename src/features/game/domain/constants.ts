@@ -37,18 +37,9 @@ export const VS_DURATION_MS = 2700
 export const SWOOSH_DURATION_MS = 1450
 
 /**
- * Durée de l'intro de tour (RoundIntro) affichée avant chaque question. La transition
- * serveur entre deux rounds (`GameRules.ROUND_TRANSITION_MS`) est scindée en révélation
- * du round clos puis intro du round suivant.
+ * Durée de l'animation d'annonce d'une manche (`RoundIntro`) : celle que le serveur laisse entre `introAt` et `shownAt`.
  */
 export const ROUND_INTRO_MS = 2400
-
-/**
- * Budget serveur avant le premier round (`GameRules.MATCH_INTRO_MS`) : l'écran VS, la
- * transition puis l'annonce du tour. Le serveur ne transmet que `firstRoundAt` ; on reconstitue
- * le début de la fenêtre pour rejouer/compresser l'intro à l'endroit exact de la timeline.
- */
-export const MATCH_INTRO_MS = VS_DURATION_MS + SWOOSH_DURATION_MS + ROUND_INTRO_MS
 
 /**
  * Retard (ms) au-delà duquel le client a raté le début d'un round : entrée sans animation.
@@ -63,8 +54,7 @@ export const PENDING_ECHO_GRACE_MS = 3_000
 
 /**
  * Délai (ms) avant de basculer sur l'écran de résultat après la fin de la partie : on laisse
- * la révélation du dernier round durer autant qu'un round normal (`ROUND_TRANSITION_MS` −
- * `ROUND_INTRO_MS`), pour que la jauge de score, le compteur et les couleurs des cases aient
+ * la révélation du dernier round durer autant que la correction des autres, pour que la jauge de score, le compteur et les couleurs des cases aient
  * le temps de se terminer.
  */
 export const RESULT_DELAY_MS = 2500

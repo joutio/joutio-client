@@ -2718,7 +2718,9 @@ export interface components {
             round: number;
             bonus: boolean;
             /** @enum {string} */
-            status: "CREATED" | "QUESTION_SHOWN" | "ANSWERABLE" | "CLOSED";
+            status: "CREATED" | "ANNOUNCED" | "QUESTION_SHOWN" | "ANSWERABLE" | "CLOSED";
+            /** Format: date-time */
+            introAt: string | null;
             /** Format: date-time */
             shownAt: string | null;
             /** Format: date-time */
@@ -2729,8 +2731,6 @@ export interface components {
             answerDeadlineAt: string | null;
             /** Format: date-time */
             closedAt: string | null;
-            /** Format: date-time */
-            nextRoundAt: string | null;
             question: components["schemas"]["QuestionView"] | null;
             /** @enum {string|null} */
             correctAnswer: "A" | "B" | "C" | "D" | null;
@@ -2755,8 +2755,6 @@ export interface components {
             status: "IN_PROGRESS" | "FINISHED" | "CANCELED";
             /** Format: date-time */
             startedAt: string | null;
-            /** Format: date-time */
-            firstRoundAt: string | null;
             /** Format: date-time */
             endedAt: string | null;
             winnerId: string | null;

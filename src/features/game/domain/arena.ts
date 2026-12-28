@@ -1,7 +1,5 @@
 import {
-  MATCH_INTRO_MS,
   RESULT_DELAY_MS,
-  ROUND_INTRO_MS,
   ROUND_SECONDS,
   SWOOSH_DURATION_MS,
   TRANSITION_GRACE_MS,
@@ -14,8 +12,8 @@ import type { DuelRound, DuelState } from '../types.js'
 
 /**
  * Scène courante de l'arène, dérivée **exclusivement** des instants serveur portés par le
- * `DuelState` (`firstRoundAt`, `shownAt`/`revealAt`, `revealedAt`/`answerDeadlineAt`,
- * `closedAt`/`nextRoundAt`).
+ * `DuelState` (`startedAt`, puis pour chaque manche `introAt`/`shownAt`, `revealAt`, `revealedAt`/`answerDeadlineAt`
+ * et `closedAt`).
  *
  * <p>Principe : une animation n'est jouée que si sa fenêtre serveur est encore active, et elle
  * démarre à l'endroit exact de cette fenêtre (`elapsedMs`) — jamais de rejeu d'une fenêtre
@@ -82,31 +80,22 @@ function sortedRounds(game: DuelState): DuelRound[] {
 function buildWindows(game: DuelState): PhaseWindow[] {
   const windows: PhaseWindow[] = []
   const rounds = sortedRounds(game)
-  const firstRoundAt = instantToMillis(game.firstRoundAt)
+  const startedAt = instantToMillis(game.startedAt)
 
-  if (firstRoundAt != null) {
-    const introStart = firstRoundAt - MATCH_INTRO_MS
+  if (startedAt != null) {
     windows.push(
       {
         kind: 'vs',
-        startAt: introStart,
-        endAt: introStart + VS_DURATION_MS,
+        startAt: startedAt,
+        endAt: startedAt + VS_DURATION_MS,
         round: 0,
         locked: false,
         deadlineAt: null,
       },
       {
         kind: 'swoosh',
-        startAt: introStart + VS_DURATION_MS,
-        endAt: introStart + VS_DURATION_MS + SWOOSH_DURATION_MS,
-        round: 0,
-        locked: false,
-        deadlineAt: null,
-      },
-      {
-        kind: 'roundIntro',
-        startAt: firstRoundAt - ROUND_INTRO_MS,
-        endAt: firstRoundAt,
+        startAt: startedAt + VS_DURATION_MS,
+        endAt: startedAt + VS_DURATION_MS + SWOOSH_DURATION_MS,
         round: 0,
         locked: false,
         deadlineAt: null,
@@ -115,13 +104,23 @@ function buildWindows(game: DuelState): PhaseWindow[] {
   }
 
   rounds.forEach((round, index) => {
+    const introAt = instantToMillis(round.introAt)
     const shownAt = instantToMillis(round.shownAt)
     const revealAt = instantToMillis(round.revealAt)
     const revealedAt = instantToMillis(round.revealedAt)
     const deadlineAt = answerDeadlineMs(round)
     const closedAt = instantToMillis(round.closedAt)
-    const nextRoundAt = instantToMillis(round.nextRoundAt)
 
+    if (introAt != null && shownAt != null) {
+      windows.push({
+        kind: 'roundIntro',
+        startAt: introAt,
+        endAt: shownAt,
+        round: index,
+        locked: false,
+        deadlineAt: null,
+      })
+    }
     if (shownAt != null && revealAt != null) {
       windows.push({
         kind: 'question',
@@ -144,36 +143,15 @@ function buildWindows(game: DuelState): PhaseWindow[] {
       })
     }
     if (closedAt != null) {
-      if (nextRoundAt != null) {
-        const nextIntroAt = nextRoundAt - ROUND_INTRO_MS
-        windows.push(
-          {
-            kind: 'reveal',
-            startAt: closedAt,
-            endAt: nextIntroAt,
-            round: index,
-            locked: false,
-            deadlineAt: null,
-          },
-          {
-            kind: 'roundIntro',
-            startAt: nextIntroAt,
-            endAt: nextRoundAt,
-            round: index + 1,
-            locked: false,
-            deadlineAt: null,
-          },
-        )
-      } else {
-        windows.push({
-          kind: 'reveal',
-          startAt: closedAt,
-          endAt: closedAt + RESULT_DELAY_MS,
-          round: index,
-          locked: false,
-          deadlineAt: null,
-        })
-      }
+      // La correction dure jusqu'à l'annonce de la manche suivante ; après la dernière, le temps du résultat.
+      windows.push({
+        kind: 'reveal',
+        startAt: closedAt,
+        endAt: instantToMillis(rounds[index + 1]?.introAt) ?? closedAt + RESULT_DELAY_MS,
+        round: index,
+        locked: false,
+        deadlineAt: null,
+      })
     }
   })
 
@@ -200,7 +178,7 @@ function sceneAt(game: DuelState, now: number, graceMs: number = TRANSITION_GRAC
   if (game.status === 'FINISHED') {
     // On laisse la révélation du dernier round s'achever avant l'écran de résultat, même si
     // `GAME_ENDED` est déjà arrivé (le serveur clôt immédiatement après `ROUND_CLOSED`).
-    if (last != null && lastClosedAt != null && last.nextRoundAt == null && now < lastClosedAt + RESULT_DELAY_MS) {
+    if (last != null && lastClosedAt != null && now < lastClosedAt + RESULT_DELAY_MS) {
       return revealScene(last, rounds.length - 1, now)
     }
     return { kind: 'result', overdue: false }
@@ -209,7 +187,7 @@ function sceneAt(game: DuelState, now: number, graceMs: number = TRANSITION_GRAC
   const windows = buildWindows(game)
   if (windows.length === 0) {
     // Transitoire : la partie existe (démarrée immédiatement) mais la trame `GAME_STARTED`
-    // n'est pas encore arrivée — l'intro se cale dès que `firstRoundAt` est connu.
+    // n'est pas encore arrivée — l'intro se cale dès que `startedAt` est connu.
     return { kind: 'waiting', overdue: false }
   }
 
