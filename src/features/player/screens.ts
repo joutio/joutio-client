@@ -71,12 +71,16 @@ export const usePlayerScreen = (playerId: string) =>
   )
 
 export type SocialTab = NonNullable<NonNullable<ApiParams<'get', '/api/screens/social'>['query']>['tab']>
+export type SocialSort = NonNullable<NonNullable<ApiParams<'get', '/api/screens/social'>['query']>['sort']>
 
-/** Social : un onglet de personnes, en pages. */
-export const useSocialScreen = (tab: SocialTab, { enabled = true }: { enabled?: boolean } = {}) =>
+/** Social : un onglet de personnes, trié sur la date de l'abonnement, en pages. */
+export const useSocialScreen = (
+  tab: SocialTab,
+  { sort = 'RECENT', enabled = true }: { sort?: SocialSort; enabled?: boolean } = {},
+) =>
   useScreenPages(
     '/api/screens/social',
-    { query: { tab } },
+    { query: { tab, sort } },
     { triggers: ['FOLLOWS'], enabled, pageOf: (screen) => screen.players },
   )
 

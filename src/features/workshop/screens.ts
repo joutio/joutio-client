@@ -74,11 +74,15 @@ export const useQuestionEditorScreen = (topicId: string, questionId: string) =>
     },
   )
 
-/** La modération d'un sujet : questions à valider, en pages, et questions signalées. */
-export const useModerationScreen = (topicId: string) =>
+export type ModerationSort = NonNullable<
+  NonNullable<ApiParams<'get', '/api/screens/workshop/{topicId}/moderation'>['query']>['sort']
+>
+
+/** La modération d'un sujet : questions à valider, en pages, et questions signalées, dans le même ordre. */
+export const useModerationScreen = (topicId: string, sort: ModerationSort = 'RECENT') =>
   useScreenPages(
     '/api/screens/workshop/{topicId}/moderation',
-    { path: { topicId } },
+    { path: { topicId }, query: { sort } },
     {
       triggers: workshop(topicId),
       pageOf: (screen) => screen.pending,

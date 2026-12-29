@@ -6178,6 +6178,7 @@ export interface operations {
     moderation: {
         parameters: {
             query?: {
+                sort?: "RECENT" | "OLDEST";
                 page?: number;
                 size?: number;
             };
@@ -6350,6 +6351,7 @@ export interface operations {
         parameters: {
             query?: {
                 tab?: "FOLLOWING" | "FOLLOWERS";
+                sort?: "RECENT" | "OLDEST";
                 page?: number;
                 size?: number;
             };
