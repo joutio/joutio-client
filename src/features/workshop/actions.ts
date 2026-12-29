@@ -15,6 +15,12 @@ export const useClearTopicPictogram = () => useAction('delete', '/api/topics/{to
 export const usePublishTopic = () => useAction('put', '/api/topics/{topicId}/publication')
 export const useUnpublishTopic = () => useAction('delete', '/api/topics/{topicId}/publication')
 
+/** Sujet, pour le staff seul (`CLOSE`, `REOPEN`, `MARK_OFFICIAL`, `UNMARK_OFFICIAL`). */
+export const useCloseTopic = () => useAction('put', '/api/admin/topics/{topicId}/closure')
+export const useReopenTopic = () => useAction('delete', '/api/admin/topics/{topicId}/closure')
+export const useMarkTopicOfficial = () => useAction('put', '/api/admin/topics/{topicId}/official')
+export const useUnmarkTopicOfficial = () => useAction('delete', '/api/admin/topics/{topicId}/official')
+
 /** Équipe : inviter, changer un rôle, retirer. */
 export const useAddTopicMember = () => useAction('post', '/api/topics/{topicId}/members')
 export const useUpdateTopicMemberRole = () => useAction('put', '/api/topics/{topicId}/members/{memberId}/role')

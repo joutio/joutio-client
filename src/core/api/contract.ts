@@ -2514,7 +2514,7 @@ export interface components {
             closedReason: string | null;
             /** @enum {string|null} */
             role: "CREATOR" | "ADMIN" | "WRITER" | null;
-            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
+            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE" | "CLOSE" | "REOPEN" | "MARK_OFFICIAL" | "UNMARK_OFFICIAL")[];
             frozen: boolean;
             playable: components["schemas"]["WorkshopTopicScreenPlayableItem"];
             questions: components["schemas"]["QuestionCountItem"];
@@ -2531,7 +2531,7 @@ export interface components {
             minimum: number;
         };
         TeamScreen: {
-            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
+            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE" | "CLOSE" | "REOPEN" | "MARK_OFFICIAL" | "UNMARK_OFFICIAL")[];
             members: components["schemas"]["TeamMemberItem"][];
         };
         PlayerRowItem: {
@@ -2572,7 +2572,7 @@ export interface components {
         WorkshopQuestionsScreen: {
             /** @enum {string} */
             status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
-            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
+            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE" | "CLOSE" | "REOPEN" | "MARK_OFFICIAL" | "UNMARK_OFFICIAL")[];
             questions: components["schemas"]["QuestionCountItem"];
             page: components["schemas"]["SearchResponseWorkshopQuestionRow"];
         };
@@ -2784,7 +2784,7 @@ export interface components {
             following: boolean;
             /** @enum {string|null} */
             role: "CREATOR" | "ADMIN" | "WRITER" | null;
-            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
+            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE" | "CLOSE" | "REOPEN" | "MARK_OFFICIAL" | "UNMARK_OFFICIAL")[];
             mastery: components["schemas"]["MasteryItem"];
             /** Format: int32 */
             playedQuestions: number;

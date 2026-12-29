@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { MessageKey } from '../../core/i18n/translate.js'
-import { MAX_DESCRIPTION, MAX_NAME, MAX_REJECT, MAX_REPORT_COMMENT } from './domain/limits.js'
+import { MAX_CLOSURE, MAX_DESCRIPTION, MAX_NAME, MAX_REJECT, MAX_REPORT_COMMENT } from './domain/limits.js'
 import { isReady, type QuestionDraft } from './domain/question-draft.js'
 import { tooLongTitle, type TitlesDraft } from './domain/titles.js'
 import type { QuestionReportReason } from './types.js'
@@ -38,6 +38,9 @@ export const questionDraftSchema = (savedImageUrl?: string) =>
 
 /** Refus motivé d'une question en modération. */
 export const rejectQuestionSchema = z.object({ reason: required(MAX_REJECT) })
+
+/** Fermeture d'un sujet par le staff : le motif est lu par l'équipe. */
+export const closeTopicSchema = z.object({ reason: required(MAX_CLOSURE) })
 
 /** Signalement d'une question jouée : au moins un motif, commentaire facultatif. */
 export const questionReportSchema = z.object({

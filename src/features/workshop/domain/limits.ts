@@ -10,6 +10,8 @@ export const MAX_ANSWER = 60
 /** Description d'image : courte, lue d'une traite par un lecteur d'écran (`ImageAlt` de theme). */
 export const MAX_ALT = 125
 export const MAX_REJECT = 280
+/** Motif de fermeture d'un sujet par le staff (`ClosureReason`). */
+export const MAX_CLOSURE = 500
 /** Titre d'un palier (`TopicTitle` de theme). */
 export const TITLE_MAX_LENGTH = 40
 /** Commentaire d'un signalement de joueur ou de question (`ReportComment`). */
