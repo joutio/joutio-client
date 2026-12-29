@@ -1713,6 +1713,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/screens/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffQuestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/screens/questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffQuestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/questions": {
         parameters: {
             query?: never;
@@ -3727,6 +3759,59 @@ export interface components {
             first: boolean;
             last: boolean;
             empty: boolean;
+        };
+        SearchResponseStaffQuestionItem: {
+            content: components["schemas"]["StaffQuestionItem"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
+        };
+        StaffQuestionItem: {
+            /** Format: uuid */
+            questionId: string;
+            text: string;
+            topic: components["schemas"]["TopicItem"];
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
+            /** Format: int32 */
+            openReports: number;
+            /** Format: int32 */
+            reports: number;
+        };
+        StaffQuestionScreen: {
+            topic: components["schemas"]["TopicItem"];
+            question: components["schemas"]["WorkshopQuestionView"];
+            /** @enum {string} */
+            correctAnswer: "A" | "B" | "C" | "D";
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
+            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
+            reported: components["schemas"]["ReportedContentItem"] | null;
+            reports: components["schemas"]["StaffReportItem"][];
+            reasons: components["schemas"]["ReasonCountItem"][];
+            history: components["schemas"]["ReportHistoryItem"] | null;
+        };
+        StaffReportItem: {
+            /** Format: uuid */
+            reportId: string;
+            reporter: components["schemas"]["PlayerCard"] | null;
+            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
+            comment: string | null;
+            /** @enum {string} */
+            language: "fr" | "en";
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            status: "OPEN" | "RESOLVED" | "DISMISSED";
         };
         AdminQuestionRow: {
             question: components["schemas"]["EditorQuestion"];
@@ -6767,6 +6852,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResponseModerationTopicItem"];
+                };
+            };
+        };
+    };
+    staffQuestions: {
+        parameters: {
+            query?: {
+                closed?: boolean;
+                sort?: "RECENT_REPORT" | "MOST_REPORTS";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponseStaffQuestionItem"];
+                };
+            };
+        };
+    };
+    staffQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuestionScreen"];
                 };
             };
         };
