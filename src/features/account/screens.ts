@@ -1,7 +1,7 @@
 import { useScreen } from '../../core/screen/use-screen.js'
 import { useScreenPages } from '../../core/screen/use-screen-pages.js'
 
-/** L'entrée : le joueur, sa langue, son Premium. */
+/** L'entrée : le joueur, sa langue, son Premium, et s'il est du staff. */
 export const useSessionScreen = () =>
   useScreen('/api/screens/session', {}, { triggers: ['ACCOUNT', 'SETTINGS', 'PROFILE'], scope: 'app' })
 

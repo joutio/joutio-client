@@ -1697,6 +1697,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/screens/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["topics_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/questions": {
         parameters: {
             query?: never;
@@ -2922,6 +2938,7 @@ export interface components {
             /** @enum {string} */
             language: "fr" | "en";
             premium: components["schemas"]["PremiumItem"] | null;
+            staff: boolean;
         };
         SearchScreen: {
             topics: components["schemas"]["TopicItem"][];
@@ -3683,6 +3700,30 @@ export interface components {
             approvedQuestions: number;
             official: boolean;
             closed: boolean;
+        };
+        ModerationTopicItem: {
+            topic: components["schemas"]["TopicItem"];
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            closed: boolean;
+            /** Format: int32 */
+            approvedQuestions: number;
+            creatorPseudonym: string | null;
+        };
+        SearchResponseModerationTopicItem: {
+            content: components["schemas"]["ModerationTopicItem"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
         };
         AdminQuestionRow: {
             question: components["schemas"]["EditorQuestion"];
@@ -6693,6 +6734,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffTopicOption"][];
+                };
+            };
+        };
+    };
+    topics_3: {
+        parameters: {
+            query?: {
+                q?: string;
+                categories?: ("ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD")[];
+                official?: boolean;
+                status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+                closed?: boolean;
+                sort?: "UPDATED" | "POPULAR" | "MOST_PLAYED" | "RECENT";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponseModerationTopicItem"];
                 };
             };
         };
