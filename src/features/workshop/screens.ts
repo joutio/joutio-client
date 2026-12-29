@@ -2,8 +2,15 @@ import type { ApiParams } from '../../core/api/types.js'
 import { useScreen } from '../../core/screen/use-screen.js'
 import { useScreenPages } from '../../core/screen/use-screen-pages.js'
 
-/** Un sujet de l'atelier a changé (l'id est le sujet), ou le Premium du joueur (plafonds, gel). */
-const workshop = (topicId: string) => [{ type: 'WORKSHOP', id: topicId } as const, 'ACCOUNT' as const]
+/**
+ * Un sujet de l'atelier a changé (l'id est le sujet), ou le Premium du joueur (plafonds, gel). `MODERATION` : le staff
+ * ouvre aussi les sujets dont il n'est pas membre ; un joueur ordinaire ne reçoit jamais ce signal.
+ */
+const workshop = (topicId: string) => [
+  { type: 'WORKSHOP', id: topicId } as const,
+  'ACCOUNT' as const,
+  'MODERATION' as const,
+]
 
 /** Mes sujets : plafonds, sujets qui m'attendent, la page de mes sujets. */
 export const useWorkshopScreen = () =>
@@ -90,7 +97,11 @@ export const useQuestionReportsScreen = (topicId: string, questionId: string) =>
 
 /**
  * Un signalement, lien d'une notification `QUESTION_REPORTED` : le sujet n'est connu qu'à la lecture, l'écran se
- * relit donc sur tout signal `WORKSHOP`.
+ * relit donc sur tout signal `WORKSHOP`, et sur `MODERATION` pour le staff.
  */
 export const useQuestionReportScreen = (reportId: string) =>
-  useScreen('/api/screens/workshop/reports/{reportId}', { path: { reportId } }, { triggers: ['WORKSHOP'] })
+  useScreen(
+    '/api/screens/workshop/reports/{reportId}',
+    { path: { reportId } },
+    { triggers: ['WORKSHOP', 'MODERATION'] },
+  )

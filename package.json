@@ -131,7 +131,7 @@
     "zustand": "^5.0.0"
   },
   "joutio": {
-    "app": "1.11.0"
+    "app": "1.12.0"
   },
   "overrides": {
     "openapi-typescript": {

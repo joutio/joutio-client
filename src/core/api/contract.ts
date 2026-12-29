@@ -3890,7 +3890,7 @@ export interface components {
         };
         FeedSignal: {
             /** @enum {string} */
-            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "LOCKER" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_REWARD" | "WORKSHOP";
+            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "LOCKER" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_REWARD" | "WORKSHOP" | "MODERATION";
             ids: string[];
         };
     };
