@@ -1,3 +1,9 @@
+## [0.25.0](https://github.com/joutio/joutio-client/compare/v0.24.0...v0.25.0) (2026-12-29)
+
+### Features
+
+* **moderation:** keep the topics to handle ([7f91bf9](https://github.com/joutio/joutio-client/commit/7f91bf99e4136681a5453d695e87688fd2064459))
+
 ## [0.24.0](https://github.com/joutio/joutio-client/compare/v0.23.0...v0.24.0) (2026-12-29)
 
 ### Features
