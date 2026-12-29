@@ -39,6 +39,8 @@ export const useApproveQuestion = () => useAction('put', '/api/questions/{questi
 export const useRejectQuestion = () => useAction('put', '/api/questions/{questionId}/rejection')
 export const useResubmitQuestion = () => useAction('put', '/api/questions/{questionId}/resubmission')
 export const useReinstateQuestion = () => useAction('put', '/api/questions/{questionId}/reinstatement')
+/** Pour le staff seul (`SUSPEND`). */
+export const useSuspendQuestion = () => useAction('put', '/api/admin/questions/{questionId}/suspension')
 export const useArchiveQuestion = () => useAction('put', '/api/questions/{questionId}/archive')
 export const useRestoreQuestion = () => useAction('delete', '/api/questions/{questionId}/archive')
 

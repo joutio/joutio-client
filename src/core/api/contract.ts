@@ -1704,7 +1704,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["topics_3"];
+        get: operations["staffTopics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2599,7 +2599,7 @@ export interface components {
             /** Format: int32 */
             openReports: number;
             mine: boolean;
-            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
+            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "SUSPEND" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
         };
         WorkshopQuestionsScreen: {
             /** @enum {string} */
@@ -2635,7 +2635,7 @@ export interface components {
             rejectionReason: string | null;
             /** @enum {string|null} */
             suspensionReason: "AUTO_REPORT_THRESHOLD" | "MANUAL" | null;
-            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
+            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "SUSPEND" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
             frozen: boolean;
         };
         OpenReportItem: {
@@ -2699,7 +2699,7 @@ export interface components {
             /** @enum {string} */
             correctAnswer: "A" | "B" | "C" | "D";
             mine: boolean;
-            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
+            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "SUSPEND" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
         };
         ModerationScreen: {
             pending: components["schemas"]["SearchResponseModerationQuestionItem"];
@@ -3734,19 +3734,8 @@ export interface components {
             official: boolean;
             closed: boolean;
         };
-        ModerationTopicItem: {
-            topic: components["schemas"]["TopicItem"];
-            /** @enum {string} */
-            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
-            closed: boolean;
-            /** Format: int32 */
-            approvedQuestions: number;
-            /** Format: int32 */
-            todo: number;
-            creatorPseudonym: string | null;
-        };
-        SearchResponseModerationTopicItem: {
-            content: components["schemas"]["ModerationTopicItem"][];
+        SearchResponseStaffTopicItem: {
+            content: components["schemas"]["StaffTopicItem"][];
             /** Format: int32 */
             pageNumber: number;
             /** Format: int32 */
@@ -3759,6 +3748,18 @@ export interface components {
             first: boolean;
             last: boolean;
             empty: boolean;
+        };
+        StaffTopicItem: {
+            topic: components["schemas"]["TopicItem"];
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            closed: boolean;
+            /** Format: int32 */
+            todo: number;
+        };
+        StaffTopicsScreen: {
+            universes: components["schemas"]["TopicsScreenUniverse"][];
+            topics: components["schemas"]["SearchResponseStaffTopicItem"];
         };
         SearchResponseStaffQuestionItem: {
             content: components["schemas"]["StaffQuestionItem"][];
@@ -3789,12 +3790,13 @@ export interface components {
         };
         StaffQuestionScreen: {
             topic: components["schemas"]["TopicItem"];
+            queue: string[];
             question: components["schemas"]["WorkshopQuestionView"];
             /** @enum {string} */
             correctAnswer: "A" | "B" | "C" | "D";
             /** @enum {string} */
             status: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
-            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
+            actions: ("EDIT" | "APPROVE" | "REJECT" | "RESUBMIT" | "SUSPEND" | "REINSTATE" | "ARCHIVE" | "RESTORE" | "DELETE")[];
             reported: components["schemas"]["ReportedContentItem"] | null;
             reports: components["schemas"]["StaffReportItem"][];
             reasons: components["schemas"]["ReasonCountItem"][];
@@ -6826,16 +6828,17 @@ export interface operations {
             };
         };
     };
-    topics_3: {
+    staffTopics: {
         parameters: {
             query?: {
                 q?: string;
                 categories?: ("ARTS" | "BUSINESS" | "EDUCATION" | "ENTERTAINMENT" | "FOOD_AND_DRINK" | "GAMES" | "GENERAL" | "HISTORY" | "LITERATURE" | "MOVIES" | "MUSIC" | "NATURE" | "SCIENCE" | "SPORTS" | "TELEVISION" | "TECHNOLOGY" | "WORLD")[];
+                scope?: "ALL" | "FOLLOWED" | "MINE";
                 official?: boolean;
                 status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
                 closed?: boolean;
                 todo?: boolean;
-                sort?: "UPDATED" | "POPULAR" | "MOST_PLAYED" | "RECENT";
+                sort?: "POPULAR" | "MOST_PLAYED" | "RECENT";
                 page?: number;
                 size?: number;
             };
@@ -6851,7 +6854,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SearchResponseModerationTopicItem"];
+                    "application/json": components["schemas"]["StaffTopicsScreen"];
                 };
             };
         };

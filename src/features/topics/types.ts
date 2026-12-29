@@ -4,6 +4,8 @@ import type { Schema } from '../../core/api/types.js'
 export type TopicItem = Schema<'TopicItem'>
 export type TopicCategory = TopicItem['category']
 export type TopicsScreen = Schema<'TopicsScreen'>
+/** Un sujet dans l'onglet du staff ([administration](docs/api/admin.md#écrans-des-apps)). */
+export type StaffTopicItem = Schema<'StaffTopicItem'>
 export type TopicScreen = Schema<'TopicScreen'>
 export type TopicTitleItem = Schema<'TopicTitleItem'>
 export type MasteryItem = Schema<'MasteryItem'>

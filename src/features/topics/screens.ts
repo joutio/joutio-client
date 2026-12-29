@@ -16,6 +16,16 @@ export const useTopicsScreen = (filters: TopicsFilters, { enabled = true }: { en
     { triggers: ['FOLLOWED_TOPICS'], enabled, pageOf: (screen) => screen.topics },
   )
 
+export type StaffTopicsFilters = NonNullable<ApiParams<'get', '/api/admin/screens/topics'>['query']>
+
+/** L'onglet Sujets du staff : le même catalogue, brouillons compris, avec ce qui attend sur chaque sujet. */
+export const useStaffTopicsScreen = (filters: StaffTopicsFilters, { enabled = true }: { enabled?: boolean } = {}) =>
+  useScreenPages(
+    '/api/admin/screens/topics',
+    { query: filters },
+    { triggers: ['MODERATION', 'FOLLOWED_TOPICS'], enabled, pageOf: (screen) => screen.topics },
+  )
+
 /** La fiche d'un sujet, relue quand le joueur le suit ou ne le suit plus, et à chaque part comptée d'une partie. */
 export const useTopicScreen = (topicId: string) =>
   useScreen(
