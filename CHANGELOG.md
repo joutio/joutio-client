@@ -1,3 +1,9 @@
+## [0.23.0](https://github.com/joutio/joutio-client/compare/v0.22.0...v0.23.0) (2026-12-29)
+
+### Features
+
+* **workshop:** refresh the topic screens when the moderation changes ([c06304c](https://github.com/joutio/joutio-client/commit/c06304cc8397b27ee35e406e11898e02bb6923af))
+
 ## [0.22.0](https://github.com/joutio/joutio-client/compare/v0.21.0...v0.22.0) (2026-12-29)
 
 ### Features
