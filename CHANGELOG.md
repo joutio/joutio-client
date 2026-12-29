@@ -1,3 +1,9 @@
+## [0.24.0](https://github.com/joutio/joutio-client/compare/v0.23.0...v0.24.0) (2026-12-29)
+
+### Features
+
+* **moderation:** list every topic for the staff ([93563db](https://github.com/joutio/joutio-client/commit/93563dbb69c5985f6df083ebba91a88dd07c4934))
+
 ## [0.23.0](https://github.com/joutio/joutio-client/compare/v0.22.0...v0.23.0) (2026-12-29)
 
 ### Features
