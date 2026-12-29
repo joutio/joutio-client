@@ -37,8 +37,7 @@ describe('relance du salon', () => {
     expect(reminderState(room('SHARED', [place('me', true)]), 'me', NOW).available).toBe(false)
     expect(reminderState(room('CHALLENGE', [place('me', true), place('ada', true)]), 'me', NOW).available).toBe(false)
     expect(
-      reminderState(room('CHALLENGE', [place('me', true), place('ada', false)], 'FETCHING_PLAYERS'), 'me', NOW)
-        .available,
+      reminderState(room('CHALLENGE', [place('me', true), place('ada', false)], 'COMPLETED'), 'me', NOW).available,
     ).toBe(false)
   })
 })
@@ -51,7 +50,7 @@ describe('salon', () => {
 
   it("classe le motif d'un échec", () => {
     expect(roomFailureKind('TOPIC_NOT_AVAILABLE_IN_LANGUAGE')).toBe('language')
-    expect(roomFailureKind('QUESTION_DRAW_TIMEOUT')).toBe('timeout')
+    expect(roomFailureKind('TOPIC_UNAVAILABLE')).toBe('topic')
     expect(roomFailureKind(null)).toBe('unknown')
   })
 })

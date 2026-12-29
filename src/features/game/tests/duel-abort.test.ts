@@ -16,7 +16,7 @@ describe('duelAbortOf', () => {
   })
 
   it('tient le reste pour une préparation en échec, salon illisible compris', () => {
-    expect(duelAbortOf({ status: 'FAILED', failureReason: 'GAME_CREATION_TIMEOUT' })).toBe('FAILED')
+    expect(duelAbortOf({ status: 'FAILED', failureReason: null })).toBe('FAILED')
     expect(duelAbortOf({ status: 'WAITING_PLAYERS', failureReason: null })).toBe('FAILED')
     expect(duelAbortOf(undefined)).toBe('FAILED')
   })

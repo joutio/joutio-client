@@ -19,8 +19,7 @@ export const useChallengesScreen = ({ enabled = true }: { enabled?: boolean } = 
 
 /**
  * Un défi que le joueur vient d'accepter, suivi dans `accepted` de l'écran Défis (même lecture) jusqu'à son salon
- * ([défis](docs/api/parties.md#défis)) : `ACCEPTED`, puis `ROOM_OPENED` avec son `roomId`, ou `FAILED`. `null` : rien
- * à suivre, rien n'est lu.
+ * ([défis](docs/api/parties.md#défis)) : `ROOM_OPENED`, avec son `roomId`. `null` : rien à suivre, rien n'est lu.
  */
 export function useAcceptedChallenge(challengeId: string | null): AcceptedChallengeItem | undefined {
   const screen = useChallengesScreen({ enabled: challengeId !== null })

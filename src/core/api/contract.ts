@@ -1,4 +1,4 @@
-// Généré par `npm run contract` depuis l'OpenAPI du BFF (v0). Ne pas éditer.
+// Généré par `npm run contract` depuis l'OpenAPI de joutio-app (v0). Ne pas éditer.
 
 export interface paths {
     "/api/topics/{topicId}/titles/{language}": {
@@ -129,6 +129,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rooms/{roomId}/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["enter"];
+        post?: never;
+        delete: operations["leave"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/questions/{questionId}/resubmission": {
         parameters: {
             query?: never;
@@ -153,7 +169,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["closeReports"];
+        put: operations["close"];
         post?: never;
         delete?: never;
         options?: never;
@@ -529,6 +545,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matchmakings/{matchmakingId}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["start"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/games/{gameId}/rounds/{round}/answer": {
         parameters: {
             query?: never;
@@ -602,6 +634,118 @@ export interface paths {
         };
         get?: never;
         put: operations["accept"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/suspension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["suspend"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/reinstatement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reinstate_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/premium": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["grantPremium"];
+        post?: never;
+        delete: operations["revokePremium"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/user-report-threads/{threadId}/reports/{reportId}/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["resolve"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/topics/{topicId}/official": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["official"];
+        post?: never;
+        delete: operations["unofficial"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/topics/{topicId}/closure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["close_1"];
+        post?: never;
+        delete: operations["reopen"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/questions/{questionId}/suspension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["suspend_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -849,6 +993,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/media/purge-orphans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["purgeOrphans"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/content-notices/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/screens/workshop": {
         parameters: {
             query?: never;
@@ -952,7 +1128,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["questionReports"];
+        get: operations["reports"];
         put?: never;
         post?: never;
         delete?: never;
@@ -977,22 +1153,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/screens/workshop/reports/{reportId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["report_2"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/screens/workshop/same-name": {
         parameters: {
             query?: never;
@@ -1001,6 +1161,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["sameName"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/screens/workshop/reports/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1176,7 +1352,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["room"];
+        get: operations["read_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1288,7 +1464,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["matchmaking"];
+        get: operations["read_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1352,7 +1528,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["duel"];
+        get: operations["read_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1400,7 +1576,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["avatar"];
+        get: operations["read_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1441,6 +1617,246 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["users"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dossier"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/user-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/user-reports/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["topics_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["questions_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dossier_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/question-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/question-reports/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stats_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/media/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["usage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/media/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stats_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/media/orphans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orphans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/media/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["objects"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteObject"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/content-notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/content-notices/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/topics/{topicId}": {
         parameters: {
             query?: never;
@@ -1473,6 +1889,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/topics/{topicId}/members/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["leaveTopic"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rooms/{roomId}": {
         parameters: {
             query?: never;
@@ -1484,22 +1916,6 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["cancel"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/rooms/{roomId}/presence": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["enterRoom"];
-        post?: never;
-        delete: operations["leaveRoom"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1569,22 +1985,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/matchmakings/{matchmakingId}/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["start"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/challenges/{challengeId}": {
         parameters: {
             query?: never;
@@ -1601,7 +2001,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/topics/{topicId}/members/me": {
+    "/api/admin/media/assets/{mediaId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1611,7 +2011,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["leaveTopic"];
+        delete: operations["deleteAsset"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1728,8 +2128,36 @@ export interface components {
             /** Format: int64 */
             clientElapsedMs: number | null;
         };
-        TopicCreated: {
-            topicId: string;
+        SuspendUserRequest: {
+            /** @enum {string} */
+            reason: "HARASSMENT" | "HATE_SPEECH" | "THREATS" | "IMPERSONATION" | "PRIVACY_VIOLATION" | "INAPPROPRIATE_CONTENT" | "SPAM" | "COPYRIGHT" | "CHEATING" | "EXPLOIT_ABUSE" | "MULTIPLE_ACCOUNTS" | "TERMS_VIOLATION" | "MINOR_SAFETY" | "FRAUD" | "OTHER";
+            note: string | null;
+            /** Format: int32 */
+            durationHours: number | null;
+        };
+        ReinstateUserRequest: {
+            note: string | null;
+        };
+        GrantPremiumRequest: {
+            /** Format: int32 */
+            durationDays: number | null;
+        };
+        ResolveUserReportRequest: {
+            /** @enum {string} */
+            resolution: "RESOLVED" | "DISMISSED";
+            note: string | null;
+        };
+        CloseTopicRequest: {
+            reason: string;
+        };
+        SuspendQuestionRequest: {
+            note: string | null;
+        };
+        AddTopicMemberRequest: {
+            /** Format: uuid */
+            playerId: string;
+            /** @enum {string} */
+            role: "CREATOR" | "ADMIN" | "WRITER";
         };
         CreateQuestionRequest: {
             contents: {
@@ -1739,19 +2167,6 @@ export interface components {
             /** @enum {string} */
             correctAnswer: "A" | "B" | "C" | "D";
             imageUrl: string | null;
-        };
-        QuestionContentInput: {
-            text: string;
-            answers: {
-                A?: string;
-                B?: string;
-                C?: string;
-                D?: string;
-            };
-            imageAlt: string | null;
-        };
-        QuestionCreated: {
-            questionId: string;
         };
         CreateTopicRequest: {
             names: {
@@ -1789,10 +2204,23 @@ export interface components {
             questions: components["schemas"]["CreateQuestionRequest"][];
             members: components["schemas"]["AddTopicMemberRequest"][];
         };
-        AddTopicMemberRequest: {
-            playerId: string;
-            /** @enum {string} */
-            role: "CREATOR" | "ADMIN" | "WRITER";
+        QuestionContentInput: {
+            text: string;
+            answers: {
+                A?: string;
+                B?: string;
+                C?: string;
+                D?: string;
+            };
+            imageAlt: string | null;
+        };
+        TopicCreated: {
+            /** Format: uuid */
+            topicId: string;
+        };
+        QuestionCreated: {
+            /** Format: uuid */
+            questionId: string;
         };
         RecordClientErrorRequest: {
             type: string;
@@ -1803,6 +2231,7 @@ export interface components {
             source: string;
         };
         CreateRoomRequest: {
+            /** Format: uuid */
             topicId: string;
             /** @enum {string} */
             type: "SHARED" | "BOT";
@@ -1810,9 +2239,11 @@ export interface components {
             difficulty: "EASY" | "NORMAL" | "HARD" | null;
         };
         RoomCreated: {
+            /** Format: uuid */
             roomId: string;
         };
         ReportQuestionRequest: {
+            /** Format: uuid */
             gameId: string;
             reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
             comment: string | null;
@@ -1834,11 +2265,13 @@ export interface components {
             website: string | null;
         };
         ContentNoticeReceipt: {
+            /** Format: uuid */
             id: string;
         };
         ReportPlayerRequest: {
             reasons: ("HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER")[];
             comment: string | null;
+            /** Format: uuid */
             gameId: string | null;
         };
         UploadedMedia: {
@@ -1865,12 +2298,56 @@ export interface components {
             matchmakingId: string;
         };
         IssueChallengeRequest: {
+            /** Format: uuid */
             topicId: string;
+            /** Format: uuid */
             opponentId: string;
+            /** Format: uuid */
             gameId: string | null;
         };
         ChallengeIssued: {
+            /** Format: uuid */
             challengeId: string;
+        };
+        AdminMediaPurge: {
+            /** Format: int32 */
+            deletedObjects: number;
+            /** Format: int32 */
+            deletedAssets: number;
+            /** Format: int32 */
+            skippedReferenced: number;
+        };
+        DecideContentNoticeRequest: {
+            /** @enum {string} */
+            decision: "IMAGE_REMOVED" | "QUESTION_REMOVED" | "TOPIC_CLOSED" | "REJECTED";
+            reason: string;
+        };
+        ContentNoticeEntry: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "RECEIVED" | "ACTIONED" | "REJECTED";
+            notifierName: string;
+            notifierEmail: string;
+            /** @enum {string} */
+            notifierQuality: "RIGHTS_HOLDER" | "REPRESENTATIVE" | "THIRD_PARTY";
+            contentUrl: string;
+            /** @enum {string} */
+            category: "COPYRIGHT" | "IMAGE_RIGHTS" | "IMPERSONATION" | "OTHER_ILLEGAL";
+            description: string;
+            rightsEvidence: string | null;
+            goodFaith: boolean;
+            /** Format: uuid */
+            reporterUserId: string | null;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            /** Format: uuid */
+            decidedBy: string | null;
+            /** @enum {string|null} */
+            decision: "IMAGE_REMOVED" | "QUESTION_REMOVED" | "TOPIC_CLOSED" | "REJECTED" | null;
+            decisionReason: string | null;
         };
         CreationQuotaItem: {
             premium: boolean;
@@ -1912,6 +2389,7 @@ export interface components {
             direction: "ASC" | "DESC";
         };
         TopicItem: {
+            /** Format: uuid */
             topicId: string;
             name: string;
             /** @enum {string} */
@@ -1938,6 +2416,20 @@ export interface components {
             todo: number;
             creatorPseudonym: string | null;
         };
+        WorkshopTopicScreenTierItem: {
+            /** @enum {string} */
+            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            /** Format: int32 */
+            xpThreshold: number;
+        };
+        OwnQuestionsItem: {
+            /** Format: int64 */
+            pending: number;
+            /** Format: int64 */
+            approved: number;
+            /** Format: int64 */
+            rejected: number;
+        };
         PlayerAvatar: {
             /** @enum {string} */
             style: "BASE" | "MICAH" | "LORELEI" | "NOTIONISTS";
@@ -1946,6 +2438,7 @@ export interface components {
             };
         };
         PlayerCard: {
+            /** Format: uuid */
             playerId: string;
             pseudonym: string;
             avatar: components["schemas"]["PlayerAvatar"] | null;
@@ -1964,6 +2457,7 @@ export interface components {
             role: "CREATOR" | "ADMIN" | "WRITER";
         };
         WorkshopTopicScreen: {
+            /** Format: uuid */
             topicId: string;
             names: {
                 fr?: string;
@@ -2020,12 +2514,6 @@ export interface components {
             /** Format: int32 */
             minimum: number;
         };
-        WorkshopTopicScreenTierItem: {
-            /** @enum {string} */
-            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
-            /** Format: int32 */
-            xpThreshold: number;
-        };
         TeamScreen: {
             actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
             members: components["schemas"]["TeamMemberItem"][];
@@ -2054,6 +2542,7 @@ export interface components {
             empty: boolean;
         };
         WorkshopQuestionRow: {
+            /** Format: uuid */
             questionId: string;
             text: string;
             /** @enum {string} */
@@ -2084,6 +2573,7 @@ export interface components {
             imageAlt: string | null;
         };
         QuestionEditorScreen: {
+            /** Format: uuid */
             questionId: string;
             contents: {
                 fr?: components["schemas"]["QuestionContent"];
@@ -2101,6 +2591,7 @@ export interface components {
             frozen: boolean;
         };
         OpenReportItem: {
+            /** Format: uuid */
             reportId: string;
             reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
             comment: string | null;
@@ -2120,6 +2611,7 @@ export interface components {
             open: components["schemas"]["OpenReportItem"][];
             reasons: components["schemas"]["ReasonCountItem"][];
             history: components["schemas"]["ReportHistoryItem"] | null;
+            /** Format: uuid */
             highlight: string | null;
         };
         ReasonCountItem: {
@@ -2142,6 +2634,7 @@ export interface components {
             correctAnswer: "A" | "B" | "C" | "D";
         };
         WorkshopQuestionView: {
+            /** Format: uuid */
             questionId: string;
             text: string;
             answers: {
@@ -2165,6 +2658,7 @@ export interface components {
             reported: components["schemas"]["ReportedQuestionItem"][];
         };
         ReportedQuestionItem: {
+            /** Format: uuid */
             questionId: string;
             text: string;
             suspended: boolean;
@@ -2235,6 +2729,7 @@ export interface components {
             remainingXp: number;
         };
         MatchItem: {
+            /** Format: uuid */
             gameId: string;
             topic: components["schemas"]["TopicItem"] | null;
             opponent: components["schemas"]["PlayerCard"] | null;
@@ -2256,6 +2751,7 @@ export interface components {
             playedAt: string;
         };
         TopicScreen: {
+            /** Format: uuid */
             topicId: string;
             name: string;
             description: string | null;
@@ -2318,6 +2814,7 @@ export interface components {
         };
         EquippedTitleItem: {
             topic: components["schemas"]["TopicItem"] | null;
+            /** Format: uuid */
             topicId: string;
             /** @enum {string} */
             tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
@@ -2340,6 +2837,7 @@ export interface components {
         };
         TitleItem: {
             topic: components["schemas"]["TopicItem"] | null;
+            /** Format: uuid */
             topicId: string;
             /** @enum {string} */
             tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
@@ -2386,6 +2884,7 @@ export interface components {
             activeGames: components["schemas"]["ShellScreenActiveGame"][];
         };
         ShellScreenActiveGame: {
+            /** Format: uuid */
             gameId: string;
             topic: components["schemas"]["TopicItem"];
             opponent: components["schemas"]["PlayerCard"] | null;
@@ -2393,6 +2892,7 @@ export interface components {
             createdAt: string;
         };
         ShellScreenIncomingRematch: {
+            /** Format: uuid */
             challengeId: string;
             challenger: components["schemas"]["PlayerCard"];
             topic: components["schemas"]["TopicItem"];
@@ -2434,6 +2934,7 @@ export interface components {
             country: string | null;
         };
         RoomScreen: {
+            /** Format: uuid */
             roomId: string;
             /** @enum {string} */
             origin: "SHARED" | "CHALLENGE" | "REMATCH" | "MATCHMAKING" | "BOT";
@@ -2445,15 +2946,17 @@ export interface components {
         };
         RoomState: {
             /** @enum {string} */
-            status: "WAITING_PLAYERS" | "FETCHING_PLAYERS" | "FETCHING_PLAYED_QUESTIONS" | "FETCHING_QUESTIONS" | "CREATING_GAME" | "GAME_CREATED" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "FAILED";
+            status: "WAITING_PLAYERS" | "COMPLETED" | "CANCELLED" | "EXPIRED" | "FAILED";
             /** Format: date-time */
             expiresAt: string;
             places: components["schemas"]["RoomStatePlace"][];
+            /** Format: uuid */
             gameId: string | null;
             /** @enum {string|null} */
-            failureReason: "PLAYED_QUESTIONS_FAILED" | "PLAYED_QUESTIONS_TIMEOUT" | "QUESTION_DRAW_FAILED" | "QUESTION_DRAW_TIMEOUT" | "TOPIC_NOT_AVAILABLE_IN_LANGUAGE" | "TOPIC_UNAVAILABLE" | "TOPIC_CHECK_FAILED" | "GAME_CREATION_TIMEOUT" | "ROOM_PREPARATION_STALLED" | "ROOM_PREPARATION_FAILED" | null;
+            failureReason: "TOPIC_NOT_AVAILABLE_IN_LANGUAGE" | "TOPIC_UNAVAILABLE" | null;
         };
         RoomStatePlace: {
+            /** Format: uuid */
             playerId: string;
             /** @enum {string} */
             role: "INITIATOR" | "INVITEE" | "GUEST";
@@ -2528,12 +3031,14 @@ export interface components {
         };
         TopicsDonutSegment: {
             topic: components["schemas"]["TopicItem"] | null;
+            /** Format: uuid */
             topicId: string;
             /** Format: int32 */
             games: number;
         };
         PlayedTopicItem: {
             topic: components["schemas"]["TopicItem"] | null;
+            /** Format: uuid */
             topicId: string;
             /** Format: int32 */
             games: number;
@@ -2627,12 +3132,15 @@ export interface components {
             recentGames: components["schemas"]["MatchItem"][];
         };
         NotificationItem: {
+            /** Format: uuid */
             notificationId: string;
             /** @enum {string} */
             type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "TOPIC_MEMBER_ADDED" | "ACCOUNT_SUSPENDED" | "PLAYER_REPORTED" | "CONTENT_NOTICE_RECEIVED";
             actor: components["schemas"]["PlayerCard"] | null;
             topic: components["schemas"]["TopicItem"] | null;
+            /** Format: uuid */
             sourceId: string;
+            /** Format: uuid */
             gameId: string | null;
             /** @enum {string|null} */
             topicUnpublishReason: "NOT_ENOUGH_QUESTIONS" | "ACCOUNT_DELETION" | null;
@@ -2663,6 +3171,7 @@ export interface components {
             empty: boolean;
         };
         MatchmakingScreen: {
+            /** Format: uuid */
             matchmakingId: string;
             topic: components["schemas"]["TopicItem"];
             opponent: components["schemas"]["DuelPlayerCard"] | null;
@@ -2675,7 +3184,9 @@ export interface components {
             startedAt: string | null;
             /** Format: date-time */
             deadlineAt: string | null;
+            /** Format: uuid */
             opponentId: string | null;
+            /** Format: uuid */
             roomId: string | null;
         };
         HomeScreen: {
@@ -2754,6 +3265,7 @@ export interface components {
             opponentAnswer: components["schemas"]["AnswerView"] | null;
         };
         DuelScreen: {
+            /** Format: uuid */
             gameId: string;
             topic: components["schemas"]["TopicItem"];
             me: components["schemas"]["DuelPlayerCard"];
@@ -2766,6 +3278,7 @@ export interface components {
             state: components["schemas"]["DuelState"];
         };
         DuelState: {
+            /** Format: uuid */
             gameId: string;
             /** @enum {string} */
             status: "IN_PROGRESS" | "FINISHED" | "CANCELED";
@@ -2774,7 +3287,9 @@ export interface components {
             startedAt: string | null;
             /** Format: date-time */
             endedAt: string | null;
+            /** Format: uuid */
             winnerId: string | null;
+            /** Format: uuid */
             forfeiterId: string | null;
             /** @enum {string|null} */
             cancelReason: "PLAYER_CANCELLED" | "GAME_EXPIRED" | "GAME_STALLED" | "ACCOUNT_DELETED" | "PLAYERS_NOT_READY" | null;
@@ -2789,6 +3304,7 @@ export interface components {
             version: number;
         };
         QuestionView: {
+            /** Format: uuid */
             questionId: string;
             text: string;
             answers: {
@@ -2824,9 +3340,11 @@ export interface components {
             target: number;
         };
         ResultScreen: {
+            /** Format: uuid */
             gameId: string;
             /** @enum {string} */
             outcome: "WIN" | "LOSS" | "DRAW" | "IN_PROGRESS" | "CANCELLED";
+            /** Format: uuid */
             forfeiterId: string | null;
             /** @enum {string|null} */
             cancelReason: "PLAYER_CANCELLED" | "GAME_EXPIRED" | "GAME_STALLED" | "ACCOUNT_DELETED" | "PLAYERS_NOT_READY" | null;
@@ -2922,16 +3440,19 @@ export interface components {
             opponentAnswer: components["schemas"]["AnswerView"] | null;
         };
         AcceptedChallengeItem: {
+            /** Format: uuid */
             challengeId: string;
             opponent: components["schemas"]["PlayerCard"];
             topic: components["schemas"]["TopicItem"];
             rematch: boolean;
             sent: boolean;
             /** @enum {string} */
-            status: "PENDING" | "ACCEPTED" | "ROOM_OPENED" | "FAILED" | "DECLINED" | "CANCELLED" | "EXPIRED";
+            status: "PENDING" | "ROOM_OPENED" | "DECLINED" | "CANCELLED" | "EXPIRED";
+            /** Format: uuid */
             roomId: string | null;
         };
         ChallengeItem: {
+            /** Format: uuid */
             challengeId: string;
             opponent: components["schemas"]["PlayerCard"];
             topic: components["schemas"]["TopicItem"];
@@ -2960,6 +3481,7 @@ export interface components {
             rooms: number;
         };
         RoomItem: {
+            /** Format: uuid */
             roomId: string;
             /** @enum {string} */
             origin: "SHARED" | "CHALLENGE" | "REMATCH" | "MATCHMAKING" | "BOT";
@@ -2988,6 +3510,7 @@ export interface components {
             micah: components["schemas"]["MicahRewardItem"];
         };
         EquippedTitle: {
+            /** Format: uuid */
             topicId: string;
             tier: string;
         };
@@ -2998,6 +3521,7 @@ export interface components {
             state: "AVAILABLE" | "REWARD_LOCKED" | "PREMIUM_LOCKED";
         };
         PlayerLocker: {
+            /** Format: uuid */
             playerId: string;
             avatar: components["schemas"]["PlayerAvatar"] | null;
             title: components["schemas"]["EquippedTitle"] | null;
@@ -3018,33 +3542,356 @@ export interface components {
             /** Format: int64 */
             epochMillis: number;
         };
-        ExceptionResponse: {
-            type?: string;
+        AdminUser: {
+            /** Format: uuid */
+            userId: string;
+            email: string;
             /** @enum {string} */
-            category?: "TECHNICAL" | "PERMISSION" | "VALIDATION" | "BUSINESS_AGGREGATE" | "BUSINESS_INVALID_COMMAND" | "BUSINESS_RESOURCE_MISSING" | "BUSINESS_CONFLICT" | "BUSINESS_QUOTA_EXCEEDED";
-            title?: string;
-            detail?: string;
-            context?: {
-                [key: string]: unknown;
-            };
+            status: "ACTIVE" | "SUSPENDED" | "DELETED";
             /** Format: date-time */
-            timestamp?: string;
+            suspendedUntil: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            protectedAccount: boolean;
             /** Format: int32 */
-            status?: number;
-            path?: string;
+            openReports: number;
+            /** Format: int32 */
+            totalReports: number;
+            /** Format: date-time */
+            lastReportedAt: string | null;
+        };
+        AdminUserRow: {
+            account: components["schemas"]["AdminUser"];
+            player: components["schemas"]["PlayerCard"] | null;
+        };
+        SearchResponseAdminUserRow: {
+            content: components["schemas"]["AdminUserRow"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
+        };
+        AdminProfileItem: {
+            player: components["schemas"]["PlayerCard"];
+            bio: string | null;
+            country: string | null;
+            bannerUrl: string | null;
+        };
+        AdminUserDossier: {
+            account: components["schemas"]["AdminUser"];
+            currentSuspension: components["schemas"]["UserSuspension"] | null;
+            currentPremium: components["schemas"]["UserPremium"] | null;
+            premium: boolean;
+            profile: components["schemas"]["AdminProfileItem"] | null;
+            suspensions: components["schemas"]["UserSuspension"][];
+            premiums: components["schemas"]["UserPremium"][];
+            reports: components["schemas"]["AdminUserReportItem"][];
+        };
+        AdminUserReportItem: {
+            report: components["schemas"]["UserReport"];
+            reporter: components["schemas"]["PlayerCard"] | null;
+        };
+        UserPremium: {
+            /** Format: uuid */
+            premiumId: string;
+            /** @enum {string} */
+            source: "MANUAL" | "APP_STORE" | "PLAY" | "WEB";
+            /** Format: date-time */
+            premiumUntil: string | null;
+            /** Format: uuid */
+            grantedBy: string;
+            /** Format: date-time */
+            grantedAt: string;
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** Format: uuid */
+            revokedBy: string | null;
+            revocationNote: string | null;
+        };
+        UserReport: {
+            /** Format: uuid */
+            reportId: string;
+            /** Format: uuid */
+            threadId: string;
+            /** Format: uuid */
+            targetUserId: string;
+            /** Format: uuid */
+            reporterId: string;
+            reasons: ("HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER")[];
+            comment: string | null;
+            /** @enum {string} */
+            context: "PROFILE" | "GAME";
+            /** Format: uuid */
+            gameId: string | null;
+            snapshot: string;
+            /** @enum {string} */
+            status: "OPEN" | "RESOLVED" | "DISMISSED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            reviewedBy: string | null;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            resolutionNote: string | null;
+        };
+        UserSuspension: {
+            /** Format: uuid */
+            suspensionId: string;
+            /** @enum {string} */
+            reason: "HARASSMENT" | "HATE_SPEECH" | "THREATS" | "IMPERSONATION" | "PRIVACY_VIOLATION" | "INAPPROPRIATE_CONTENT" | "SPAM" | "COPYRIGHT" | "CHEATING" | "EXPLOIT_ABUSE" | "MULTIPLE_ACCOUNTS" | "TERMS_VIOLATION" | "MINOR_SAFETY" | "FRAUD" | "OTHER";
+            note: string | null;
+            /** Format: uuid */
+            suspendedBy: string;
+            /** Format: date-time */
+            suspendedAt: string;
+            /** Format: date-time */
+            suspendedUntil: string | null;
+            /** Format: date-time */
+            reinstatedAt: string | null;
+            /** Format: uuid */
+            reinstatedBy: string | null;
+            /** @enum {string|null} */
+            reinstatementReason: "MANUAL" | "EXPIRED" | null;
+            reinstatementNote: string | null;
+        };
+        UserReportStats: {
+            /** Format: int64 */
+            openReports: number;
+            /** Format: int64 */
+            reportedUsers: number;
+            /** Format: int64 */
+            suspendedUsers: number;
+        };
+        StaffTopicOption: {
+            /** Format: uuid */
+            topicId: string;
+            names: {
+                fr?: string;
+                en?: string;
+            };
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            /** Format: int32 */
+            approvedQuestions: number;
+            official: boolean;
+            closed: boolean;
+        };
+        AdminQuestionRow: {
+            question: components["schemas"]["EditorQuestion"];
+            topicName: string | null;
+        };
+        EditorQuestion: {
+            /** Format: uuid */
+            questionId: string;
+            /** Format: uuid */
+            topicId: string;
+            contents: {
+                fr?: components["schemas"]["QuestionContent"];
+                en?: components["schemas"]["QuestionContent"];
+            };
+            /** @enum {string} */
+            correctAnswer: "A" | "B" | "C" | "D";
+            imageUrl: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
+            /** @enum {string|null} */
+            difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT" | null;
+            suspended: boolean;
+            /** @enum {string|null} */
+            suspensionReason: "AUTO_REPORT_THRESHOLD" | "MANUAL" | null;
+            suspensionNote: string | null;
+            /** Format: date-time */
+            suspendedAt: string | null;
+            /** Format: date-time */
+            reinstatedAt: string | null;
+            archived: boolean;
+            archiveNote: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
+            restoredAt: string | null;
+            /** Format: int32 */
+            openReportCount: number;
+            /** Format: int32 */
+            totalReportCount: number;
+            /** Format: date-time */
+            lastReportedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            creatorId: string;
+            rejectionReason: string | null;
+        };
+        SearchResponseAdminQuestionRow: {
+            content: components["schemas"]["AdminQuestionRow"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
+        };
+        AdminQuestionDossier: {
+            question: components["schemas"]["AdminQuestionRow"];
+            reports: components["schemas"]["AdminQuestionReportItem"][];
+        };
+        AdminQuestionReportItem: {
+            report: components["schemas"]["StaffQuestionReport"];
+            reporter: components["schemas"]["PlayerCard"] | null;
+        };
+        QuestionReportSnapshot: {
+            contents: {
+                fr?: components["schemas"]["QuestionContent"];
+                en?: components["schemas"]["QuestionContent"];
+            };
+            /** @enum {string} */
+            correctAnswer: "A" | "B" | "C" | "D";
+            imageUrl: string | null;
+        };
+        StaffQuestionReport: {
+            /** Format: uuid */
+            reporterId: string;
+            /** Format: uuid */
+            reviewedBy: string | null;
+            report: components["schemas"]["TeamQuestionReport"];
+        };
+        TeamQuestionReport: {
+            /** Format: uuid */
+            reportId: string;
+            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
+            comment: string | null;
+            /** @enum {string} */
+            language: "fr" | "en";
+            snapshot: components["schemas"]["QuestionReportSnapshot"];
+            /** @enum {string} */
+            status: "OPEN" | "RESOLVED" | "DISMISSED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            resolutionNote: string | null;
+        };
+        QuestionReportStats: {
+            /** Format: int64 */
+            openReports: number;
+            /** Format: int64 */
+            reportedQuestions: number;
+            /** Format: int64 */
+            suspendedQuestions: number;
+            /** Format: int64 */
+            archivedQuestions: number;
+        };
+        AdminMediaUsage: {
+            /** Format: uuid */
+            uploadedBy: string;
+            /** Format: int64 */
+            assetCount: number;
+            /** Format: int64 */
+            bytes: number;
+        };
+        AdminMediaUsagePage: {
+            content: components["schemas"]["AdminMediaUsage"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            first: boolean;
+            last: boolean;
+        };
+        AdminMediaStats: {
+            buckets: components["schemas"]["AdminMediaStatsBucketStats"][];
+            assets: components["schemas"]["AdminMediaStatsAssetStats"];
+            /** Format: int64 */
+            orphanObjectCount: number;
+            /** Format: int64 */
+            orphanObjectBytes: number;
+            /** Format: int64 */
+            danglingAssetCount: number;
+            truncated: boolean;
+        };
+        AdminMediaStatsAssetStats: {
+            /** Format: int64 */
+            count: number;
+            /** Format: int64 */
+            bytes: number;
+            /** Format: int64 */
+            owners: number;
+        };
+        AdminMediaStatsBucketStats: {
+            origin: string;
+            /** Format: int64 */
+            count: number;
+            /** Format: int64 */
+            bytes: number;
+        };
+        AdminMediaAsset: {
+            /** Format: uuid */
+            id: string;
+            objectKey: string;
+            url: string;
+            /** Format: uuid */
+            uploadedBy: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminMediaObject: {
+            key: string;
+            origin: string;
+            url: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            lastModified: string;
+            /** Format: int32 */
+            assetCount: number;
+            uploaders: string[];
+            /** Format: int64 */
+            referenceCount: number | null;
+        };
+        AdminMediaOrphans: {
+            objects: components["schemas"]["AdminMediaObject"][];
+            assets: components["schemas"]["AdminMediaAsset"][];
+        };
+        AdminMediaObjects: {
+            objects: components["schemas"]["AdminMediaObject"][];
+            nextCursor: string | null;
+        };
+        ContentNoticeSummary: {
+            /** Format: int64 */
+            received: number;
+        };
+        AdminMediaDeleteResult: {
+            /** Format: int32 */
+            deletedObjects: number;
+            /** Format: int32 */
+            deletedAssets: number;
         };
         FeedSignal: {
             /** @enum {string} */
             type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "LOCKER" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_REWARD" | "WORKSHOP";
             ids: string[];
-        };
-        OwnQuestionsItem: {
-            /** Format: int64 */
-            pending: number;
-            /** Format: int64 */
-            approved: number;
-            /** Format: int64 */
-            rejected: number;
         };
     };
     responses: never;
@@ -3078,15 +3925,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     publish: {
@@ -3107,15 +3945,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     unpublish: {
@@ -3135,15 +3964,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3169,15 +3989,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clearPictogram: {
@@ -3197,15 +4008,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3232,15 +4034,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     memberRole: {
@@ -3265,15 +4058,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3300,15 +4084,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clearDescription: {
@@ -3329,15 +4104,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3363,15 +4129,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     banner: {
@@ -3396,15 +4153,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clearBanner: {
@@ -3425,14 +4173,45 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
+        };
+    };
+    enter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                content?: never;
+            };
+        };
+    };
+    leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
                 };
+                content?: never;
             };
         };
     };
@@ -3454,18 +4233,9 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
-    closeReports: {
+    close: {
         parameters: {
             query?: never;
             header?: never;
@@ -3486,15 +4256,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3520,15 +4281,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     reinstate: {
@@ -3552,15 +4304,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3586,15 +4329,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clearImage: {
@@ -3614,15 +4348,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3647,15 +4372,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3682,15 +4398,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     archive: {
@@ -3715,15 +4422,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     restore: {
@@ -3744,15 +4442,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     approve: {
@@ -3772,15 +4461,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3804,15 +4484,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     autoTrain: {
@@ -3834,15 +4505,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3868,15 +4530,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     unregister: {
@@ -3896,15 +4549,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -3928,15 +4572,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     country: {
@@ -3959,15 +4594,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clearCountry: {
@@ -3985,15 +4611,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4017,15 +4634,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clearBio: {
@@ -4043,15 +4651,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4075,15 +4674,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clearBanner_1: {
@@ -4101,15 +4691,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4131,15 +4712,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     readAll: {
@@ -4157,15 +4729,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4187,15 +4750,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     disable: {
@@ -4215,15 +4769,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4247,15 +4792,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     takeOffTitle: {
@@ -4273,15 +4809,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4305,15 +4832,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     takeOffAvatar: {
@@ -4331,15 +4849,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4361,15 +4870,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     unfollow: {
@@ -4389,15 +4889,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4419,15 +4910,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     unfollow_1: {
@@ -4447,15 +4929,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4477,15 +4950,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     unblock: {
@@ -4505,15 +4969,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4537,14 +4992,25 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchmakingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
+                content?: never;
             };
         };
     };
@@ -4571,15 +5037,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     ready: {
@@ -4599,15 +5056,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4629,15 +5077,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     decline: {
@@ -4657,15 +5096,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4687,14 +5117,230 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
+        };
+    };
+    suspend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspendUserRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                content?: never;
+            };
+        };
+    };
+    reinstate_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReinstateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
                 };
+                content?: never;
+            };
+        };
+    };
+    grantPremium: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantPremiumRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokePremium: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveUserReportRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    official: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unofficial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    close_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseTopicRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    suspend_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspendQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4718,15 +5364,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TopicCreated"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -4755,15 +5392,6 @@ export interface operations {
                     "application/json": components["schemas"]["QuestionCreated"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     addMember: {
@@ -4788,15 +5416,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clientError: {
@@ -4818,15 +5437,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4852,15 +5462,6 @@ export interface operations {
                     "application/json": components["schemas"]["RoomCreated"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     remind: {
@@ -4880,15 +5481,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -4914,15 +5506,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     submit: {
@@ -4945,15 +5528,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContentNoticeReceipt"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -4979,15 +5553,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -5020,15 +5585,6 @@ export interface operations {
                     "application/json": components["schemas"]["UploadedMedia"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     delete: {
@@ -5051,15 +5607,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     requestDeletionCode: {
@@ -5077,15 +5624,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -5109,15 +5647,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatchmakingCreated"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5144,15 +5673,6 @@ export interface operations {
                     "application/json": components["schemas"]["ChallengeIssued"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     remind_1: {
@@ -5173,13 +5693,50 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
+        };
+    };
+    purgeOrphans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                    "application/json": components["schemas"]["AdminMediaPurge"];
+                };
+            };
+        };
+    };
+    decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideContentNoticeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentNoticeEntry"];
                 };
             };
         };
@@ -5205,15 +5762,6 @@ export interface operations {
                     "application/json": components["schemas"]["WorkshopScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     topic: {
@@ -5234,15 +5782,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkshopTopicScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5267,15 +5806,6 @@ export interface operations {
                     "application/json": components["schemas"]["TeamScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     candidates: {
@@ -5298,15 +5828,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeamCandidatesScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5338,15 +5859,6 @@ export interface operations {
                     "application/json": components["schemas"]["WorkshopQuestionsScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     editor: {
@@ -5370,18 +5882,9 @@ export interface operations {
                     "application/json": components["schemas"]["QuestionEditorScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
-    questionReports: {
+    reports: {
         parameters: {
             query?: never;
             header?: never;
@@ -5400,15 +5903,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuestionReportsScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5436,46 +5930,6 @@ export interface operations {
                     "application/json": components["schemas"]["ModerationScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    report_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reportId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuestionReportsScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     sameName: {
@@ -5498,13 +5952,26 @@ export interface operations {
                     "application/json": components["schemas"]["SameNameScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
+        };
+    };
+    report_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                    "application/json": components["schemas"]["QuestionReportsScreen"];
                 };
             };
         };
@@ -5534,15 +6001,6 @@ export interface operations {
                     "application/json": components["schemas"]["TopicsScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     topic_1: {
@@ -5563,15 +6021,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TopicScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5602,15 +6051,6 @@ export interface operations {
                     "application/json": components["schemas"]["LeaderboardScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     titles_1: {
@@ -5634,15 +6074,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TitlesScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5669,15 +6100,6 @@ export interface operations {
                     "application/json": components["schemas"]["SocialScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     shell: {
@@ -5698,15 +6120,6 @@ export interface operations {
                     "application/json": components["schemas"]["ShellScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     settings: {
@@ -5725,15 +6138,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingsScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5759,15 +6163,6 @@ export interface operations {
                     "application/json": components["schemas"]["BlockedPlayersScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     session: {
@@ -5786,15 +6181,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5819,18 +6205,9 @@ export interface operations {
                     "application/json": components["schemas"]["SearchScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
-    room: {
+    read_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5848,15 +6225,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoomScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5877,15 +6245,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -5911,15 +6270,6 @@ export interface operations {
                     "application/json": components["schemas"]["SearchResponsePlayedTopicItem"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     streak: {
@@ -5943,15 +6293,6 @@ export interface operations {
                     "application/json": components["schemas"]["StreakScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     edit: {
@@ -5970,15 +6311,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileEditScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -6001,15 +6333,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlayerScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -6035,18 +6358,9 @@ export interface operations {
                     "application/json": components["schemas"]["NotificationsScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
-    matchmaking: {
+    read_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -6064,15 +6378,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatchmakingScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -6093,15 +6398,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -6126,15 +6422,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FollowedTopicsScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -6165,18 +6452,9 @@ export interface operations {
                     "application/json": components["schemas"]["HistoryScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
-    duel: {
+    read_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -6194,15 +6472,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DuelScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -6225,15 +6494,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -6259,18 +6519,9 @@ export interface operations {
                     "application/json": components["schemas"]["ChallengesScreen"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
-    avatar: {
+    read_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -6286,15 +6537,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AvatarScreen"];
-                };
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
                 };
             };
         };
@@ -6319,15 +6561,6 @@ export interface operations {
                     "application/json": components["schemas"]["PseudonymAvailability"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     clock: {
@@ -6348,13 +6581,371 @@ export interface operations {
                     "application/json": components["schemas"]["ServerTime"];
                 };
             };
-            /** @description Problème RFC 7807 */
-            default: {
+        };
+    };
+    users: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "ACTIVE" | "SUSPENDED" | "DELETED";
+                reportedOnly?: boolean;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                    "application/json": components["schemas"]["SearchResponseAdminUserRow"];
+                };
+            };
+        };
+    };
+    dossier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserDossier"];
+                };
+            };
+        };
+    };
+    reports_1: {
+        parameters: {
+            query?: {
+                queue?: "OPEN" | "ALL";
+                suspendedOnly?: boolean;
+                sort?: "RECENT_REPORT" | "MOST_REPORTS";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponseAdminUserRow"];
+                };
+            };
+        };
+    };
+    stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserReportStats"];
+                };
+            };
+        };
+    };
+    topics_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTopicOption"][];
+                };
+            };
+        };
+    };
+    questions_1: {
+        parameters: {
+            query?: {
+                q?: string;
+                topicId?: string;
+                status?: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
+                difficulty?: "EASY" | "MEDIUM" | "HARD" | "EXPERT";
+                reportedOnly?: boolean;
+                sort?: "RECENT_UPDATED" | "RECENT_CREATED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponseAdminQuestionRow"];
+                };
+            };
+        };
+    };
+    dossier_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestionDossier"];
+                };
+            };
+        };
+    };
+    reports_2: {
+        parameters: {
+            query?: {
+                queue?: "OPEN" | "ALL";
+                topicId?: string;
+                suspendedOnly?: boolean;
+                sort?: "RECENT_REPORT" | "MOST_REPORTS";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponseAdminQuestionRow"];
+                };
+            };
+        };
+    };
+    stats_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionReportStats"];
+                };
+            };
+        };
+    };
+    usage: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMediaUsagePage"];
+                };
+            };
+        };
+    };
+    stats_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMediaStats"];
+                };
+            };
+        };
+    };
+    orphans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMediaOrphans"];
+                };
+            };
+        };
+    };
+    objects: {
+        parameters: {
+            query?: {
+                origin?: "UPLOAD" | "SEED";
+                q?: string;
+                cursor?: string;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMediaObjects"];
+                };
+            };
+        };
+    };
+    deleteObject: {
+        parameters: {
+            query: {
+                key: string;
+                force?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMediaDeleteResult"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                status?: "RECEIVED" | "ACTIONED" | "REJECTED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentNoticeEntry"][];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentNoticeSummary"];
                 };
             };
         };
@@ -6377,15 +6968,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     removeMember: {
@@ -6407,14 +6989,25 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
+        };
+    };
+    leaveTopic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
+                content?: never;
             };
         };
     };
@@ -6436,73 +7029,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    enterRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                roomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    leaveRoom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                roomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     delete_2: {
@@ -6523,15 +7049,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     deleteAll: {
@@ -6549,15 +7066,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
             };
         };
     };
@@ -6579,47 +7087,9 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
     cancel_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                matchmakingId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
-        };
-    };
-    start: {
         parameters: {
             query?: never;
             header?: never;
@@ -6657,42 +7127,26 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Problème RFC 7807 */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
-                };
-            };
         };
     };
-    leaveTopic: {
+    deleteAsset: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                topicId: string;
+                mediaId: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Problème RFC 7807 */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["ExceptionResponse"];
+                    "application/json": components["schemas"]["AdminMediaDeleteResult"];
                 };
             };
         };

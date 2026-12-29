@@ -25,7 +25,7 @@ export function waitingDetail(state: RoomState, playerId: string, opponentName: 
 }
 
 /** Pourquoi la préparation a échoué, pour le texte de l'écran ; `unknown` : le texte générique. */
-export type RoomFailureKind = 'language' | 'topic' | 'timeout' | 'unknown'
+export type RoomFailureKind = 'language' | 'topic' | 'unknown'
 
 export function roomFailureKind(reason: RoomState['failureReason']): RoomFailureKind {
   switch (reason) {
@@ -33,10 +33,6 @@ export function roomFailureKind(reason: RoomState['failureReason']): RoomFailure
       return 'language'
     case 'TOPIC_UNAVAILABLE':
       return 'topic'
-    case 'PLAYED_QUESTIONS_TIMEOUT':
-    case 'QUESTION_DRAW_TIMEOUT':
-    case 'GAME_CREATION_TIMEOUT':
-      return 'timeout'
     default:
       return 'unknown'
   }

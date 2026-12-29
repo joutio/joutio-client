@@ -43,8 +43,8 @@ Le BFF sert des **écrans assemblés** (`GET /api/screens/…`), un **fil person
   salon, annulation d'une recherche en la quittant, lecture d'une notification, appareils push.
 - Un écran peut se relire avant qu'un `mutate` rende la main : un retour qui doit survivre à la disparition de la ligne
   pressée passe par la promesse (`mutateAsync().then`), pas par les callbacks de `mutate`.
-- **Contrat** : `core/api/contract.ts`, généré depuis l'OpenAPI du BFF (`npm run contract`, `ApiContractTest`), jamais
-  édité. Typage par chemin (`ApiPath`, `ApiParams`, `ApiResponse`, `Schema<'Nom'>`) ; `request(http, méthode, chemin,
+- **Contrat** : `core/api/contract.ts`, généré depuis l'OpenAPI de `joutio-app` (`npm run contract`, `ContractTests`),
+  administration comprise, jamais édité. Typage par chemin (`ApiPath`, `ApiParams`, `ApiResponse`, `Schema<'Nom'>`) ; `request(http, méthode, chemin,
   { path, query, body, signal })` remplace les `{paramètres}` et joint une liste en `a,b`. Un écart avec le BFF casse
   `npm run typecheck`.
 
@@ -106,8 +106,8 @@ npm run lint
 npm test
 npm run build      # dist/ : ESM + .d.ts
 npm run format     # prettier (120 colonnes)
-npm run contract   # contrat depuis l'OpenAPI de la release du BFF épinglée (gh)
-npm run contract -- --file ../../services/joutio-bff/joutio-bff-infrastructure/target/openapi.json   # build local
+npm run contract   # contrat depuis l'OpenAPI de la release de joutio-app épinglée (package.json › joutio.app, gh)
+npm run contract -- --file ../../services/joutio-app/target/openapi.json   # build local
 ```
 
 Tests de hooks : `renderWithJoutio`, `fakeHttp` (compte les lectures), `fakeRealtime` (`push` un message d'une file, `lose`, `reconnect`),
