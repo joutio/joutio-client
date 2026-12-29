@@ -1,4 +1,5 @@
 import { useAction } from '../../core/action/index.js'
+import { problemOf } from '../../core/errors/index.js'
 import {
   PREMIUM_DURATIONS,
   SUSPENSION_DURATIONS,
@@ -66,4 +67,20 @@ export function useRevokePremium(userId: string) {
 export function useDecideContentNotice(id: string) {
   const decision = useAction('post', '/api/admin/content-notices/{id}/decision')
   return (body: DecideContentNoticeValues) => decision.mutateAsync({ path: { id }, body })
+}
+
+/**
+ * Supprimer une image stockée. Encore affichée, le serveur la refuse : la promesse le dit (`referenced`) pour demander un
+ * second accord, et l'appel avec `force` l'efface quand même.
+ */
+export function useDeleteStaffMedia(key: string) {
+  const deletion = useAction('delete', '/api/admin/media/objects')
+  return ({ force = false }: { force?: boolean } = {}): Promise<'deleted' | 'referenced'> =>
+    deletion.mutateAsync({ query: { key, force } }).then(
+      () => 'deleted' as const,
+      (error: unknown) => {
+        if (!force && problemOf(error) === 'bff:media:referenced') return 'referenced' as const
+        throw error
+      },
+    )
 }

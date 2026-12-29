@@ -21,6 +21,7 @@ export const PLAYER_PROBLEMS = [
   'bff:media:notFound',
   'bff:media:objectNotFound',
   'bff:media:quotaExceeded',
+  'bff:media:referenced',
   'bff:media:rightsNotDeclared',
   'bff:media:storageUnavailable',
   'bff:media:tooLarge',
@@ -132,7 +133,6 @@ export type PlayerProblem = (typeof PLAYER_PROBLEMS)[number]
 /** Refus de l'exploitation (médias, notices) : aucun joueur ne les reçoit dans les apps. */
 export const OPERATOR_PROBLEMS = [
   'bff:media:invalidAdminRequest',
-  'bff:media:referenced',
   'bff:notice:goodFaithRequired',
   'bff:notice:tooMany',
   'bff:userReport:targetDeleted',

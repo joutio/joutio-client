@@ -28,6 +28,7 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'bff:media:notFound': ['Image introuvable', 'Cette image n’existe plus.'],
   'bff:media:objectNotFound': ['Image introuvable', 'Cette image n’existe plus.'],
   'bff:media:quotaExceeded': ['Limite d’images atteinte', 'Tu as atteint le nombre d’images que tu peux envoyer.'],
+  'bff:media:referenced': ['Image affichée', 'Cette image est encore affichée.'],
   'bff:media:rightsNotDeclared': ['Droits non déclarés', 'Confirme que tu as les droits sur cette image.'],
   'bff:media:storageUnavailable': ['Envoi indisponible', 'Le stockage des images ne répond pas. Réessaie plus tard.'],
   'bff:media:tooLarge': ['Image trop lourde', 'Choisis une image plus légère.'],

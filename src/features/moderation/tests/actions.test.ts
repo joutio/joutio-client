@@ -4,6 +4,7 @@ import { fakeHttp, renderWithJoutio } from '../../../testing/joutio.js'
 import {
   useClosePlayerReports,
   useDecideContentNotice,
+  useDeleteStaffMedia,
   useGrantPremium,
   useReinstatePlayer,
   useRevokePremium,
@@ -103,4 +104,29 @@ it("décide d'un contenu notifié", async () => {
   expect(post.mock.calls).toMatchObject([
     ['/api/admin/content-notices/n1/decision', { body: { decision: 'REJECTED', reason: 'Rien' } }],
   ])
+})
+
+describe('suppression d’une image', () => {
+  const referenced = { type: 'urn:joutio:bff:media:referenced', status: 409 }
+
+  it('dit qu’une image affichée demande un second accord, puis l’efface avec `force`', async () => {
+    const remove = vi.fn((_path: string, options?: { query?: unknown }) =>
+      String((options?.query as { force?: unknown }).force) === 'true'
+        ? Promise.resolve(undefined)
+        : Promise.reject(referenced),
+    )
+    const { result } = renderWithJoutio(() => useDeleteStaffMedia('uploads/a.jpg'), {
+      http: fakeHttp({ delete: remove }),
+    })
+    await expect(result.current()).resolves.toBe('referenced')
+    await expect(result.current({ force: true })).resolves.toBe('deleted')
+  })
+
+  it('rejette tout autre refus', async () => {
+    const remove = vi.fn(() => Promise.reject(new Error('404')))
+    const { result } = renderWithJoutio(() => useDeleteStaffMedia('uploads/a.jpg'), {
+      http: fakeHttp({ delete: remove }),
+    })
+    await expect(result.current()).rejects.toThrow('404')
+  })
 })
