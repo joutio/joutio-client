@@ -1,3 +1,9 @@
+## [0.22.0](https://github.com/joutio/joutio-client/compare/v0.21.0...v0.22.0) (2026-12-29)
+
+### Features
+
+* read the joutio-app contract, administration included ([53e3f5f](https://github.com/joutio/joutio-client/commit/53e3f5faa2128fe6eeed51e7d5b1aaf29eb33a23))
+
 ## [0.21.0](https://github.com/joutio/joutio-client/compare/v0.20.1...v0.21.0) (2026-12-28)
 
 ### Features
