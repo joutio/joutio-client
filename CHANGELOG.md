@@ -1,3 +1,9 @@
+## [0.29.0](https://github.com/joutio/joutio-client/compare/v0.28.0...v0.29.0) (2026-12-29)
+
+### Features
+
+* **moderation:** every player, their file and their reports ([1b01c81](https://github.com/joutio/joutio-client/commit/1b01c81664dfafcd46be9dea3d83aa0e7de23bcb))
+
 ## [0.28.0](https://github.com/joutio/joutio-client/compare/v0.27.0...v0.28.0) (2026-12-29)
 
 ### Features
