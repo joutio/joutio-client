@@ -1,3 +1,9 @@
+## [0.32.0](https://github.com/joutio/joutio-client/compare/v0.31.0...v0.32.0) (2026-12-29)
+
+### Features
+
+* **screens:** sort the social and moderation lists, name tabs without a total ([3ff1aae](https://github.com/joutio/joutio-client/commit/3ff1aae68f33bb3c1b1e02c2d9182382b3baee0c))
+
 ## [0.31.0](https://github.com/joutio/joutio-client/compare/v0.30.0...v0.31.0) (2026-12-29)
 
 ### Features
