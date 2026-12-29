@@ -1,3 +1,9 @@
+## [0.28.0](https://github.com/joutio/joutio-client/compare/v0.27.0...v0.28.0) (2026-12-29)
+
+### Features
+
+* **topics:** staff filters of the Topics tab, suspend a question ([67daa45](https://github.com/joutio/joutio-client/commit/67daa45fa5970a90645c55b6226db0c1ad979703))
+
 ## [0.27.0](https://github.com/joutio/joutio-client/compare/v0.26.0...v0.27.0) (2026-12-29)
 
 ### Features
