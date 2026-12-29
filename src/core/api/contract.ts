@@ -1713,22 +1713,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/screens/questions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["staffQuestions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/screens/questions/{questionId}": {
         parameters: {
             query?: never;
@@ -1737,6 +1721,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["staffQuestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/screens/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffPlayers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/screens/players/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffPlayer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/screens/players/{userId}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffPlayerReports"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3172,6 +3204,7 @@ export interface components {
             /** Format: int32 */
             rating: number | null;
             country: string | null;
+            bio: string | null;
             /** @enum {string} */
             presence: "ONLINE" | "IN_GAME" | "OFFLINE";
             /** Format: date-time */
@@ -3761,33 +3794,6 @@ export interface components {
             universes: components["schemas"]["TopicsScreenUniverse"][];
             topics: components["schemas"]["SearchResponseStaffTopicItem"];
         };
-        SearchResponseStaffQuestionItem: {
-            content: components["schemas"]["StaffQuestionItem"][];
-            /** Format: int32 */
-            pageNumber: number;
-            /** Format: int32 */
-            pageSize: number;
-            /** Format: int64 */
-            totalElements: number;
-            /** Format: int32 */
-            totalPages: number;
-            sorts: components["schemas"]["SortResponse"][];
-            first: boolean;
-            last: boolean;
-            empty: boolean;
-        };
-        StaffQuestionItem: {
-            /** Format: uuid */
-            questionId: string;
-            text: string;
-            topic: components["schemas"]["TopicItem"];
-            /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
-            /** Format: int32 */
-            openReports: number;
-            /** Format: int32 */
-            reports: number;
-        };
         StaffQuestionScreen: {
             topic: components["schemas"]["TopicItem"];
             queue: string[];
@@ -3814,6 +3820,47 @@ export interface components {
             createdAt: string;
             /** @enum {string} */
             status: "OPEN" | "RESOLVED" | "DISMISSED";
+        };
+        PlayerReasonCount: {
+            /** @enum {string} */
+            reason: "HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER";
+            /** Format: int64 */
+            count: number;
+        };
+        StaffPlayerScreen: {
+            account: components["schemas"]["AdminUser"];
+            currentSuspension: components["schemas"]["UserSuspension"] | null;
+            currentPremium: components["schemas"]["UserPremium"] | null;
+            profile: components["schemas"]["AdminProfileItem"] | null;
+            suspensions: components["schemas"]["UserSuspension"][];
+            premiums: components["schemas"]["UserPremium"][];
+            /** Format: int32 */
+            openReports: number;
+            /** Format: int32 */
+            closedReports: number;
+            openReasons: components["schemas"]["PlayerReasonCount"][];
+            latestReports: components["schemas"]["AdminUserReportItem"][];
+        };
+        SearchResponseAdminUserReportItem: {
+            content: components["schemas"]["AdminUserReportItem"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
+        };
+        StaffPlayerReportsScreen: {
+            /** Format: int32 */
+            total: number;
+            reasons: components["schemas"]["PlayerReasonCount"][];
+            reports: components["schemas"]["SearchResponseAdminUserReportItem"];
         };
         AdminQuestionRow: {
             question: components["schemas"]["EditorQuestion"];
@@ -6859,31 +6906,6 @@ export interface operations {
             };
         };
     };
-    staffQuestions: {
-        parameters: {
-            query?: {
-                closed?: boolean;
-                sort?: "RECENT_REPORT" | "MOST_REPORTS";
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponseStaffQuestionItem"];
-                };
-            };
-        };
-    };
     staffQuestion: {
         parameters: {
             query?: never;
@@ -6902,6 +6924,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffQuestionScreen"];
+                };
+            };
+        };
+    };
+    staffPlayers: {
+        parameters: {
+            query?: {
+                q?: string;
+                reports?: "ANY" | "OPEN" | "CLOSED";
+                reasons?: ("HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER")[];
+                status?: "ACTIVE" | "SUSPENDED" | "DELETED";
+                premium?: boolean;
+                sort?: "RECENT" | "RECENT_REPORT" | "MOST_REPORTS";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponseAdminUserRow"];
+                };
+            };
+        };
+    };
+    staffPlayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayerScreen"];
+                };
+            };
+        };
+    };
+    staffPlayerReports: {
+        parameters: {
+            query?: {
+                closed?: boolean;
+                reason?: "HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayerReportsScreen"];
                 };
             };
         };

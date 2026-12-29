@@ -2,16 +2,28 @@ import type { ApiParams } from '../../core/api/types.js'
 import { useScreen } from '../../core/screen/use-screen.js'
 import { useScreenPages } from '../../core/screen/use-screen-pages.js'
 
-export type ModerationQuestionsFilters = NonNullable<ApiParams<'get', '/api/admin/screens/questions'>['query']>
-
-/** Modération › Questions : les questions signalées de tous les sujets, à traiter ou traitées, en pages. */
-export const useModerationQuestionsScreen = (filters: ModerationQuestionsFilters) =>
-  useScreenPages(
-    '/api/admin/screens/questions',
-    { query: filters },
-    { triggers: ['MODERATION'], pageOf: (page) => page },
-  )
-
 /** Le dossier d'une question signalée, avec l'auteur de chaque signalement. */
 export const useModerationQuestionScreen = (questionId: string) =>
   useScreen('/api/admin/screens/questions/{questionId}', { path: { questionId } }, { triggers: ['MODERATION'] })
+
+export type ModerationPlayersFilters = NonNullable<ApiParams<'get', '/api/admin/screens/players'>['query']>
+
+/** Modération › Joueurs : tous les joueurs de Joutio, en pages ; recherche et filtres se cumulent. */
+export const useModerationPlayersScreen = (filters: ModerationPlayersFilters) =>
+  useScreenPages('/api/admin/screens/players', { query: filters }, { triggers: ['MODERATION'], pageOf: (page) => page })
+
+/** Le dossier d'un joueur : son compte, son passé et ce qui reste à juger. */
+export const useStaffPlayerScreen = (userId: string) =>
+  useScreen('/api/admin/screens/players/{userId}', { path: { userId } }, { triggers: ['MODERATION'] })
+
+export type StaffPlayerReportsFilters = NonNullable<
+  ApiParams<'get', '/api/admin/screens/players/{userId}/reports'>['query']
+>
+
+/** Tous les signalements d'un joueur, à traiter ou traités, en pages. */
+export const useStaffPlayerReportsScreen = (userId: string, filters: StaffPlayerReportsFilters) =>
+  useScreenPages(
+    '/api/admin/screens/players/{userId}/reports',
+    { path: { userId }, query: filters },
+    { triggers: ['MODERATION'], pageOf: (screen) => screen.reports },
+  )

@@ -1,6 +1,12 @@
 import type { Schema } from '../../core/api/types.js'
 
 /** Modération, pour le staff ([administration](docs/api/admin.md#écrans-des-apps)). */
-export type StaffQuestionItem = Schema<'StaffQuestionItem'>
 export type StaffQuestionScreen = Schema<'StaffQuestionScreen'>
 export type StaffReportItem = Schema<'StaffReportItem'>
+export type AdminUserRow = Schema<'AdminUserRow'>
+export type StaffPlayerScreen = Schema<'StaffPlayerScreen'>
+export type StaffPlayerReportsScreen = Schema<'StaffPlayerReportsScreen'>
+export type PlayerReasonCount = Schema<'PlayerReasonCount'>
+export type AdminUserReportItem = Schema<'AdminUserReportItem'>
+export type UserSuspension = Schema<'UserSuspension'>
+export type UserPremium = Schema<'UserPremium'>

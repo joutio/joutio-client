@@ -4,7 +4,12 @@ import { expect, it } from 'vitest'
 import { useRealtime } from '../../../core/realtime/use-realtime.js'
 import { fakeHttp, fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
 import { useStaffTopicsScreen } from '../../topics/screens.js'
-import { useModerationQuestionScreen, useModerationQuestionsScreen } from '../screens.js'
+import {
+  useModerationPlayersScreen,
+  useModerationQuestionScreen,
+  useStaffPlayerReportsScreen,
+  useStaffPlayerScreen,
+} from '../screens.js'
 
 it.each([
   [
@@ -14,15 +19,28 @@ it.each([
     { query: { official: true, page: 0 } },
   ],
   [
-    'les questions',
-    () => useModerationQuestionsScreen({ closed: false }),
-    '/api/admin/screens/questions',
-    { query: { closed: false, page: 0 } },
+    'les joueurs',
+    () => useModerationPlayersScreen({ q: 'ana', reports: 'OPEN' }),
+    '/api/admin/screens/players',
+    { query: { q: 'ana', reports: 'OPEN', page: 0 } },
+  ],
+  ["le dossier d'un joueur", () => useStaffPlayerScreen('u1'), '/api/admin/screens/players/u1', {}],
+  [
+    "les signalements d'un joueur",
+    () => useStaffPlayerReportsScreen('u1', { closed: true, reason: 'SPAM' }),
+    '/api/admin/screens/players/u1/reports',
+    { query: { closed: true, reason: 'SPAM', page: 0 } },
   ],
   ["le dossier d'une question", () => useModerationQuestionScreen('q1'), '/api/admin/screens/questions/q1', {}],
 ])('%s se relisent sur MODERATION, pas sur un autre signal', async (_name, screen, path, params) => {
   const http = fakeHttp({
-    get: () => ({ content: [], last: true, pageNumber: 0, topics: { content: [], last: true, pageNumber: 0 } }),
+    get: () => ({
+      content: [],
+      last: true,
+      pageNumber: 0,
+      topics: { content: [], last: true, pageNumber: 0 },
+      reports: { content: [], last: true, pageNumber: 0 },
+    }),
   })
   const fake = fakeRealtime()
   const { result } = renderWithJoutio(
