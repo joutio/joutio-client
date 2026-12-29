@@ -18,6 +18,10 @@ export type NotificationTarget =
   /** Le signalement d'une question, dans l'atelier (`GET /api/screens/workshop/reports/{reportId}`). */
   | { kind: 'question-report'; reportId: string }
   | { kind: 'topic'; topicId: string }
+  /** Pour le staff : le dossier du joueur signalé, que son signalement désigne (`GET /api/admin/screens/user-reports/{reportId}`). */
+  | { kind: 'player-report'; reportId: string }
+  /** Pour le staff : un contenu notifié comme illicite. */
+  | { kind: 'content-notice'; noticeId: string }
   | { kind: 'suspended' }
   /** Informative : marquée lue, rien ne s'ouvre. */
   | { kind: 'none' }
@@ -30,11 +34,8 @@ const INVITATIONS: Partial<Record<NotificationType, ChallengesTab>> = {
   WIZZ: 'received',
 }
 
-/**
- * Elles ne font qu'informer : marquées lues, sans redirection ni chevron. Les signalements d'un joueur ou d'un contenu
- * s'arbitrent dans la console, hors de l'app.
- */
-const INFORMATIVE = new Set<NotificationType>(['CHALLENGE_ACCEPTED', 'CHALLENGE_DECLINED', 'PLAYER_REPORTED', 'CONTENT_NOTICE_RECEIVED'])
+/** Elles ne font qu'informer : marquées lues, sans redirection ni chevron. */
+const INFORMATIVE = new Set<NotificationType>(['CHALLENGE_ACCEPTED', 'CHALLENGE_DECLINED'])
 
 /** Vrai si toucher la notification ouvre un écran (chevron de la ligne). */
 export const opensScreen = (type: NotificationType) => !INFORMATIVE.has(type)
@@ -54,8 +55,6 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
   switch (notice.type) {
     case 'CHALLENGE_ACCEPTED':
     case 'CHALLENGE_DECLINED':
-    case 'PLAYER_REPORTED':
-    case 'CONTENT_NOTICE_RECEIVED':
       return { kind: 'none' }
     case 'FOLLOW':
       return notice.actor ? { kind: 'player', id: notice.actor.playerId } : fallback
@@ -65,6 +64,10 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
       return { kind: 'room', id: notice.sourceId }
     case 'QUESTION_REPORTED':
       return { kind: 'question-report', reportId: notice.sourceId }
+    case 'PLAYER_REPORTED':
+      return { kind: 'player-report', reportId: notice.sourceId }
+    case 'CONTENT_NOTICE_RECEIVED':
+      return { kind: 'content-notice', noticeId: notice.sourceId }
     case 'TOPIC_UNPUBLISHED':
       return notice.topic ? { kind: 'topic', topicId: notice.topic.topicId } : fallback
     // `sourceId` est le sujet : un push ne porte pas `topic`.

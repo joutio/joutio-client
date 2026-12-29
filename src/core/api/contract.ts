@@ -1729,6 +1729,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/screens/user-reports/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportedStaffPlayer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/screens/topics": {
         parameters: {
             query?: never;
@@ -1801,6 +1817,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["staffPlayerReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/screens/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moderationHome"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3842,6 +3874,27 @@ export interface components {
             official: boolean;
             closed: boolean;
         };
+        PlayerReasonCount: {
+            /** @enum {string} */
+            reason: "HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER";
+            /** Format: int64 */
+            count: number;
+        };
+        StaffPlayerScreen: {
+            account: components["schemas"]["AdminUser"];
+            currentSuspension: components["schemas"]["UserSuspension"] | null;
+            currentPremium: components["schemas"]["UserPremium"] | null;
+            profile: components["schemas"]["AdminProfileItem"] | null;
+            suspensions: components["schemas"]["UserSuspension"][];
+            premiums: components["schemas"]["UserPremium"][];
+            /** Format: int32 */
+            openReports: number;
+            /** Format: int32 */
+            closedReports: number;
+            openReasons: components["schemas"]["PlayerReasonCount"][];
+            latestReports: components["schemas"]["AdminUserReportItem"][];
+            actions: ("SUSPEND" | "REINSTATE" | "CLOSE_REPORTS" | "GRANT_PREMIUM" | "REVOKE_PREMIUM")[];
+        };
         SearchResponseStaffTopicItem: {
             content: components["schemas"]["StaffTopicItem"][];
             /** Format: int32 */
@@ -3898,27 +3951,6 @@ export interface components {
             /** @enum {string} */
             status: "OPEN" | "RESOLVED" | "DISMISSED";
         };
-        PlayerReasonCount: {
-            /** @enum {string} */
-            reason: "HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER";
-            /** Format: int64 */
-            count: number;
-        };
-        StaffPlayerScreen: {
-            account: components["schemas"]["AdminUser"];
-            currentSuspension: components["schemas"]["UserSuspension"] | null;
-            currentPremium: components["schemas"]["UserPremium"] | null;
-            profile: components["schemas"]["AdminProfileItem"] | null;
-            suspensions: components["schemas"]["UserSuspension"][];
-            premiums: components["schemas"]["UserPremium"][];
-            /** Format: int32 */
-            openReports: number;
-            /** Format: int32 */
-            closedReports: number;
-            openReasons: components["schemas"]["PlayerReasonCount"][];
-            latestReports: components["schemas"]["AdminUserReportItem"][];
-            actions: ("SUSPEND" | "REINSTATE" | "CLOSE_REPORTS" | "GRANT_PREMIUM" | "REVOKE_PREMIUM")[];
-        };
         SearchResponseAdminUserReportItem: {
             content: components["schemas"]["AdminUserReportItem"][];
             /** Format: int32 */
@@ -3939,6 +3971,12 @@ export interface components {
             total: number;
             reasons: components["schemas"]["PlayerReasonCount"][];
             reports: components["schemas"]["SearchResponseAdminUserReportItem"];
+        };
+        ModerationHomeScreen: {
+            /** Format: int64 */
+            players: number;
+            /** Format: int64 */
+            notices: number;
         };
         ContentNoticeItem: {
             /** Format: uuid */
@@ -7062,6 +7100,28 @@ export interface operations {
             };
         };
     };
+    reportedStaffPlayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPlayerScreen"];
+                };
+            };
+        };
+    };
     staffTopics: {
         parameters: {
             query?: {
@@ -7191,6 +7251,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffPlayerReportsScreen"];
+                };
+            };
+        };
+    };
+    moderationHome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationHomeScreen"];
                 };
             };
         };

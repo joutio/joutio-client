@@ -2,6 +2,10 @@ import type { ApiParams } from '../../core/api/types.js'
 import { useScreen } from '../../core/screen/use-screen.js'
 import { useScreenPages } from '../../core/screen/use-screen-pages.js'
 
+/** L'entrée de Modération : combien de joueurs et de contenus attendent. Aussi sur la ligne des Réglages. */
+export const useModerationHomeScreen = () =>
+  useScreen('/api/admin/screens/moderation', {}, { triggers: ['MODERATION'] })
+
 /** Le dossier d'une question signalée, avec l'auteur de chaque signalement. */
 export const useModerationQuestionScreen = (questionId: string) =>
   useScreen('/api/admin/screens/questions/{questionId}', { path: { questionId } }, { triggers: ['MODERATION'] })
@@ -15,6 +19,10 @@ export const useModerationPlayersScreen = (filters: ModerationPlayersFilters) =>
 /** Le dossier d'un joueur : son compte, son passé et ce qui reste à juger. */
 export const useStaffPlayerScreen = (userId: string) =>
   useScreen('/api/admin/screens/players/{userId}', { path: { userId } }, { triggers: ['MODERATION'] })
+
+/** Le même dossier, depuis un signalement : une notification ne porte que lui. */
+export const usePlayerReportScreen = (reportId: string) =>
+  useScreen('/api/admin/screens/user-reports/{reportId}', { path: { reportId } }, { triggers: ['MODERATION'] })
 
 export type StaffPlayerReportsFilters = NonNullable<
   ApiParams<'get', '/api/admin/screens/players/{userId}/reports'>['query']

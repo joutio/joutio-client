@@ -51,6 +51,19 @@ describe('notificationTarget', () => {
     expect(notificationTarget(push, now)).toEqual({ kind: 'topic', topicId: 't1' })
   })
 
+  it("ouvre au staff le dossier qu'une alerte désigne, même depuis un push", () => {
+    const push = (type: NotificationLink['type']): NotificationLink => ({
+      notificationId: 'n1',
+      type,
+      sourceId: 's1',
+      gameId: null,
+      expiresAt: null,
+    })
+    expect(notificationTarget(push('PLAYER_REPORTED'), now)).toEqual({ kind: 'player-report', reportId: 's1' })
+    expect(notificationTarget(push('CONTENT_NOTICE_RECEIVED'), now)).toEqual({ kind: 'content-notice', noticeId: 's1' })
+    expect(opensScreen('PLAYER_REPORTED')).toBe(true)
+  })
+
   it("n'ouvre rien pour un défi accepté ou refusé, même avec une partie", () => {
     expect(notificationTarget(notice({ type: 'CHALLENGE_DECLINED' }), now)).toEqual({ kind: 'none' })
     expect(notificationTarget(notice({ type: 'CHALLENGE_ACCEPTED', gameId: 'g1' }), now)).toEqual({ kind: 'none' })
