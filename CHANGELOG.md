@@ -1,3 +1,9 @@
+## [0.35.0](https://github.com/joutio/joutio-client/compare/v0.34.0...v0.35.0) (2026-12-29)
+
+### Features
+
+* **moderation:** browse, filter and sort the stored media ([4111721](https://github.com/joutio/joutio-client/commit/411172144b4ff024392cff9ae273c54863dfbb99))
+
 ## [0.34.0](https://github.com/joutio/joutio-client/compare/v0.33.0...v0.34.0) (2026-12-29)
 
 ### Features
