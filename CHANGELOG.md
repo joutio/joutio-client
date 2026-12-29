@@ -1,3 +1,9 @@
+## [0.36.0](https://github.com/joutio/joutio-client/compare/v0.35.0...v0.36.0) (2026-12-29)
+
+### Features
+
+* **moderation:** delete a stored image ([7e0dda6](https://github.com/joutio/joutio-client/commit/7e0dda68e0cbec91f9a0bf42c44cbbc10b4365ee))
+
 ## [0.35.0](https://github.com/joutio/joutio-client/compare/v0.34.0...v0.35.0) (2026-12-29)
 
 ### Features
