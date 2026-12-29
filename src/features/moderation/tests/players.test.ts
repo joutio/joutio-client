@@ -7,6 +7,7 @@ import {
   NO_MODERATION_PLAYER_FILTER,
   playerReasonCountLabel,
   playerReportCard,
+  premiumRevocationText,
   premiumRow,
   staffPlayerName,
   staffUntil,
@@ -31,13 +32,19 @@ describe('filtres des joueurs', () => {
   it('ne demande rien au départ, puis cumule tout', () => {
     expect(moderationPlayerQuery(NO_MODERATION_PLAYER_FILTER)).toEqual({})
     expect(
-      moderationPlayerQuery({ reports: 'open', reasons: ['CHEATING', 'SPAM'], state: 'suspended', premium: true }),
-    ).toEqual({ reports: 'OPEN', reasons: ['CHEATING', 'SPAM'], status: 'SUSPENDED', premium: true })
+      moderationPlayerQuery({
+        reports: 'open',
+        reasons: ['CHEATING', 'SPAM'],
+        state: 'suspended',
+        premium: true,
+        staff: true,
+      }),
+    ).toEqual({ reports: 'OPEN', reasons: ['CHEATING', 'SPAM'], status: 'SUSPENDED', premium: true, staff: true })
   })
 
   it('compte chaque motif choisi', () => {
     expect(moderationPlayerFilterCount(NO_MODERATION_PLAYER_FILTER)).toBe(0)
-    expect(moderationPlayerFilterCount(filter({ reasons: ['CHEATING', 'SPAM'], premium: true }))).toBe(3)
+    expect(moderationPlayerFilterCount(filter({ reasons: ['CHEATING', 'SPAM'], premium: true, staff: true }))).toBe(4)
   })
 
   it('ajoute un motif, puis le retire', () => {
@@ -50,6 +57,7 @@ describe('ligne d’un joueur', () => {
   it("dit l'adresse, après une suspension", () => {
     expect(moderationPlayerSummary(account, t)).toBe('sofia@exemple.fr')
     expect(moderationPlayerSummary({ ...account, status: 'SUSPENDED' }, t)).toBe('Suspendu · sofia@exemple.fr')
+    expect(moderationPlayerSummary({ ...account, staff: true }, t)).toBe('Staff · sofia@exemple.fr')
   })
 
   it('nomme aussi un compte sans profil', () => {
@@ -134,6 +142,13 @@ describe('dossier d’un joueur', () => {
     expect(premiumRow({ ...premium, premiumUntil: at(30), revokedAt: at(9) }, t, 'fr').sub).toBe(
       'Du 2 déc. 2026 au 9 déc. 2026',
     )
+  })
+
+  it("rappelle l'échéance du droit retiré", () => {
+    expect(premiumRevocationText({ premiumUntil: at(5, 1, 2027) }, t, 'fr')).toMatch(
+      /^Son droit \(jusqu'au 5 janv. 2027\)/,
+    )
+    expect(premiumRevocationText(premium, t, 'fr')).toMatch(/^Son droit \(sans limite\)/)
   })
 
   it('dit une échéance, ou son absence', () => {

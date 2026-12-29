@@ -36,6 +36,18 @@ export const SUSPENSION_DURATIONS = [
   { value: 'FOREVER', hours: null, label: 'moderation.durationForever' },
 ] as const satisfies readonly { value: string; hours: number | null; label: MessageKey }[]
 
+/** Les durées d'un droit Premium donné par le staff ; `days` absent : sans limite. */
+export const PREMIUM_DURATIONS = [
+  { value: 'DAY', days: 1, label: 'moderation.durationDay' },
+  { value: 'WEEK', days: 7, label: 'moderation.durationWeek' },
+  { value: 'DAYS_30', days: 30, label: 'moderation.durationDays30' },
+  { value: 'DAYS_90', days: 90, label: 'moderation.durationDays90' },
+  { value: 'YEAR', days: 365, label: 'moderation.durationYear' },
+  { value: 'FOREVER', days: null, label: 'moderation.noLimit' },
+] as const satisfies readonly { value: string; days: number | null; label: MessageKey }[]
+
+export type PremiumDuration = (typeof PREMIUM_DURATIONS)[number]['value']
+
 export type SuspensionDuration = (typeof SUSPENSION_DURATIONS)[number]['value']
 
 /** Les issues d'un signalement clos, et ce que chacune veut dire. */
@@ -69,7 +81,19 @@ export const reinstatePlayerSchema = z.object({ note })
 /** Clore un ou tous les signalements d'un joueur : une même décision, obligatoire. */
 export const closePlayerReportsSchema = z.object({ outcome: choice(['RESOLVED', 'DISMISSED']), note })
 
+/** Donner Premium : une durée, obligatoire. */
+export const grantPremiumSchema = z.object({
+  duration: choice(['DAY', 'WEEK', 'DAYS_30', 'DAYS_90', 'YEAR', 'FOREVER'] satisfies [
+    PremiumDuration,
+    ...PremiumDuration[],
+  ]),
+})
+
+export const revokePremiumSchema = z.object({ note })
+
 export type SuspendPlayerInput = z.input<typeof suspendPlayerSchema>
 export type SuspendPlayerValues = z.output<typeof suspendPlayerSchema>
 export type ClosePlayerReportsInput = z.input<typeof closePlayerReportsSchema>
 export type ClosePlayerReportsValues = z.output<typeof closePlayerReportsSchema>
+export type GrantPremiumInput = z.input<typeof grantPremiumSchema>
+export type GrantPremiumValues = z.output<typeof grantPremiumSchema>

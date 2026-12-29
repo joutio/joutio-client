@@ -116,6 +116,7 @@ export const PLAYER_PROBLEMS = [
   'user:notFound',
   'bff:user:protectedAccount',
   'identity:accountAlreadySuspended',
+  'identity:premiumAlreadyActive',
   'identity:systemAccountProtected',
   'moderation:noteEmpty',
   'moderation:noteTooLong',
@@ -135,6 +136,5 @@ export const OPERATOR_PROBLEMS = [
   'bff:notice:notFound',
   'bff:notice:tooMany',
   'bff:userReport:targetDeleted',
-  'identity:premiumAlreadyActive',
   'notification:anonymousActor',
 ] as const

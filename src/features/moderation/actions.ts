@@ -1,5 +1,11 @@
 import { useAction } from '../../core/action/index.js'
-import { SUSPENSION_DURATIONS, type ClosePlayerReportsValues, type SuspendPlayerValues } from './schema.js'
+import {
+  PREMIUM_DURATIONS,
+  SUSPENSION_DURATIONS,
+  type ClosePlayerReportsValues,
+  type GrantPremiumValues,
+  type SuspendPlayerValues,
+} from './schema.js'
 
 const useSuspension = () => useAction('put', '/api/admin/users/{userId}/suspension')
 const useReinstatement = () => useAction('put', '/api/admin/users/{userId}/reinstatement')
@@ -38,4 +44,19 @@ export function useClosePlayerReports(userId: string, report?: { threadId: strin
     report
       ? resolution.mutateAsync({ path: report, body: { resolution: outcome, note: note || null } })
       : closure.mutateAsync({ path: { userId }, body: { outcome, note: note || null } })
+}
+
+/** Donner Premium à la main, sans paiement. Réservé au web : une app des stores ne donne aucun droit hors achat. */
+export function useGrantPremium(userId: string) {
+  const grant = useAction('put', '/api/admin/users/{userId}/premium')
+  return ({ duration }: GrantPremiumValues) => {
+    const durationDays = PREMIUM_DURATIONS.find(({ value }) => value === duration)?.days ?? null
+    return grant.mutateAsync({ path: { userId }, body: { durationDays } })
+  }
+}
+
+/** Retirer le droit en cours avant son terme, sur le web seulement lui aussi. */
+export function useRevokePremium(userId: string) {
+  const revocation = useAction('put', '/api/admin/users/{userId}/premium/revocation')
+  return ({ note }: { note: string }) => revocation.mutateAsync({ path: { userId }, body: { note: note || null } })
 }

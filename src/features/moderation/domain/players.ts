@@ -16,6 +16,7 @@ export interface ModerationPlayerFilter {
   reasons: readonly PlayerReportReason[]
   state: ModerationPlayerState
   premium: boolean
+  staff: boolean
 }
 
 /** Au départ, tous les joueurs de Joutio. */
@@ -24,6 +25,7 @@ export const NO_MODERATION_PLAYER_FILTER: ModerationPlayerFilter = {
   reasons: [],
   state: 'all',
   premium: false,
+  staff: false,
 }
 
 /** Les choix dans leur ordre, le premier par défaut, et ce que chacun demande au serveur. */
@@ -68,16 +70,18 @@ export const moderationPlayerQuery = ({
   reasons,
   state,
   premium,
-}: ModerationPlayerFilter): Pick<ModerationPlayersFilters, 'reports' | 'reasons' | 'status' | 'premium'> => ({
+  staff,
+}: ModerationPlayerFilter): Pick<ModerationPlayersFilters, 'reports' | 'reasons' | 'status' | 'premium' | 'staff'> => ({
   ...MODERATION_PLAYER_REPORTS.find(({ value }) => value === reports)?.query,
   ...(reasons.length > 0 && { reasons: [...reasons] }),
   ...MODERATION_PLAYER_STATES.find(({ value }) => value === state)?.query,
   ...(premium && { premium }),
+  ...(staff && { staff }),
 })
 
 /** Filtres actifs, pour le badge du bouton Filtres. */
-export const moderationPlayerFilterCount = ({ reports, reasons, state, premium }: ModerationPlayerFilter) =>
-  Number(reports !== 'all') + reasons.length + Number(state !== 'all') + Number(premium)
+export const moderationPlayerFilterCount = ({ reports, reasons, state, premium, staff }: ModerationPlayerFilter) =>
+  Number(reports !== 'all') + reasons.length + Number(state !== 'all') + Number(premium) + Number(staff)
 
 /** Ajoute le motif, ou le retire s'il y est déjà. */
 export const togglePlayerReason = (reasons: readonly PlayerReportReason[], reason: PlayerReportReason) =>
@@ -97,9 +101,11 @@ export const staffPlayerName = (
   t: Translator,
 ) => pseudonym ?? t(status === 'DELETED' ? 'moderation.reporterDeleted' : 'moderation.noPseudonym')
 
-/** « Suspendu · adresse » : le nombre de signalements à traiter est la pastille de la ligne. */
-export const moderationPlayerSummary = ({ status, email }: AdminUserRow['account'], t: Translator): string =>
-  [status === 'SUSPENDED' && t('moderation.playerSuspended'), email].filter(Boolean).join(' · ')
+/** « Suspendu · Staff · adresse » : le nombre de signalements à traiter est la pastille de la ligne. */
+export const moderationPlayerSummary = ({ status, staff, email }: AdminUserRow['account'], t: Translator): string =>
+  [status === 'SUSPENDED' && t('moderation.playerSuspended'), staff && t('moderation.staff'), email]
+    .filter(Boolean)
+    .join(' · ')
 
 /** « 12 oct. 2026 ». */
 export const staffDate = (value: string, language: string) =>
@@ -154,16 +160,25 @@ const period = (from: string, to: string | null, t: Translator, language: string
     : t('moderation.since', { from: staffDate(from, language) })
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+const uncapitalize = (value: string) => value.charAt(0).toLowerCase() + value.slice(1)
 
 /** « Triche » : le même motif, dans la liste où le staff le choisit. */
 export const suspensionReasonLabel = (reason: SuspensionReason, t: Translator) =>
   capitalize(suspensionReason({ reason }, t))
 
 /** « La suspension en cours (jusqu'au 5 janv. 2027) prend fin… » */
-export function reinstatementText(suspension: Pick<UserSuspension, 'suspendedUntil'>, t: Translator, language: string) {
-  const until = staffUntil(suspension.suspendedUntil, t, language)
-  return t('moderation.reactivateText', { until: until.charAt(0).toLowerCase() + until.slice(1) })
-}
+export const reinstatementText = (
+  { suspendedUntil }: Pick<UserSuspension, 'suspendedUntil'>,
+  t: Translator,
+  language: string,
+) => t('moderation.reactivateText', { until: uncapitalize(staffUntil(suspendedUntil, t, language)) })
+
+/** « Son droit (jusqu'au 5 janv. 2027) s'arrête aussitôt… » */
+export const premiumRevocationText = (
+  { premiumUntil }: Pick<UserPremium, 'premiumUntil'>,
+  t: Translator,
+  language: string,
+) => t('moderation.revokePremiumText', { until: uncapitalize(staffUntil(premiumUntil, t, language)) })
 
 /** Une suspension passée ou en cours : son motif, sa durée réelle et les notes internes. */
 export const suspensionRow = (suspension: UserSuspension, t: Translator, language: string) => ({

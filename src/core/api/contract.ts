@@ -705,6 +705,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users/{userId}/premium/revocation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["withdrawPremium"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/user-report-threads/{threadId}/reports/{reportId}/resolution": {
         parameters: {
             query?: never;
@@ -2243,6 +2259,9 @@ export interface components {
             /** Format: int32 */
             durationDays: number | null;
         };
+        RevokePremiumRequest: {
+            note: string | null;
+        };
         ResolveUserReportRequest: {
             /** @enum {string} */
             resolution: "RESOLVED" | "DISMISSED";
@@ -3657,6 +3676,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             protectedAccount: boolean;
+            staff: boolean;
             /** Format: int32 */
             openReports: number;
             /** Format: int32 */
@@ -3861,7 +3881,7 @@ export interface components {
             closedReports: number;
             openReasons: components["schemas"]["PlayerReasonCount"][];
             latestReports: components["schemas"]["AdminUserReportItem"][];
-            actions: ("SUSPEND" | "REINSTATE" | "CLOSE_REPORTS")[];
+            actions: ("SUSPEND" | "REINSTATE" | "CLOSE_REPORTS" | "GRANT_PREMIUM" | "REVOKE_PREMIUM")[];
         };
         SearchResponseAdminUserReportItem: {
             content: components["schemas"]["AdminUserReportItem"][];
@@ -5435,6 +5455,30 @@ export interface operations {
             };
         };
     };
+    withdrawPremium: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokePremiumRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     resolve: {
         parameters: {
             query?: never;
@@ -6982,6 +7026,7 @@ export interface operations {
                 reasons?: ("HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER")[];
                 status?: "ACTIVE" | "SUSPENDED" | "DELETED";
                 premium?: boolean;
+                staff?: boolean;
                 sort?: "RECENT" | "RECENT_REPORT" | "MOST_REPORTS";
                 page?: number;
                 size?: number;

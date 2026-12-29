@@ -1,8 +1,20 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 import { fakeHttp, renderWithJoutio } from '../../../testing/joutio.js'
-import { useClosePlayerReports, useReinstatePlayer, useSuspendPlayer } from '../actions.js'
-import { closePlayerReportsSchema, suspendPlayerSchema, SUSPENSION_DURATIONS } from '../schema.js'
+import {
+  useClosePlayerReports,
+  useGrantPremium,
+  useReinstatePlayer,
+  useRevokePremium,
+  useSuspendPlayer,
+} from '../actions.js'
+import {
+  closePlayerReportsSchema,
+  grantPremiumSchema,
+  PREMIUM_DURATIONS,
+  suspendPlayerSchema,
+  SUSPENSION_DURATIONS,
+} from '../schema.js'
 
 const suspension = { reason: 'CHEATING', duration: 'WEEK', note: '', closeReports: true } as const
 
@@ -59,5 +71,26 @@ describe('décisions sur un joueur', () => {
   it('propose toutes les durées que le schéma accepte', () => {
     for (const { value } of SUSPENSION_DURATIONS)
       expect(suspendPlayerSchema.safeParse({ ...suspension, duration: value }).success).toBe(true)
+  })
+
+  it('donne Premium pour une durée ou sans limite, puis le retire avec une note', async () => {
+    const put = vi.fn(() => Promise.resolve(undefined))
+    const http = fakeHttp({ put })
+    const grant = renderWithJoutio(() => useGrantPremium('u1'), { http })
+    await grant.result.current({ duration: 'DAYS_90' })
+    await grant.result.current({ duration: 'FOREVER' })
+    const revoke = renderWithJoutio(() => useRevokePremium('u1'), { http })
+    await revoke.result.current({ note: 'Fin du test' })
+    expect(put.mock.calls).toMatchObject([
+      ['/api/admin/users/u1/premium', { body: { durationDays: 90 } }],
+      ['/api/admin/users/u1/premium', { body: { durationDays: null } }],
+      ['/api/admin/users/u1/premium/revocation', { body: { note: 'Fin du test' } }],
+    ])
+  })
+
+  it('exige une durée de Premium, et accepte toutes celles qu’elle propose', () => {
+    expect(grantPremiumSchema.safeParse({}).success).toBe(false)
+    for (const { value } of PREMIUM_DURATIONS)
+      expect(grantPremiumSchema.safeParse({ duration: value }).success).toBe(true)
   })
 })
