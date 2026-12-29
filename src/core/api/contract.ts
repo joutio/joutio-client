@@ -2784,6 +2784,7 @@ export interface components {
             following: boolean;
             /** @enum {string|null} */
             role: "CREATOR" | "ADMIN" | "WRITER" | null;
+            actions: ("EDIT" | "PUBLISH" | "UNPUBLISH" | "DELETE" | "ADD_QUESTION" | "MANAGE_TEAM" | "ADD_MEMBERS" | "MODERATE" | "LEAVE")[];
             mastery: components["schemas"]["MasteryItem"];
             /** Format: int32 */
             playedQuestions: number;
@@ -3708,6 +3709,8 @@ export interface components {
             closed: boolean;
             /** Format: int32 */
             approvedQuestions: number;
+            /** Format: int32 */
+            todo: number;
             creatorPseudonym: string | null;
         };
         SearchResponseModerationTopicItem: {
@@ -6746,6 +6749,7 @@ export interface operations {
                 official?: boolean;
                 status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
                 closed?: boolean;
+                todo?: boolean;
                 sort?: "UPDATED" | "POPULAR" | "MOST_PLAYED" | "RECENT";
                 page?: number;
                 size?: number;

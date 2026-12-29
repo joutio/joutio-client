@@ -3,14 +3,15 @@ import type { ModerationTopicsFilters } from '../screens.js'
 import type { ModerationTopicItem } from '../types.js'
 
 /** Filtre de Modération › Sujets, un seul à la fois. */
-export type ModerationTopicFilter = 'official' | 'all' | 'drafts' | 'closed'
+export type ModerationTopicFilter = 'todo' | 'official' | 'all' | 'drafts' | 'closed'
 
 /** Les filtres dans l'ordre des puces, et ce que chacun demande au serveur. */
 export const MODERATION_TOPIC_FILTERS: readonly {
   value: ModerationTopicFilter
   label: MessageKey
-  query: Pick<ModerationTopicsFilters, 'official' | 'status' | 'closed'>
+  query: Pick<ModerationTopicsFilters, 'official' | 'status' | 'closed' | 'todo'>
 }[] = [
+  { value: 'todo', label: 'workshop.todo', query: { todo: true } },
   { value: 'official', label: 'moderation.official', query: { official: true } },
   { value: 'all', label: 'home.all', query: {} },
   { value: 'drafts', label: 'moderation.drafts', query: { status: 'DRAFT' } },
@@ -29,7 +30,7 @@ export const MODERATION_TOPIC_SORTS: readonly { value: ModerationTopicSort; labe
 
 /** « par Sofia · Publié · 52 questions » : fermé l'emporte sur le statut ; sans créateur servi, il est omis. */
 export function moderationTopicSummary(
-  { creatorPseudonym, status, closed, approvedQuestions }: Omit<ModerationTopicItem, 'topic'>,
+  { creatorPseudonym, status, closed, approvedQuestions }: Omit<ModerationTopicItem, 'topic' | 'todo'>,
   t: Translator,
 ): string {
   const state = closed ? 'moderation.closedStatus' : status === 'DRAFT' ? 'workshop.draft' : 'workshop.publishedStatus'
