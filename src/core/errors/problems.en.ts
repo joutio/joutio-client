@@ -127,4 +127,11 @@ export const problemsInEnglish: Record<PlayerProblem, readonly [title: string, t
   'topic:unavailable': ['Topic unavailable', 'This topic cannot be played right now.'],
   'user:invalidEmailFormat': ['Invalid email', 'Check the email address.'],
   'user:notFound': ['Account not found', 'This account does not exist.'],
+  'bff:user:protectedAccount': ['Protected account', 'The Joutio account cannot be moderated.'],
+  'identity:accountAlreadySuspended': ['Already suspended', 'This player is already suspended.'],
+  'identity:systemAccountProtected': ['Protected account', 'The Joutio account cannot be suspended.'],
+  'moderation:noteEmpty': ['Empty note', 'Write the note or leave the field empty.'],
+  'moderation:noteTooLong': ['Note too long', 'The note is limited to 500 characters.'],
+  'moderation:termInvalid': ['Invalid duration', 'The duration ranges from 1 hour to 10 years.'],
+  'user:reportNotFound': ['Report not found', 'This report no longer exists.'],
 }

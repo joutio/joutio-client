@@ -1,6 +1,7 @@
 import { formatDate, formatNumber } from '../../../core/i18n/format.js'
 import type { MessageKey, Translator } from '../../../core/i18n/translate.js'
 import type { PlayerReportReason } from '../../player/schema.js'
+import type { SuspensionReason } from '../schema.js'
 import type { ModerationPlayersFilters } from '../screens.js'
 import type { AdminUserReportItem, AdminUserRow, PlayerReasonCount, UserPremium, UserSuspension } from '../types.js'
 
@@ -153,6 +154,16 @@ const period = (from: string, to: string | null, t: Translator, language: string
     : t('moderation.since', { from: staffDate(from, language) })
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+
+/** « Triche » : le même motif, dans la liste où le staff le choisit. */
+export const suspensionReasonLabel = (reason: SuspensionReason, t: Translator) =>
+  capitalize(suspensionReason({ reason }, t))
+
+/** « La suspension en cours (jusqu'au 5 janv. 2027) prend fin… » */
+export function reinstatementText(suspension: Pick<UserSuspension, 'suspendedUntil'>, t: Translator, language: string) {
+  const until = staffUntil(suspension.suspendedUntil, t, language)
+  return t('moderation.reactivateText', { until: until.charAt(0).toLowerCase() + until.slice(1) })
+}
 
 /** Une suspension passée ou en cours : son motif, sa durée réelle et les notes internes. */
 export const suspensionRow = (suspension: UserSuspension, t: Translator, language: string) => ({

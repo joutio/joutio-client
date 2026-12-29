@@ -657,6 +657,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users/{userId}/reports/closure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["close_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users/{userId}/reinstatement": {
         parameters: {
             query?: never;
@@ -729,7 +745,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["close_1"];
+        put: operations["close_2"];
         post?: never;
         delete: operations["reopen"];
         options?: never;
@@ -2214,6 +2230,11 @@ export interface components {
             note: string | null;
             /** Format: int32 */
             durationHours: number | null;
+        };
+        CloseOpenUserReportsRequest: {
+            /** @enum {string} */
+            outcome: "RESOLVED" | "DISMISSED";
+            note: string | null;
         };
         ReinstateUserRequest: {
             note: string | null;
@@ -3840,6 +3861,7 @@ export interface components {
             closedReports: number;
             openReasons: components["schemas"]["PlayerReasonCount"][];
             latestReports: components["schemas"]["AdminUserReportItem"][];
+            actions: ("SUSPEND" | "REINSTATE" | "CLOSE_REPORTS")[];
         };
         SearchResponseAdminUserReportItem: {
             content: components["schemas"]["AdminUserReportItem"][];
@@ -5321,6 +5343,30 @@ export interface operations {
             };
         };
     };
+    close_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseOpenUserReportsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     reinstate_1: {
         parameters: {
             query?: never;
@@ -5454,7 +5500,7 @@ export interface operations {
             };
         };
     };
-    close_1: {
+    close_2: {
         parameters: {
             query?: never;
             header?: never;

@@ -5,6 +5,7 @@ export type StaffQuestionScreen = Schema<'StaffQuestionScreen'>
 export type StaffReportItem = Schema<'StaffReportItem'>
 export type AdminUserRow = Schema<'AdminUserRow'>
 export type StaffPlayerScreen = Schema<'StaffPlayerScreen'>
+export type StaffPlayerAction = StaffPlayerScreen['actions'][number]
 export type StaffPlayerReportsScreen = Schema<'StaffPlayerReportsScreen'>
 export type PlayerReasonCount = Schema<'PlayerReasonCount'>
 export type AdminUserReportItem = Schema<'AdminUserReportItem'>

@@ -1,0 +1,41 @@
+import { useAction } from '../../core/action/index.js'
+import { SUSPENSION_DURATIONS, type ClosePlayerReportsValues, type SuspendPlayerValues } from './schema.js'
+
+const useSuspension = () => useAction('put', '/api/admin/users/{userId}/suspension')
+const useReinstatement = () => useAction('put', '/api/admin/users/{userId}/reinstatement')
+const useReportsClosure = () => useAction('put', '/api/admin/users/{userId}/reports/closure')
+const useReportResolution = () =>
+  useAction('put', '/api/admin/user-report-threads/{threadId}/reports/{reportId}/resolution')
+
+/**
+ * Suspendre, puis clore ses signalements comme fondés, avec la même note : deux actions du serveur. Si seule la seconde
+ * échoue, le joueur est suspendu et la promesse le dit (`reportsLeft`) au lieu de rejeter.
+ */
+export function useSuspendPlayer(userId: string) {
+  const suspension = useSuspension()
+  const closure = useReportsClosure()
+  return async ({ reason, duration, note, closeReports }: SuspendPlayerValues): Promise<{ reportsLeft: boolean }> => {
+    const durationHours = SUSPENSION_DURATIONS.find(({ value }) => value === duration)?.hours ?? null
+    await suspension.mutateAsync({ path: { userId }, body: { reason, note: note || null, durationHours } })
+    if (!closeReports) return { reportsLeft: false }
+    return closure.mutateAsync({ path: { userId }, body: { outcome: 'RESOLVED', note: note || null } }).then(
+      () => ({ reportsLeft: false }),
+      () => ({ reportsLeft: true }),
+    )
+  }
+}
+
+export function useReinstatePlayer(userId: string) {
+  const reinstatement = useReinstatement()
+  return ({ note }: { note: string }) => reinstatement.mutateAsync({ path: { userId }, body: { note: note || null } })
+}
+
+/** Clore un signalement (`report`), ou tous ceux qui attendent sur ce joueur. */
+export function useClosePlayerReports(userId: string, report?: { threadId: string; reportId: string }) {
+  const closure = useReportsClosure()
+  const resolution = useReportResolution()
+  return ({ outcome, note }: ClosePlayerReportsValues) =>
+    report
+      ? resolution.mutateAsync({ path: report, body: { resolution: outcome, note: note || null } })
+      : closure.mutateAsync({ path: { userId }, body: { outcome, note: note || null } })
+}

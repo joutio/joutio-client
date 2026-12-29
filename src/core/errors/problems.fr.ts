@@ -130,7 +130,10 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'topic:notFound': ['Sujet introuvable', 'Ce sujet n’existe pas.'],
   'topic:notInDraft': ['Sujet publié', 'Repasse le sujet en brouillon pour faire cette modification.'],
   'topic:notOwner': ['Droits insuffisants', 'Ton rôle dans l’équipe ne permet pas cette action.'],
-  'topic:draftQuotaExceeded': ['Limite de brouillons atteinte', 'Tu as déjà {limit} brouillons : supprimes-en un pour créer un sujet.'],
+  'topic:draftQuotaExceeded': [
+    'Limite de brouillons atteinte',
+    'Tu as déjà {limit} brouillons : supprimes-en un pour créer un sujet.',
+  ],
   'topic:overQuota': [
     'Publications dépassées',
     'Tu dépasses les {limit} sujets publiés de l’offre gratuite : dépublie-en ou repasse Premium.',
@@ -139,4 +142,11 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'topic:unavailable': ['Sujet indisponible', 'Ce sujet n’est pas jouable pour le moment.'],
   'user:invalidEmailFormat': ['E-mail invalide', 'Vérifie l’adresse e-mail.'],
   'user:notFound': ['Compte introuvable', 'Ce compte n’existe pas.'],
+  'bff:user:protectedAccount': ['Compte protégé', 'Le compte de Joutio ne se modère pas.'],
+  'identity:accountAlreadySuspended': ['Déjà suspendu', 'Ce joueur est déjà suspendu.'],
+  'identity:systemAccountProtected': ['Compte protégé', 'Le compte de Joutio ne se suspend pas.'],
+  'moderation:noteEmpty': ['Note vide', 'Écris la note ou laisse le champ vide.'],
+  'moderation:noteTooLong': ['Note trop longue', 'La note est limitée à 500 caractères.'],
+  'moderation:termInvalid': ['Durée invalide', 'La durée va de 1 heure à 10 ans.'],
+  'user:reportNotFound': ['Signalement introuvable', 'Ce signalement n’existe plus.'],
 }

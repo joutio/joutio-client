@@ -114,11 +114,18 @@ export const PLAYER_PROBLEMS = [
   'topic:unavailable',
   'user:invalidEmailFormat',
   'user:notFound',
+  'bff:user:protectedAccount',
+  'identity:accountAlreadySuspended',
+  'identity:systemAccountProtected',
+  'moderation:noteEmpty',
+  'moderation:noteTooLong',
+  'moderation:termInvalid',
+  'user:reportNotFound',
 ] as const
 
 export type PlayerProblem = (typeof PLAYER_PROBLEMS)[number]
 
-/** Refus de l'exploitation (console, modération, notice publique) : aucun joueur ne les reçoit dans les apps. */
+/** Refus de l'exploitation (médias, notices) : aucun joueur ne les reçoit dans les apps. */
 export const OPERATOR_PROBLEMS = [
   'bff:media:invalidAdminRequest',
   'bff:media:objectNotFound',
@@ -127,14 +134,7 @@ export const OPERATOR_PROBLEMS = [
   'bff:notice:invalid',
   'bff:notice:notFound',
   'bff:notice:tooMany',
-  'bff:user:protectedAccount',
   'bff:userReport:targetDeleted',
-  'identity:accountAlreadySuspended',
   'identity:premiumAlreadyActive',
-  'identity:systemAccountProtected',
-  'moderation:noteEmpty',
-  'moderation:noteTooLong',
-  'moderation:termInvalid',
   'notification:anonymousActor',
-  'user:reportNotFound',
 ] as const
