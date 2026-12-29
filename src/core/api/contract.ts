@@ -1841,6 +1841,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/screens/media/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/screens/media/object": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffMediaObject"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/screens/content-notices": {
         parameters: {
             query?: never;
@@ -3977,6 +4009,43 @@ export interface components {
             players: number;
             /** Format: int64 */
             notices: number;
+        };
+        SearchResponseStaffMediaItem: {
+            content: components["schemas"]["StaffMediaItem"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
+        };
+        StaffMediaItem: {
+            key: string;
+            /** @enum {string|null} */
+            origin: "UPLOAD" | "SEED" | null;
+            url: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            lastModified: string;
+            /** Format: int64 */
+            shown: number;
+            uploaders: components["schemas"]["StaffMediaUploader"][];
+        };
+        StaffMediaScreen: {
+            media: components["schemas"]["SearchResponseStaffMediaItem"];
+            truncated: boolean;
+        };
+        StaffMediaUploader: {
+            /** Format: uuid */
+            playerId: string;
+            player: components["schemas"]["PlayerCard"] | null;
         };
         ContentNoticeItem: {
             /** Format: uuid */
@@ -7271,6 +7340,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModerationHomeScreen"];
+                };
+            };
+        };
+    };
+    staffMedia: {
+        parameters: {
+            query?: {
+                q?: string;
+                origin?: "UPLOAD" | "SEED";
+                usage?: "SHOWN" | "UNUSED";
+                deletedUploader?: boolean;
+                sort?: "RECENT" | "OLDEST" | "HEAVIEST" | "LIGHTEST";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMediaScreen"];
+                };
+            };
+        };
+    };
+    staffMediaObject: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMediaItem"];
                 };
             };
         };

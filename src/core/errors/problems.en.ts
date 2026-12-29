@@ -23,6 +23,7 @@ export const problemsInEnglish: Record<PlayerProblem, readonly [title: string, t
   'bff:media:fileMissing': ['Missing image', 'The file is empty or missing. Pick another image.'],
   'bff:media:invalidImage': ['Unreadable image', 'This image cannot be read. Pick another one.'],
   'bff:media:notFound': ['Image not found', 'This image no longer exists.'],
+  'bff:media:objectNotFound': ['Image not found', 'This image no longer exists.'],
   'bff:media:quotaExceeded': ['Image limit reached', 'You have reached the number of images you can upload.'],
   'bff:media:rightsNotDeclared': ['Rights not declared', 'Confirm that you hold the rights to this image.'],
   'bff:media:storageUnavailable': ['Upload unavailable', 'Image storage is not responding. Try again later.'],

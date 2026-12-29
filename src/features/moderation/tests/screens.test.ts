@@ -9,6 +9,8 @@ import {
   useContentNoticesScreen,
   useModerationPlayersScreen,
   useModerationQuestionScreen,
+  useStaffMediaObjectScreen,
+  useStaffMediaScreen,
   useStaffPlayerReportsScreen,
   useStaffPlayerScreen,
 } from '../screens.js'
@@ -39,6 +41,18 @@ it.each([
     '/api/admin/screens/content-notices',
     { query: { decided: true, topicId: 't1', page: 0 } },
   ],
+  [
+    'les médias',
+    () => useStaffMediaScreen({ usage: 'UNUSED' }),
+    '/api/admin/screens/media/objects',
+    { query: { usage: 'UNUSED', page: 0 } },
+  ],
+  [
+    'une image',
+    () => useStaffMediaObjectScreen('a.png'),
+    '/api/admin/screens/media/object',
+    { query: { key: 'a.png' } },
+  ],
   ['un contenu notifié', () => useContentNoticeScreen('n1'), '/api/admin/screens/content-notices/n1', {}],
   ["le dossier d'une question", () => useModerationQuestionScreen('q1'), '/api/admin/screens/questions/q1', {}],
 ])('%s se relisent sur MODERATION, pas sur un autre signal', async (_name, screen, path, params) => {
@@ -50,6 +64,7 @@ it.each([
       topics: { content: [], last: true, pageNumber: 0 },
       reports: { content: [], last: true, pageNumber: 0 },
       notices: { content: [], last: true, pageNumber: 0 },
+      media: { content: [], last: true, pageNumber: 0 },
     }),
   })
   const fake = fakeRealtime()

@@ -39,6 +39,20 @@ export const useStaffPlayerReportsScreen = (userId: string, filters: StaffPlayer
 export type ContentNoticesFilters = NonNullable<ApiParams<'get', '/api/admin/screens/content-notices'>['query']>
 export type ContentNoticeSort = NonNullable<ContentNoticesFilters['sort']>
 
+export type StaffMediaFilters = NonNullable<ApiParams<'get', '/api/admin/screens/media/objects'>['query']>
+
+/** Modération › Médias : les images stockées, en pages ; recherche, filtres et tri se cumulent. */
+export const useStaffMediaScreen = (filters: StaffMediaFilters) =>
+  useScreenPages(
+    '/api/admin/screens/media/objects',
+    { query: filters },
+    { triggers: ['MODERATION'], pageOf: (screen) => screen.media },
+  )
+
+/** Une image stockée, par sa clé. */
+export const useStaffMediaObjectScreen = (key: string) =>
+  useScreen('/api/admin/screens/media/object', { query: { key } }, { triggers: ['MODERATION'] })
+
 /** Les contenus notifiés comme illicites, à traiter ou décidés, en pages ; `topicId` : ceux d'un seul sujet. */
 export const useContentNoticesScreen = (filters: ContentNoticesFilters) =>
   useScreenPages(
