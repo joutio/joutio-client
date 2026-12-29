@@ -3,9 +3,11 @@ import type { Schema } from '../../core/api/types.js'
 import type { MessageKey } from '../../core/i18n/translate.js'
 
 export type SuspensionReason = Schema<'SuspendUserRequest'>['reason']
+export type NoticeDecision = Schema<'DecideContentNoticeRequest'>['decision']
 export type ReportOutcome = Schema<'CloseOpenUserReportsRequest'>['outcome']
 
 export const MAX_STAFF_NOTE = 500
+export const MAX_NOTICE_REASON = 1000
 
 /** Les motifs d'une suspension, dans l'ordre du serveur. */
 export const SUSPENSION_REASONS = [
@@ -56,6 +58,14 @@ export const REPORT_OUTCOMES = [
   { value: 'DISMISSED', label: 'moderation.playerDismissed', hint: 'moderation.playerDismissedHint' },
 ] as const satisfies readonly { value: ReportOutcome; label: MessageKey; hint: MessageKey }[]
 
+/** Les suites d'un contenu notifié, et ce que chacune constate. */
+export const NOTICE_DECISIONS = [
+  { value: 'IMAGE_REMOVED', label: 'moderation.imageRemoved', hint: 'moderation.imageRemovedHint' },
+  { value: 'QUESTION_REMOVED', label: 'moderation.questionRemoved', hint: 'moderation.questionRemovedHint' },
+  { value: 'TOPIC_CLOSED', label: 'moderation.topicClosed', hint: 'moderation.topicClosedHint' },
+  { value: 'REJECTED', label: 'moderation.noticeRejected', hint: 'moderation.noticeRejectedHint' },
+] as const satisfies readonly { value: NoticeDecision; label: MessageKey; hint: MessageKey }[]
+
 /** Note interne, facultative. */
 const note = z
   .string()
@@ -91,6 +101,21 @@ export const grantPremiumSchema = z.object({
 
 export const revokePremiumSchema = z.object({ note })
 
+/** Décider d'un contenu notifié : la suite donnée et son motif, tous deux obligatoires. */
+export const decideContentNoticeSchema = z.object({
+  decision: choice(['IMAGE_REMOVED', 'QUESTION_REMOVED', 'TOPIC_CLOSED', 'REJECTED'] satisfies [
+    NoticeDecision,
+    ...NoticeDecision[],
+  ]),
+  reason: z
+    .string()
+    .trim()
+    .min(1, { error: 'form.reasonRequired' satisfies MessageKey })
+    .max(MAX_NOTICE_REASON, { error: 'form.tooLong' satisfies MessageKey }),
+})
+
+export type DecideContentNoticeInput = z.input<typeof decideContentNoticeSchema>
+export type DecideContentNoticeValues = z.output<typeof decideContentNoticeSchema>
 export type SuspendPlayerInput = z.input<typeof suspendPlayerSchema>
 export type SuspendPlayerValues = z.output<typeof suspendPlayerSchema>
 export type ClosePlayerReportsInput = z.input<typeof closePlayerReportsSchema>

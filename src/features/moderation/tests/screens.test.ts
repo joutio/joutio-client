@@ -5,6 +5,8 @@ import { useRealtime } from '../../../core/realtime/use-realtime.js'
 import { fakeHttp, fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
 import { useStaffTopicsScreen } from '../../topics/screens.js'
 import {
+  useContentNoticeScreen,
+  useContentNoticesScreen,
   useModerationPlayersScreen,
   useModerationQuestionScreen,
   useStaffPlayerReportsScreen,
@@ -31,6 +33,13 @@ it.each([
     '/api/admin/screens/players/u1/reports',
     { query: { closed: true, reason: 'SPAM', page: 0 } },
   ],
+  [
+    'les contenus notifiés',
+    () => useContentNoticesScreen({ decided: true, topicId: 't1' }),
+    '/api/admin/screens/content-notices',
+    { query: { decided: true, topicId: 't1', page: 0 } },
+  ],
+  ['un contenu notifié', () => useContentNoticeScreen('n1'), '/api/admin/screens/content-notices/n1', {}],
   ["le dossier d'une question", () => useModerationQuestionScreen('q1'), '/api/admin/screens/questions/q1', {}],
 ])('%s se relisent sur MODERATION, pas sur un autre signal', async (_name, screen, path, params) => {
   const http = fakeHttp({
@@ -40,6 +49,7 @@ it.each([
       pageNumber: 0,
       topics: { content: [], last: true, pageNumber: 0 },
       reports: { content: [], last: true, pageNumber: 0 },
+      notices: { content: [], last: true, pageNumber: 0 },
     }),
   })
   const fake = fakeRealtime()

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { fakeHttp, renderWithJoutio } from '../../../testing/joutio.js'
 import {
   useClosePlayerReports,
+  useDecideContentNotice,
   useGrantPremium,
   useReinstatePlayer,
   useRevokePremium,
@@ -93,4 +94,13 @@ describe('décisions sur un joueur', () => {
     for (const { value } of PREMIUM_DURATIONS)
       expect(grantPremiumSchema.safeParse({ duration: value }).success).toBe(true)
   })
+})
+
+it("décide d'un contenu notifié", async () => {
+  const post = vi.fn(() => Promise.resolve(undefined))
+  const { result } = renderWithJoutio(() => useDecideContentNotice('n1'), { http: fakeHttp({ post }) })
+  await result.current({ decision: 'REJECTED', reason: 'Rien' })
+  expect(post.mock.calls).toMatchObject([
+    ['/api/admin/content-notices/n1/decision', { body: { decision: 'REJECTED', reason: 'Rien' } }],
+  ])
 })

@@ -27,3 +27,18 @@ export const useStaffPlayerReportsScreen = (userId: string, filters: StaffPlayer
     { path: { userId }, query: filters },
     { triggers: ['MODERATION'], pageOf: (screen) => screen.reports },
   )
+
+export type ContentNoticesFilters = NonNullable<ApiParams<'get', '/api/admin/screens/content-notices'>['query']>
+export type ContentNoticeSort = NonNullable<ContentNoticesFilters['sort']>
+
+/** Les contenus notifiés comme illicites, à traiter ou décidés, en pages ; `topicId` : ceux d'un seul sujet. */
+export const useContentNoticesScreen = (filters: ContentNoticesFilters) =>
+  useScreenPages(
+    '/api/admin/screens/content-notices',
+    { query: filters },
+    { triggers: ['MODERATION'], pageOf: (screen) => screen.notices },
+  )
+
+/** Un contenu notifié : ce qu'il vise, qui le notifie et la décision. */
+export const useContentNoticeScreen = (noticeId: string) =>
+  useScreen('/api/admin/screens/content-notices/{noticeId}', { path: { noticeId } }, { triggers: ['MODERATION'] })

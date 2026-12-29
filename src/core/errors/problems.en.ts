@@ -29,6 +29,8 @@ export const problemsInEnglish: Record<PlayerProblem, readonly [title: string, t
   'bff:media:tooLarge': ['Image too large', 'Pick a smaller image.'],
   'bff:media:unknownUrl': ['Image refused', 'This image does not come from Joutio. Upload it again.'],
   'bff:media:unsupportedFormat': ['Unsupported format', 'Only JPEG and PNG images are accepted.'],
+  'bff:notice:invalid': ['Decision refused', 'Check the outcome and its reason.'],
+  'bff:notice:notFound': ['Report not found', 'This report no longer exists.'],
   'bff:profile:invalidActivityRange': ['Invalid period', 'This activity period is not valid.'],
   'bff:request:invalidParameter': ['Request refused', 'This request is not valid.'],
   'bff:user:reportNotAllowed': ['Cannot report', 'This player cannot be reported here.'],

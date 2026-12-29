@@ -32,6 +32,8 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'bff:media:tooLarge': ['Image trop lourde', 'Choisis une image plus légère.'],
   'bff:media:unknownUrl': ['Image refusée', 'Cette image ne vient pas de Joutio. Envoie-la à nouveau.'],
   'bff:media:unsupportedFormat': ['Format non pris en charge', 'Seuls les formats JPEG et PNG sont acceptés.'],
+  'bff:notice:invalid': ['Décision refusée', 'Vérifie la suite donnée et son motif.'],
+  'bff:notice:notFound': ['Signalement introuvable', 'Ce signalement n’existe plus.'],
   'bff:profile:invalidActivityRange': ['Période invalide', 'Cette période d’activité n’est pas valable.'],
   'bff:request:invalidParameter': ['Demande refusée', 'Cette demande n’est pas valable.'],
   'bff:user:reportNotAllowed': ['Signalement impossible', 'Ce joueur ne peut pas être signalé ici.'],

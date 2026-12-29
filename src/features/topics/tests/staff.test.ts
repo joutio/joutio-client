@@ -8,9 +8,9 @@ describe('filtres du staff', () => {
   })
 
   it('se cumulent, chacun compté', () => {
-    const filter = { todo: true, official: true, state: 'all' } as const
-    expect(staffTopicQuery(filter)).toEqual({ todo: true, official: true })
-    expect(staffTopicFilterCount(filter)).toBe(3)
+    const filter = { todo: true, reported: true, official: true, state: 'all' } as const
+    expect(staffTopicQuery(filter)).toEqual({ todo: true, reported: true, official: true })
+    expect(staffTopicFilterCount(filter)).toBe(4)
   })
 
   it('séparent les brouillons des sujets fermés', () => {

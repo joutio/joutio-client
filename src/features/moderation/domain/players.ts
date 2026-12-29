@@ -120,7 +120,7 @@ export const suspensionReason = ({ reason }: Pick<UserSuspension, 'reason'>, t: 
   t(`onboarding.ended.reason.${reason}`)
 
 /** « Aujourd'hui », « Hier », « 27 déc. », avec l'année si ce n'est plus la même. */
-function reportDay(value: string, t: Translator, language: string, now: Date) {
+export function staffDay(value: string, t: Translator, language: string, now = new Date()) {
   const date = new Date(value)
   const midnight = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime()
   const days = Math.round((midnight(now) - midnight(date)) / 86_400_000)
@@ -150,7 +150,7 @@ export function playerReportCard(
       status === 'OPEN'
         ? undefined
         : t(status === 'RESOLVED' ? 'moderation.playerResolved' : 'moderation.playerDismissed'),
-    context: `${t(context === 'GAME' ? 'moderation.fromGame' : 'moderation.fromProfile')} · ${reportDay(createdAt, t, language, now)}`,
+    context: `${t(context === 'GAME' ? 'moderation.fromGame' : 'moderation.fromProfile')} · ${staffDay(createdAt, t, language, now)}`,
   }
 }
 

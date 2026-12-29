@@ -2,6 +2,7 @@ import { useAction } from '../../core/action/index.js'
 import {
   PREMIUM_DURATIONS,
   SUSPENSION_DURATIONS,
+  type DecideContentNoticeValues,
   type ClosePlayerReportsValues,
   type GrantPremiumValues,
   type SuspendPlayerValues,
@@ -59,4 +60,10 @@ export function useGrantPremium(userId: string) {
 export function useRevokePremium(userId: string) {
   const revocation = useAction('put', '/api/admin/users/{userId}/premium/revocation')
   return ({ note }: { note: string }) => revocation.mutateAsync({ path: { userId }, body: { note: note || null } })
+}
+
+/** Décider d'un contenu notifié : la décision garde une trace, elle ne retire rien elle-même. */
+export function useDecideContentNotice(id: string) {
+  const decision = useAction('post', '/api/admin/content-notices/{id}/decision')
+  return (body: DecideContentNoticeValues) => decision.mutateAsync({ path: { id }, body })
 }
