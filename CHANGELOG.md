@@ -1,3 +1,9 @@
+## [0.31.0](https://github.com/joutio/joutio-client/compare/v0.30.0...v0.31.0) (2026-12-29)
+
+### Features
+
+* **moderation:** grant and revoke Premium, show and filter staff accounts ([bac936b](https://github.com/joutio/joutio-client/commit/bac936bec55dc62e680de93add71df4274f96c7d))
+
 ## [0.30.0](https://github.com/joutio/joutio-client/compare/v0.29.0...v0.30.0) (2026-12-29)
 
 ### Features
