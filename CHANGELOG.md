@@ -1,3 +1,9 @@
+## [0.26.0](https://github.com/joutio/joutio-client/compare/v0.25.0...v0.26.0) (2026-12-29)
+
+### Features
+
+* **workshop:** close, reopen and mark a topic as official ([08a2c23](https://github.com/joutio/joutio-client/commit/08a2c236dceedbfa3285e257ce2b9d505658703c))
+
 ## [0.25.0](https://github.com/joutio/joutio-client/compare/v0.24.0...v0.25.0) (2026-12-29)
 
 ### Features
