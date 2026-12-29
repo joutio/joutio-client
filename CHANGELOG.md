@@ -1,3 +1,9 @@
+## [0.27.0](https://github.com/joutio/joutio-client/compare/v0.26.0...v0.27.0) (2026-12-29)
+
+### Features
+
+* **moderation:** reported questions of every topic ([1023322](https://github.com/joutio/joutio-client/commit/10233226695cf06fde0c65e939fd26087a5a8eba))
+
 ## [0.26.0](https://github.com/joutio/joutio-client/compare/v0.25.0...v0.26.0) (2026-12-29)
 
 ### Features
