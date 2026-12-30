@@ -86,7 +86,10 @@ export function useDuelScreen(gameId: string | null) {
   return { ...screen, data: screen.data && state && { ...screen.data, state } }
 }
 
-/** Le résultat d'une partie, relu à chaque part comptée de ce qu'elle a rapporté (`GAME_REWARD`). */
+/**
+ * Le résultat d'une partie, relu quand elle est comptée (`GAME_REWARD`) et quand l'adversaire y entre ou en sort (`GAMES`).
+ * Le lire n'y fait pas entrer (`useResultPresence`).
+ */
 export const useResultScreen = (gameId: string) =>
   useScreen(
     '/api/screens/games/{gameId}/result',

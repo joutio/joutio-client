@@ -3,7 +3,7 @@ import { act, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { useRealtime } from '../../../core/realtime/use-realtime.js'
 import { fakeHttp, fakeRealtime, renderWithJoutio } from '../../../testing/joutio.js'
-import { useRoomPresence } from '../presence.js'
+import { useResultPresence, useRoomPresence } from '../presence.js'
 import { useAcceptedChallenge, useDuelScreen, useMatchmakingScreen } from '../screens.js'
 
 // La lib compile sans DOM : seule la partie de `console` que le test observe.
@@ -83,6 +83,28 @@ describe('useRoomPresence', () => {
     full = false
     act(() => result.current.retry())
     await waitFor(() => expect(result.current.refusal).toBeNull())
+  })
+})
+
+describe('useResultPresence', () => {
+  it("entre à l'ouverture et à chaque reconnexion, sort en quittant l'écran", async () => {
+    const http = fakeHttp()
+    const fake = fakeRealtime()
+    const { unmount } = renderWithJoutio(
+      () => {
+        useRealtime()
+        return useResultPresence('g1')
+      },
+      { http, realtime: fake.realtime },
+    )
+    await waitFor(() => expect(http.put).toHaveBeenCalledTimes(1))
+    expect(http.put.mock.calls[0]?.[0]).toBe('/api/games/g1/result/presence')
+    act(fake.lose)
+    act(fake.reconnect)
+    await waitFor(() => expect(http.put).toHaveBeenCalledTimes(2))
+    expect(http.delete).not.toHaveBeenCalled()
+    unmount()
+    await waitFor(() => expect(http.delete).toHaveBeenCalledTimes(1))
   })
 })
 

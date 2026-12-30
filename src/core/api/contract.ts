@@ -577,6 +577,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/games/{gameId}/result/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["enterResult"];
+        post?: never;
+        delete: operations["leaveResult"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/games/{gameId}/ready": {
         parameters: {
             query?: never;
@@ -3483,6 +3499,7 @@ export interface components {
             topic: components["schemas"]["TopicItem"];
             me: components["schemas"]["DuelPlayerCard"];
             opponent: components["schemas"]["DuelPlayerCard"] | null;
+            opponentPresent: boolean;
             /** @enum {string|null} */
             botDifficulty: "EASY" | "NORMAL" | "HARD" | null;
             /** Format: int32 */
@@ -5242,6 +5259,46 @@ export interface operations {
                 "application/json": components["schemas"]["AnswerQuestionRequest"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    enterResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    leaveResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {
