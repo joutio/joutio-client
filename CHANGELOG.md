@@ -1,3 +1,9 @@
+## [0.37.0](https://github.com/joutio/joutio-client/compare/v0.36.0...v0.37.0) (2026-12-30)
+
+### Features
+
+* manage stored media, storage usage and title search ([d4e9383](https://github.com/joutio/joutio-client/commit/d4e9383eff88a121f9a11ae0dfee3109fc8505a6))
+
 ## [0.36.0](https://github.com/joutio/joutio-client/compare/v0.35.0...v0.36.0) (2026-12-29)
 
 ### Features
