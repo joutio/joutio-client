@@ -25,7 +25,6 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'bff:account:invalidDeletionCode': ['Code refusé', 'Ce code est faux, expiré ou déjà utilisé.'],
   'bff:media:fileMissing': ['Image manquante', 'Le fichier est vide ou absent. Choisis une autre image.'],
   'bff:media:invalidImage': ['Image illisible', 'Cette image ne peut pas être lue. Choisis-en une autre.'],
-  'bff:media:notFound': ['Image introuvable', 'Cette image n’existe plus.'],
   'bff:media:objectNotFound': ['Image introuvable', 'Cette image n’existe plus.'],
   'bff:media:quotaExceeded': ['Limite d’images atteinte', 'Tu as atteint le nombre d’images que tu peux envoyer.'],
   'bff:media:referenced': ['Image affichée', 'Cette image est encore affichée.'],

@@ -22,7 +22,6 @@ export const problemsInEnglish: Record<PlayerProblem, readonly [title: string, t
   'bff:account:invalidDeletionCode': ['Code refused', 'This code is wrong, expired or already used.'],
   'bff:media:fileMissing': ['Missing image', 'The file is empty or missing. Pick another image.'],
   'bff:media:invalidImage': ['Unreadable image', 'This image cannot be read. Pick another one.'],
-  'bff:media:notFound': ['Image not found', 'This image no longer exists.'],
   'bff:media:objectNotFound': ['Image not found', 'This image no longer exists.'],
   'bff:media:quotaExceeded': ['Image limit reached', 'You have reached the number of images you can upload.'],
   'bff:media:referenced': ['Image in use', 'This image is still displayed.'],

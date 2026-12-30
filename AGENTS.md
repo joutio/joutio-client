@@ -5,7 +5,6 @@
 seule fois et testés. Décisions : ADR [0001](../../design/specs/decisions/0001-client-domain.md) (domaine),
 [0002](../../design/specs/decisions/0002-client-i18n.md) (textes) ; côté serveur,
 [architecture](../../docs/serveur/architecture.md).
-`joutio-web-console` garde sa version publiée de la lib jusqu'à sa refonte.
 
 Lire : `../../AGENTS.md`, puis [`docs/frontend/architecture.md`](../../docs/frontend/architecture.md), le contrat du
 BFF ([`docs/api/`](../../docs/api/README.md)) et ses écrans ([`ecrans.md`](../../docs/api/ecrans.md)).

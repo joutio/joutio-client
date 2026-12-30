@@ -18,7 +18,6 @@ export const PLAYER_PROBLEMS = [
   'bff:account:invalidDeletionCode',
   'bff:media:fileMissing',
   'bff:media:invalidImage',
-  'bff:media:notFound',
   'bff:media:objectNotFound',
   'bff:media:quotaExceeded',
   'bff:media:referenced',

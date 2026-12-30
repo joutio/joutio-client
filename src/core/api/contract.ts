@@ -699,7 +699,7 @@ export interface paths {
         get?: never;
         put: operations["grantPremium"];
         post?: never;
-        delete: operations["revokePremium"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1649,86 +1649,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["users"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["dossier"];
-        put?: never;
-        post?: never;
-        delete: operations["delete_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/user-reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["reports_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/user-reports/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["stats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/topics": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["topics_2"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/screens/user-reports/{reportId}": {
         parameters: {
             query?: never;
@@ -1921,86 +1841,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/questions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["questions_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/questions/{questionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["dossier_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/question-reports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["reports_2"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/question-reports/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["stats_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/media/usage": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["usage"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/media/stats": {
         parameters: {
             query?: never;
@@ -2008,71 +1848,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["stats_2"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/media/orphans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["orphans"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/media/objects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["objects"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteObject"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/content-notices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/content-notices/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["summary"];
+        get: operations["stats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2091,7 +1867,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_2"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2155,7 +1931,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_3"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2187,7 +1963,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_4"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2225,7 +2001,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/media/assets/{mediaId}": {
+    "/api/admin/users/{userId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2235,7 +2011,23 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["deleteAsset"];
+        delete: operations["delete_4"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/media/objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteObject"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3779,6 +3571,12 @@ export interface components {
             /** Format: int64 */
             epochMillis: number;
         };
+        AdminProfileItem: {
+            player: components["schemas"]["PlayerCard"];
+            bio: string | null;
+            country: string | null;
+            bannerUrl: string | null;
+        };
         AdminUser: {
             /** Format: uuid */
             userId: string;
@@ -3798,44 +3596,30 @@ export interface components {
             /** Format: date-time */
             lastReportedAt: string | null;
         };
-        AdminUserRow: {
-            account: components["schemas"]["AdminUser"];
-            player: components["schemas"]["PlayerCard"] | null;
-        };
-        SearchResponseAdminUserRow: {
-            content: components["schemas"]["AdminUserRow"][];
-            /** Format: int32 */
-            pageNumber: number;
-            /** Format: int32 */
-            pageSize: number;
-            /** Format: int64 */
-            totalElements: number;
-            /** Format: int32 */
-            totalPages: number;
-            sorts: components["schemas"]["SortResponse"][];
-            first: boolean;
-            last: boolean;
-            empty: boolean;
-        };
-        AdminProfileItem: {
-            player: components["schemas"]["PlayerCard"];
-            bio: string | null;
-            country: string | null;
-            bannerUrl: string | null;
-        };
-        AdminUserDossier: {
-            account: components["schemas"]["AdminUser"];
-            currentSuspension: components["schemas"]["UserSuspension"] | null;
-            currentPremium: components["schemas"]["UserPremium"] | null;
-            premium: boolean;
-            profile: components["schemas"]["AdminProfileItem"] | null;
-            suspensions: components["schemas"]["UserSuspension"][];
-            premiums: components["schemas"]["UserPremium"][];
-            reports: components["schemas"]["AdminUserReportItem"][];
-        };
         AdminUserReportItem: {
             report: components["schemas"]["UserReport"];
             reporter: components["schemas"]["PlayerCard"] | null;
+        };
+        PlayerReasonCount: {
+            /** @enum {string} */
+            reason: "HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER";
+            /** Format: int64 */
+            count: number;
+        };
+        StaffPlayerScreen: {
+            account: components["schemas"]["AdminUser"];
+            currentSuspension: components["schemas"]["UserSuspension"] | null;
+            currentPremium: components["schemas"]["UserPremium"] | null;
+            profile: components["schemas"]["AdminProfileItem"] | null;
+            suspensions: components["schemas"]["UserSuspension"][];
+            premiums: components["schemas"]["UserPremium"][];
+            /** Format: int32 */
+            openReports: number;
+            /** Format: int32 */
+            closedReports: number;
+            openReasons: components["schemas"]["PlayerReasonCount"][];
+            latestReports: components["schemas"]["AdminUserReportItem"][];
+            actions: ("SUSPEND" | "REINSTATE" | "CLOSE_REPORTS" | "GRANT_PREMIUM" | "REVOKE_PREMIUM" | "DELETE")[];
         };
         UserPremium: {
             /** Format: uuid */
@@ -3900,49 +3684,6 @@ export interface components {
             reinstatementReason: "MANUAL" | "EXPIRED" | null;
             reinstatementNote: string | null;
         };
-        UserReportStats: {
-            /** Format: int64 */
-            openReports: number;
-            /** Format: int64 */
-            reportedUsers: number;
-            /** Format: int64 */
-            suspendedUsers: number;
-        };
-        StaffTopicOption: {
-            /** Format: uuid */
-            topicId: string;
-            names: {
-                fr?: string;
-                en?: string;
-            };
-            /** @enum {string} */
-            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
-            /** Format: int32 */
-            approvedQuestions: number;
-            official: boolean;
-            closed: boolean;
-        };
-        PlayerReasonCount: {
-            /** @enum {string} */
-            reason: "HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER";
-            /** Format: int64 */
-            count: number;
-        };
-        StaffPlayerScreen: {
-            account: components["schemas"]["AdminUser"];
-            currentSuspension: components["schemas"]["UserSuspension"] | null;
-            currentPremium: components["schemas"]["UserPremium"] | null;
-            profile: components["schemas"]["AdminProfileItem"] | null;
-            suspensions: components["schemas"]["UserSuspension"][];
-            premiums: components["schemas"]["UserPremium"][];
-            /** Format: int32 */
-            openReports: number;
-            /** Format: int32 */
-            closedReports: number;
-            openReasons: components["schemas"]["PlayerReasonCount"][];
-            latestReports: components["schemas"]["AdminUserReportItem"][];
-            actions: ("SUSPEND" | "REINSTATE" | "CLOSE_REPORTS" | "GRANT_PREMIUM" | "REVOKE_PREMIUM" | "DELETE")[];
-        };
         SearchResponseStaffTopicItem: {
             content: components["schemas"]["StaffTopicItem"][];
             /** Format: int32 */
@@ -3998,6 +3739,25 @@ export interface components {
             createdAt: string;
             /** @enum {string} */
             status: "OPEN" | "RESOLVED" | "DISMISSED";
+        };
+        AdminUserRow: {
+            account: components["schemas"]["AdminUser"];
+            player: components["schemas"]["PlayerCard"] | null;
+        };
+        SearchResponseAdminUserRow: {
+            content: components["schemas"]["AdminUserRow"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
         };
         SearchResponseAdminUserReportItem: {
             content: components["schemas"]["AdminUserReportItem"][];
@@ -4152,140 +3912,6 @@ export interface components {
             decidedAt: string | null;
             actions: "DECIDE"[];
         };
-        AdminQuestionRow: {
-            question: components["schemas"]["EditorQuestion"];
-            topicName: string | null;
-        };
-        EditorQuestion: {
-            /** Format: uuid */
-            questionId: string;
-            /** Format: uuid */
-            topicId: string;
-            contents: {
-                fr?: components["schemas"]["QuestionContent"];
-                en?: components["schemas"]["QuestionContent"];
-            };
-            /** @enum {string} */
-            correctAnswer: "A" | "B" | "C" | "D";
-            imageUrl: string | null;
-            /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
-            /** @enum {string|null} */
-            difficulty: "EASY" | "MEDIUM" | "HARD" | "EXPERT" | null;
-            suspended: boolean;
-            /** @enum {string|null} */
-            suspensionReason: "AUTO_REPORT_THRESHOLD" | "MANUAL" | null;
-            suspensionNote: string | null;
-            /** Format: date-time */
-            suspendedAt: string | null;
-            /** Format: date-time */
-            reinstatedAt: string | null;
-            archived: boolean;
-            archiveNote: string | null;
-            /** Format: date-time */
-            archivedAt: string | null;
-            /** Format: date-time */
-            restoredAt: string | null;
-            /** Format: int32 */
-            openReportCount: number;
-            /** Format: int32 */
-            totalReportCount: number;
-            /** Format: date-time */
-            lastReportedAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: uuid */
-            creatorId: string;
-            rejectionReason: string | null;
-        };
-        SearchResponseAdminQuestionRow: {
-            content: components["schemas"]["AdminQuestionRow"][];
-            /** Format: int32 */
-            pageNumber: number;
-            /** Format: int32 */
-            pageSize: number;
-            /** Format: int64 */
-            totalElements: number;
-            /** Format: int32 */
-            totalPages: number;
-            sorts: components["schemas"]["SortResponse"][];
-            first: boolean;
-            last: boolean;
-            empty: boolean;
-        };
-        AdminQuestionDossier: {
-            question: components["schemas"]["AdminQuestionRow"];
-            reports: components["schemas"]["AdminQuestionReportItem"][];
-        };
-        AdminQuestionReportItem: {
-            report: components["schemas"]["StaffQuestionReport"];
-            reporter: components["schemas"]["PlayerCard"] | null;
-        };
-        QuestionReportSnapshot: {
-            contents: {
-                fr?: components["schemas"]["QuestionContent"];
-                en?: components["schemas"]["QuestionContent"];
-            };
-            /** @enum {string} */
-            correctAnswer: "A" | "B" | "C" | "D";
-            imageUrl: string | null;
-        };
-        StaffQuestionReport: {
-            /** Format: uuid */
-            reporterId: string;
-            /** Format: uuid */
-            reviewedBy: string | null;
-            report: components["schemas"]["TeamQuestionReport"];
-        };
-        TeamQuestionReport: {
-            /** Format: uuid */
-            reportId: string;
-            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
-            comment: string | null;
-            /** @enum {string} */
-            language: "fr" | "en";
-            snapshot: components["schemas"]["QuestionReportSnapshot"];
-            /** @enum {string} */
-            status: "OPEN" | "RESOLVED" | "DISMISSED";
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            reviewedAt: string | null;
-            resolutionNote: string | null;
-        };
-        QuestionReportStats: {
-            /** Format: int64 */
-            openReports: number;
-            /** Format: int64 */
-            reportedQuestions: number;
-            /** Format: int64 */
-            suspendedQuestions: number;
-            /** Format: int64 */
-            archivedQuestions: number;
-        };
-        AdminMediaUsage: {
-            /** Format: uuid */
-            uploadedBy: string;
-            /** Format: int64 */
-            assetCount: number;
-            /** Format: int64 */
-            bytes: number;
-        };
-        AdminMediaUsagePage: {
-            content: components["schemas"]["AdminMediaUsage"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalElements: number;
-            /** Format: int32 */
-            totalPages: number;
-            first: boolean;
-            last: boolean;
-        };
         AdminMediaStats: {
             buckets: components["schemas"]["AdminMediaStatsBucketStats"][];
             assets: components["schemas"]["AdminMediaStatsAssetStats"];
@@ -4311,44 +3937,6 @@ export interface components {
             count: number;
             /** Format: int64 */
             bytes: number;
-        };
-        AdminMediaAsset: {
-            /** Format: uuid */
-            id: string;
-            objectKey: string;
-            url: string;
-            /** Format: uuid */
-            uploadedBy: string;
-            /** Format: int64 */
-            sizeBytes: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        AdminMediaObject: {
-            key: string;
-            origin: string;
-            url: string;
-            /** Format: int64 */
-            sizeBytes: number;
-            /** Format: date-time */
-            lastModified: string;
-            /** Format: int32 */
-            assetCount: number;
-            uploaders: string[];
-            /** Format: int64 */
-            referenceCount: number | null;
-        };
-        AdminMediaOrphans: {
-            objects: components["schemas"]["AdminMediaObject"][];
-            assets: components["schemas"]["AdminMediaAsset"][];
-        };
-        AdminMediaObjects: {
-            objects: components["schemas"]["AdminMediaObject"][];
-            nextCursor: string | null;
-        };
-        ContentNoticeSummary: {
-            /** Format: int64 */
-            received: number;
         };
         AdminMediaDeleteResult: {
             /** Format: int32 */
@@ -5673,26 +5261,6 @@ export interface operations {
                 "application/json": components["schemas"]["GrantPremiumRequest"];
             };
         };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    revokePremium: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {
@@ -7105,140 +6673,6 @@ export interface operations {
             };
         };
     };
-    users: {
-        parameters: {
-            query?: {
-                q?: string;
-                status?: "ACTIVE" | "SUSPENDED" | "DELETED";
-                reportedOnly?: boolean;
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponseAdminUserRow"];
-                };
-            };
-        };
-    };
-    dossier: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminUserDossier"];
-                };
-            };
-        };
-    };
-    delete_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    reports_1: {
-        parameters: {
-            query?: {
-                queue?: "OPEN" | "ALL";
-                suspendedOnly?: boolean;
-                sort?: "RECENT_REPORT" | "MOST_REPORTS";
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponseAdminUserRow"];
-                };
-            };
-        };
-    };
-    stats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserReportStats"];
-                };
-            };
-        };
-    };
-    topics_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StaffTopicOption"][];
-                };
-            };
-        };
-    };
     reportedStaffPlayer: {
         parameters: {
             query?: never;
@@ -7535,128 +6969,7 @@ export interface operations {
             };
         };
     };
-    questions_1: {
-        parameters: {
-            query?: {
-                q?: string;
-                topicId?: string;
-                status?: "PENDING" | "APPROVED" | "SUSPENDED" | "ARCHIVED" | "REJECTED";
-                difficulty?: "EASY" | "MEDIUM" | "HARD" | "EXPERT";
-                reportedOnly?: boolean;
-                sort?: "RECENT_UPDATED" | "RECENT_CREATED";
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponseAdminQuestionRow"];
-                };
-            };
-        };
-    };
-    dossier_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                questionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminQuestionDossier"];
-                };
-            };
-        };
-    };
-    reports_2: {
-        parameters: {
-            query?: {
-                queue?: "OPEN" | "ALL";
-                topicId?: string;
-                suspendedOnly?: boolean;
-                sort?: "RECENT_REPORT" | "MOST_REPORTS";
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponseAdminQuestionRow"];
-                };
-            };
-        };
-    };
-    stats_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuestionReportStats"];
-                };
-            };
-        };
-    };
-    usage: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminMediaUsagePage"];
-                };
-            };
-        };
-    };
-    stats_2: {
+    stats: {
         parameters: {
             query?: never;
             header?: never;
@@ -7676,119 +6989,7 @@ export interface operations {
             };
         };
     };
-    orphans: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminMediaOrphans"];
-                };
-            };
-        };
-    };
-    objects: {
-        parameters: {
-            query?: {
-                origin?: "UPLOAD" | "SEED";
-                q?: string;
-                cursor?: string;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminMediaObjects"];
-                };
-            };
-        };
-    };
-    deleteObject: {
-        parameters: {
-            query: {
-                key: string;
-                force?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminMediaDeleteResult"];
-                };
-            };
-        };
-    };
-    list: {
-        parameters: {
-            query?: {
-                status?: "RECEIVED" | "ACTIONED" | "REJECTED";
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContentNoticeEntry"][];
-                };
-            };
-        };
-    };
-    summary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContentNoticeSummary"];
-                };
-            };
-        };
-    };
-    delete_2: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -7869,7 +7070,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -7907,7 +7108,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -7967,13 +7168,34 @@ export interface operations {
             };
         };
     };
-    deleteAsset: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                mediaId: string;
+                userId: string;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteObject: {
+        parameters: {
+            query: {
+                key: string;
+                force?: boolean;
+            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
