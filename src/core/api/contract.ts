@@ -6816,6 +6816,7 @@ export interface operations {
     challenges: {
         parameters: {
             query?: {
+                sort?: "EXPIRY" | "RECENT";
                 page?: number;
                 size?: number;
             };

@@ -587,6 +587,8 @@ export const fr = {
   'challenges.received': 'Reçus',
   'challenges.receivedOne': '{count} défi reçu',
   'challenges.receivedMany': '{count} défis reçus',
+  'challenges.sortExpiry': 'Expirent bientôt',
+  'challenges.sortRecent': 'Plus récents',
   'challenges.sent': 'Envoyés',
   'challenges.rooms': 'Salons',
   'challenges.privateRooms': 'Salons privés',

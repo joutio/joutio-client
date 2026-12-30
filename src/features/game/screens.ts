@@ -4,16 +4,22 @@ import { useAction } from '../../core/action/use-action.js'
 import { duelStateKey, newestState } from '../../core/realtime/duel-state.js'
 import { useScreen } from '../../core/screen/use-screen.js'
 import { useScreenPages } from '../../core/screen/use-screen-pages.js'
+import type { ApiParams } from '../../core/api/types.js'
 import type { AcceptedChallengeItem, ChallengeItem, DuelState } from './types.js'
 
+export type ChallengeSort = NonNullable<NonNullable<ApiParams<'get', '/api/screens/challenges'>['query']>['sort']>
+
 /**
- * Défis ([écrans](docs/api/ecrans.md#défis--get-apiscreenschallengespagesize)) : reçus en pages, le reste dans la
- * première ; relu sur `CHALLENGES` et `ROOMS`.
+ * Défis ([écrans](docs/api/ecrans.md#défis--get-apiscreenschallengessortpagesize)) : reçus en pages, selon `sort`, le reste dans
+ * la première ; relu sur `CHALLENGES` et `ROOMS`.
  */
-export const useChallengesScreen = ({ enabled = true }: { enabled?: boolean } = {}) =>
+export const useChallengesScreen = ({
+  sort = 'EXPIRY',
+  enabled = true,
+}: { sort?: ChallengeSort; enabled?: boolean } = {}) =>
   useScreenPages(
     '/api/screens/challenges',
-    {},
+    { query: { sort } },
     { triggers: ['CHALLENGES', 'ROOMS'], enabled, pageOf: (screen) => screen.received },
   )
 

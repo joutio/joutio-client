@@ -588,6 +588,8 @@ export const en: Messages = {
   'challenges.received': 'Received',
   'challenges.receivedOne': '{count} challenge received',
   'challenges.receivedMany': '{count} challenges received',
+  'challenges.sortExpiry': 'Expiring soon',
+  'challenges.sortRecent': 'Most recent',
   'challenges.sent': 'Sent',
   'challenges.rooms': 'Rooms',
   'challenges.privateRooms': 'Private rooms',
