@@ -1,3 +1,9 @@
+## [0.42.0](https://github.com/joutio/joutio-client/compare/v0.41.0...v0.42.0) (2026-12-30)
+
+### Features
+
+* sort the received challenges by expiry or by date ([fac409c](https://github.com/joutio/joutio-client/commit/fac409c2868b4743c237557a56872612ec1e6fd4))
+
 ## [0.41.0](https://github.com/joutio/joutio-client/compare/v0.40.0...v0.41.0) (2026-12-30)
 
 ### Features
