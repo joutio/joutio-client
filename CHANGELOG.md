@@ -1,3 +1,9 @@
+## [0.38.0](https://github.com/joutio/joutio-client/compare/v0.37.0...v0.38.0) (2026-12-30)
+
+### Features
+
+* search the games, filter questions by image and delete a player account ([f4fb413](https://github.com/joutio/joutio-client/commit/f4fb41347ba85e299f63ca3c9a809cd40a2f0f5c))
+
 ## [0.37.0](https://github.com/joutio/joutio-client/compare/v0.36.0...v0.37.0) (2026-12-30)
 
 ### Features
