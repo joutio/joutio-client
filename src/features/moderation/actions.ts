@@ -75,6 +75,9 @@ export function useDecideContentNotice(id: string) {
   return (body: DecideContentNoticeValues) => decision.mutateAsync({ path: { id }, body })
 }
 
+/** Dire un bug traité : il quitte la file. */
+export const useCloseBugReport = () => useAction('post', '/api/admin/bug-reports/{id}/close')
+
 /** Purger tout de suite, avec les règles de la purge de chaque nuit. */
 export const usePurgeStaffMedia = () => useAction('post', '/api/admin/media/purge-orphans')
 

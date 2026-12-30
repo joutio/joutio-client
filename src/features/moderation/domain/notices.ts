@@ -1,11 +1,11 @@
 import type { MessageKey, Translator } from '../../../core/i18n/translate.js'
 import { NOTICE_DECISIONS, type NoticeDecision } from '../schema.js'
-import type { ContentNoticeSort } from '../screens.js'
+import type { ModerationQueueSort } from '../screens.js'
 import type { ContentNoticeItem, ContentNoticeScreen } from '../types.js'
 import { staffDay } from './players.js'
 
-/** Les tris, le premier par défaut. */
-export const CONTENT_NOTICE_SORTS: readonly { value: ContentNoticeSort; label: MessageKey }[] = [
+/** Les tris d'une file de signalements, contenus ou bugs, le premier par défaut. */
+export const MODERATION_QUEUE_SORTS: readonly { value: ModerationQueueSort; label: MessageKey }[] = [
   { value: 'RECENT', label: 'social.sortRecent' },
   { value: 'OLDEST', label: 'social.sortOldest' },
 ]

@@ -3,7 +3,7 @@ import { useScreen } from '../../core/screen/use-screen.js'
 import { useScreenPages } from '../../core/screen/use-screen-pages.js'
 
 export type TopicsFilters = NonNullable<ApiParams<'get', '/api/screens/topics'>['query']>
-/** Tri du catalogue (`POPULAR` par défaut côté serveur). */
+/** Tri du catalogue (`MOST_PLAYED` par défaut côté serveur). */
 export type TopicSort = NonNullable<TopicsFilters['sort']>
 /** Portée « Mes thèmes » (`ALL` par défaut côté serveur). */
 export type TopicScope = NonNullable<TopicsFilters['scope']>

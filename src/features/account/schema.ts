@@ -66,3 +66,17 @@ export const contentNoticeSchema = z.object({
     .min(CONTENT_NOTICE_MIN_DESCRIPTION, key('form.tooShort')),
   goodFaith: z.boolean().refine((value) => value, key('form.required')),
 })
+
+/** Description d'un bug : 10 à 2 000 caractères (`BugDescription` du serveur). */
+export const BUG_MIN_DESCRIPTION = 10
+export const MAX_BUG_DESCRIPTION = 2000
+
+/** Signaler un bug : ce qui ne va pas et, facultative, l'adresse d'une capture d'écran déjà envoyée. */
+export const bugReportSchema = z.object({
+  description: z
+    .string()
+    .trim()
+    .max(MAX_BUG_DESCRIPTION, key('form.tooLong'))
+    .min(BUG_MIN_DESCRIPTION, key('form.tooShort')),
+  screenshotUrl: z.string(),
+})

@@ -913,6 +913,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/bug-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submit_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/players/{playerId}/reports": {
         parameters: {
             query?: never;
@@ -1025,6 +1041,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bug-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["report_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/media/purge-orphans": {
         parameters: {
             query?: never;
@@ -1051,6 +1083,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/bug-reports/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["close_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1208,7 +1256,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["report_2"];
+        get: operations["report_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1841,6 +1889,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/screens/bug-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bugReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/screens/bug-reports/{bugId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bugReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/media/stats": {
         parameters: {
             query?: never;
@@ -2292,6 +2372,17 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        SubmitBugRequest: {
+            description: string;
+            /** Format: email */
+            email: string | null;
+            device: string | null;
+            website: string | null;
+        };
+        BugReportReceipt: {
+            /** Format: uuid */
+            id: string;
+        };
         ReportPlayerRequest: {
             reasons: ("HARASSMENT" | "HATE_SPEECH" | "INAPPROPRIATE_CONTENT" | "CHEATING" | "SPAM" | "OTHER")[];
             comment: string | null;
@@ -2332,6 +2423,15 @@ export interface components {
         ChallengeIssued: {
             /** Format: uuid */
             challengeId: string;
+        };
+        ReportBugRequest: {
+            description: string;
+            /** @enum {string} */
+            platform: "WEB" | "IOS" | "ANDROID" | "SITE";
+            appVersion: string | null;
+            clientVersion: string | null;
+            device: string | null;
+            screenshotUrl: string | null;
         };
         AdminMediaPurge: {
             /** Format: int32 */
@@ -2548,6 +2648,8 @@ export interface components {
             player: components["schemas"]["PlayerCard"];
             /** @enum {string} */
             presence: "ONLINE" | "IN_ROOM" | "IN_GAME" | "OFFLINE";
+            /** Format: date-time */
+            lastSeenAt: string | null;
         };
         TeamCandidatesScreen: {
             players: components["schemas"]["PlayerRowItem"][];
@@ -2940,6 +3042,7 @@ export interface components {
             language: "fr" | "en";
             autoTrainOnTimeout: boolean;
             disabledNotificationCategories: ("FOLLOW" | "ROOM" | "REMATCH" | "QUESTION" | "ACCOUNT")[];
+            serverVersion: string;
         };
         BlockedPlayersScreen: {
             players: components["schemas"]["SearchResponsePlayerRowItem"];
@@ -3785,6 +3888,8 @@ export interface components {
             players: number;
             /** Format: int64 */
             notices: number;
+            /** Format: int64 */
+            bugs: number;
         };
         SearchResponseStaffMediaUsage: {
             content: components["schemas"]["StaffMediaUsage"][];
@@ -3911,6 +4016,58 @@ export interface components {
             /** Format: date-time */
             decidedAt: string | null;
             actions: "DECIDE"[];
+        };
+        BugReportItem: {
+            /** Format: uuid */
+            bugId: string;
+            description: string;
+            /** @enum {string} */
+            platform: "WEB" | "IOS" | "ANDROID" | "SITE";
+            appVersion: string | null;
+            screenshot: boolean;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: date-time */
+            closedAt: string | null;
+        };
+        BugReportsScreen: {
+            /** Format: int64 */
+            waiting: number;
+            bugs: components["schemas"]["SearchResponseBugReportItem"];
+        };
+        SearchResponseBugReportItem: {
+            content: components["schemas"]["BugReportItem"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
+        };
+        BugReportScreen: {
+            /** Format: uuid */
+            bugId: string;
+            description: string;
+            screenshotUrl: string | null;
+            /** @enum {string} */
+            platform: "WEB" | "IOS" | "ANDROID" | "SITE";
+            appVersion: string | null;
+            clientVersion: string | null;
+            serverVersion: string;
+            device: string | null;
+            reporter: components["schemas"]["PlayerCard"] | null;
+            email: string | null;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: date-time */
+            closedAt: string | null;
+            actions: "CLOSE"[];
         };
         AdminMediaStats: {
             buckets: components["schemas"]["AdminMediaStatsBucketStats"][];
@@ -5616,6 +5773,30 @@ export interface operations {
             };
         };
     };
+    submit_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitBugRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BugReportReceipt"];
+                };
+            };
+        };
+    };
     report_1: {
         parameters: {
             query?: never;
@@ -5779,6 +5960,30 @@ export interface operations {
             };
         };
     };
+    report_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportBugRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BugReportReceipt"];
+                };
+            };
+        };
+    };
     purgeOrphans: {
         parameters: {
             query?: never;
@@ -5822,6 +6027,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContentNoticeEntry"];
                 };
+            };
+        };
+    };
+    close_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6040,7 +6265,7 @@ export interface operations {
             };
         };
     };
-    report_2: {
+    report_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -6170,7 +6395,7 @@ export interface operations {
             query?: {
                 tab?: "FOLLOWING" | "FOLLOWERS";
                 q?: string;
-                sort?: "RECENT" | "OLDEST";
+                sort?: "PRESENCE" | "RECENT" | "OLDEST";
                 page?: number;
                 size?: number;
             };
@@ -6965,6 +7190,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContentNoticeScreen"];
+                };
+            };
+        };
+    };
+    bugReports: {
+        parameters: {
+            query?: {
+                closed?: boolean;
+                sort?: "RECENT" | "OLDEST";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BugReportsScreen"];
+                };
+            };
+        };
+    };
+    bugReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bugId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BugReportScreen"];
                 };
             };
         };

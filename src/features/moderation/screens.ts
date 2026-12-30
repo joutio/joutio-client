@@ -37,7 +37,8 @@ export const useStaffPlayerReportsScreen = (userId: string, filters: StaffPlayer
   )
 
 export type ContentNoticesFilters = NonNullable<ApiParams<'get', '/api/admin/screens/content-notices'>['query']>
-export type ContentNoticeSort = NonNullable<ContentNoticesFilters['sort']>
+/** Le tri d'une file de signalements : contenus ou bugs. */
+export type ModerationQueueSort = NonNullable<ContentNoticesFilters['sort']>
 
 export type StaffMediaFilters = NonNullable<ApiParams<'get', '/api/admin/screens/media/objects'>['query']>
 
@@ -74,3 +75,17 @@ export const useContentNoticesScreen = (filters: ContentNoticesFilters) =>
 /** Un contenu notifié : ce qu'il vise, qui le notifie et la décision. */
 export const useContentNoticeScreen = (noticeId: string) =>
   useScreen('/api/admin/screens/content-notices/{noticeId}', { path: { noticeId } }, { triggers: ['MODERATION'] })
+
+export type BugReportsFilters = NonNullable<ApiParams<'get', '/api/admin/screens/bug-reports'>['query']>
+
+/** Les bugs signalés, à traiter ou traités, en pages. */
+export const useBugReportsScreen = (filters: BugReportsFilters) =>
+  useScreenPages(
+    '/api/admin/screens/bug-reports',
+    { query: filters },
+    { triggers: ['MODERATION'], pageOf: (screen) => screen.bugs },
+  )
+
+/** Un bug signalé : ce qui ne va pas, la capture, et de quoi le reproduire. */
+export const useBugReportScreen = (bugId: string) =>
+  useScreen('/api/admin/screens/bug-reports/{bugId}', { path: { bugId } }, { triggers: ['MODERATION'] })
