@@ -117,18 +117,22 @@ export const badgeFamiliesOf = (collection: BadgeCollection, t: Translator, lang
     ),
   )
 
+/** Ce qu'il faut faire pour atteindre un palier, en toutes lettres : « 7 jours de jeu d'affilée. » */
+export function badgeCriterionOf(
+  { code, metric, target }: Pick<BadgeItem, 'code' | 'metric' | 'target'>,
+  t: Translator,
+  language: string,
+) {
+  const featRule = FEAT_RULES[code]
+  if (featRule) return t(featRule)
+  if (metric === 'ONE_SHOT') return ''
+  const sentence = target > 1 ? (`badges.criterionMany.${metric}` as const) : (`badges.criterionOne.${metric}` as const)
+  return t(sentence, { count: formatNumber(target, language) })
+}
+
 /** Les textes de l'écran de déblocage d'un badge (`resultat.md` § 3) : nom, famille, critère atteint et palier suivant. */
 export function badgeUnlockTextOf(badge: BadgeItem, t: Translator, language: string) {
-  const { metric, target, next } = badge
-
-  const criterion = () => {
-    const featRule = FEAT_RULES[badge.code]
-    if (featRule) return t(featRule)
-    if (metric === 'ONE_SHOT') return ''
-    const sentence =
-      target > 1 ? (`badges.criterionMany.${metric}` as const) : (`badges.criterionOne.${metric}` as const)
-    return t(sentence, { count: formatNumber(target, language) })
-  }
+  const { metric, next } = badge
 
   const nextRule = () => {
     if (!next || metric === 'ONE_SHOT') return undefined
@@ -141,7 +145,7 @@ export function badgeUnlockTextOf(badge: BadgeItem, t: Translator, language: str
   return {
     name: badgeNameOf(badge, t),
     family: t(`badges.family.${badge.family}`),
-    text: criterion(),
+    text: badgeCriterionOf(badge, t, language),
     next: next?.tier,
     nextRule: nextRule(),
   }

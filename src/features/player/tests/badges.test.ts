@@ -39,7 +39,11 @@ describe('badgeFamiliesOf', () => {
   })
 
   it('accorde l’unité d’un palier à un seul', () => {
-    const [ladder] = badgeFamiliesOf({ ...collection, badges: [{ ...victory, tiers: [{ tier: 'FER', target: 1, earnedAt: null }] }] }, t, 'fr')
+    const [ladder] = badgeFamiliesOf(
+      { ...collection, badges: [{ ...victory, tiers: [{ tier: 'FER', target: 1, earnedAt: null }] }] },
+      t,
+      'fr',
+    )
 
     expect(ladder?.rungs[0]?.rule).toBe('1 victoire')
   })
@@ -78,6 +82,7 @@ describe('badgeUnlockTextOf', () => {
         metric: 'HUMAN_DUELS',
         target: 1,
         next: { tier: 'BRONZE', target: 5 },
+        articles: [],
       },
       t,
       'fr',
@@ -97,6 +102,7 @@ describe('badgeUnlockTextOf', () => {
         metric: 'ONE_SHOT',
         target: 1,
         next: null,
+        articles: [],
       },
       t,
       'fr',

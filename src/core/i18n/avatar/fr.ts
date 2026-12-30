@@ -127,7 +127,6 @@ export const avatarFr = {
     premium: 'Premium',
     premiumRequired: 'Les styles Lorelei et Notionists sont réservés aux comptes Premium.',
     assiduityRequired: '7 jours',
-    micahRequired: "Micah se débloque après 7 jours d'activité consécutive. Lorelei et Notionists restent Premium.",
     random: 'Aléatoire',
     reset: 'Réinitialiser',
     saved: 'Avatar enregistré',

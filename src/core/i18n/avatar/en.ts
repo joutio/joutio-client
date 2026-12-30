@@ -128,7 +128,6 @@ export const avatarEn: AvatarLabels = {
     premium: 'Premium',
     premiumRequired: 'The Lorelei and Notionists styles are for Premium accounts.',
     assiduityRequired: '7 days',
-    micahRequired: 'Micah unlocks after 7 days of activity in a row. Lorelei and Notionists stay Premium.',
     random: 'Random',
     reset: 'Reset',
     saved: 'Avatar saved',

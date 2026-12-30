@@ -31,7 +31,11 @@ export type StreakWindow = NonNullable<ApiParams<'get', '/api/screens/profile/st
 export const useStreakScreen = (window: StreakWindow = {}) =>
   useScreen('/api/screens/profile/streak', { query: window }, { triggers: ['PROGRESSION'] })
 
-/** L'éditeur d'avatar : le casier et la carte Micah. */
+/** Le Coffre : les articles possédés, prêtés par Premium ou à débloquer. */
+export const useCollectionScreen = () =>
+  useScreen('/api/screens/profile/collection', {}, { triggers: ['LOCKER', 'PROGRESSION'] })
+
+/** L'éditeur d'avatar : le casier et les articles qui ouvrent un style. */
 export const useAvatarScreen = () => useScreen('/api/screens/avatar', {}, { triggers: ['LOCKER', 'PROGRESSION'] })
 
 export type HistoryFilters = NonNullable<ApiParams<'get', '/api/screens/history'>['query']>

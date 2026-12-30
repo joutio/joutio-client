@@ -17,7 +17,7 @@ export const problemsInEnglish: Record<PlayerProblem, readonly [title: string, t
   'auth:oauth2Error': ['Session over', 'Sign in again to continue.'],
   'authentification:unknownUser': ['Account not found', 'This account no longer exists.'],
   'authorization:accountSuspended': ['Account suspended', 'Your account is suspended.'],
-  'authorization:micahLocked': ['Style locked', 'This avatar style is unlocked with a reward or Premium.'],
+  'authorization:articleLocked': ['Not unlocked yet', 'This is unlocked with a reward or Premium.'],
   'authorization:premiumRequired': ['Premium only', 'This action needs a Premium account.'],
   'account:invalidDeletionCode': ['Code refused', 'This code is wrong, expired or already used.'],
   'media:fileMissing': ['Missing image', 'The file is empty or missing. Pick another image.'],

@@ -13,7 +13,7 @@ export const PLAYER_PROBLEMS = [
   'auth:oauth2Error',
   'authentification:unknownUser',
   'authorization:accountSuspended',
-  'authorization:micahLocked',
+  'authorization:articleLocked',
   'authorization:premiumRequired',
   'account:invalidDeletionCode',
   'bug:invalid',

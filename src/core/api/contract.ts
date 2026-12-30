@@ -1521,6 +1521,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/screens/profile/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["collection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/screens/players/{playerId}": {
         parameters: {
             query?: never;
@@ -3215,22 +3231,6 @@ export interface components {
             /** Format: int32 */
             games: number;
         };
-        MicahRewardItem: {
-            /** @enum {string} */
-            code: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST" | "WINNER" | "MASTER" | "SERIES" | "ASSIDUITY" | "PRECISION" | "SPEED" | "VISION" | "SOCIAL" | "CHALLENGES" | "EXPLORER" | "COLLECTOR";
-            /** @enum {string} */
-            type: "LADDER" | "FEAT";
-            /** @enum {string} */
-            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
-            /** Format: int32 */
-            target: number;
-            /** Format: int32 */
-            progress: number;
-            /** Format: date-time */
-            earnedAt: string | null;
-            unlocked: boolean;
-            worn: boolean;
-        };
         StreakScreen: {
             /** Format: int32 */
             currentStreak: number;
@@ -3243,7 +3243,6 @@ export interface components {
             /** Format: date */
             to: string;
             days: components["schemas"]["ActivityDay"][];
-            micah: components["schemas"]["MicahRewardItem"];
         };
         ProfileEditScreen: {
             pseudonym: string;
@@ -3251,6 +3250,42 @@ export interface components {
             country: string | null;
             bannerUrl: string | null;
             avatar: components["schemas"]["PlayerAvatar"] | null;
+        };
+        ArticleItem: {
+            /** @enum {string} */
+            code: "MICAH_AVATAR";
+            /** @enum {string} */
+            type: "AVATAR_STYLE";
+            /** @enum {string|null} */
+            avatarStyle: "BASE" | "MICAH" | "LORELEI" | "NOTIONISTS" | null;
+            acquisitions: components["schemas"]["ArticleItemAcquisition"][];
+            condition: components["schemas"]["ArticleItemCondition"] | null;
+            usable: boolean;
+        };
+        ArticleItemAcquisition: {
+            /** @enum {string} */
+            origin: "BADGE";
+            /** Format: date-time */
+            acquiredAt: string;
+        };
+        ArticleItemCondition: {
+            /** @enum {string} */
+            code: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST" | "WINNER" | "MASTER" | "SERIES" | "ASSIDUITY" | "PRECISION" | "SPEED" | "VISION" | "SOCIAL" | "CHALLENGES" | "EXPLORER" | "COLLECTOR";
+            /** @enum {string} */
+            type: "LADDER" | "FEAT";
+            /** @enum {string} */
+            family: "VOLUME" | "VICTORY" | "MASTERY" | "EXPLOIT" | "SERIES" | "ASSIDUITY" | "SOCIAL" | "CHALLENGES" | "VISION" | "PRECISION" | "SPEED" | "EXPLORATION" | "COLLECTION";
+            /** @enum {string} */
+            tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
+            /** @enum {string} */
+            metric: "HUMAN_DUELS" | "HUMAN_WINS" | "TOPIC_MASTERY" | "DISTINCT_TOPICS" | "WIN_STREAK" | "PERFECT_DUELS" | "FAST_ANSWERS" | "DAILY_STREAK" | "FOLLOWERS_GAINED" | "CHALLENGES_SENT" | "IMAGE_CORRECT" | "EARNED_BADGES" | "ONE_SHOT";
+            /** Format: int32 */
+            target: number;
+            /** Format: int32 */
+            progress: number;
+        };
+        CollectionScreen: {
+            articles: components["schemas"]["ArticleItem"][];
         };
         HeadToHead: {
             /** Format: int32 */
@@ -3480,6 +3515,7 @@ export interface components {
             /** Format: int32 */
             target: number;
             next: components["schemas"]["NextBadgeItem"] | null;
+            articles: "MICAH_AVATAR"[];
         };
         NextBadgeItem: {
             /** @enum {string} */
@@ -3656,7 +3692,7 @@ export interface components {
         };
         AvatarScreen: {
             locker: components["schemas"]["PlayerLocker"];
-            micah: components["schemas"]["MicahRewardItem"];
+            articles: components["schemas"]["ArticleItem"][];
         };
         EquippedTitle: {
             /** Format: uuid */
@@ -3674,7 +3710,6 @@ export interface components {
             playerId: string;
             avatar: components["schemas"]["PlayerAvatar"] | null;
             title: components["schemas"]["EquippedTitle"] | null;
-            rewarded: ("BASE" | "MICAH" | "LORELEI" | "NOTIONISTS")[];
             premium: boolean;
             styles: components["schemas"]["LockerStylesStyleAccess"][];
             /** Format: int64 */
@@ -6682,6 +6717,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileEditScreen"];
+                };
+            };
+        };
+    };
+    collection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionScreen"];
                 };
             };
         };

@@ -20,7 +20,7 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'auth:oauth2Error': ['Session terminée', 'Reconnecte-toi pour continuer.'],
   'authentification:unknownUser': ['Compte introuvable', 'Ce compte n’existe plus.'],
   'authorization:accountSuspended': ['Compte suspendu', 'Ton compte est suspendu.'],
-  'authorization:micahLocked': ['Style verrouillé', 'Ce style d’avatar se débloque avec une récompense ou Premium.'],
+  'authorization:articleLocked': ['Pas encore débloqué', 'Cela se débloque avec une récompense ou Premium.'],
   'authorization:premiumRequired': ['Réservé à Premium', 'Cette action demande un compte Premium.'],
   'account:invalidDeletionCode': ['Code refusé', 'Ce code est faux, expiré ou déjà utilisé.'],
   'media:fileMissing': ['Image manquante', 'Le fichier est vide ou absent. Choisis une autre image.'],
