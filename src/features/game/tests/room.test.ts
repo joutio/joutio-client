@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { opponentPlaceOf, reminderState, roomFailureKind, waitingDetail } from '../domain/room.js'
+import { opponentPlaceOf, reminderState, roomFailureKind } from '../domain/room.js'
 import type { RoomPlace, RoomScreen, RoomState } from '../types.js'
 
 const NOW = Date.parse('2026-11-24T10:00:00Z')
@@ -52,20 +52,5 @@ describe('salon', () => {
     expect(roomFailureKind('TOPIC_NOT_AVAILABLE_IN_LANGUAGE')).toBe('language')
     expect(roomFailureKind('TOPIC_UNAVAILABLE')).toBe('topic')
     expect(roomFailureKind(null)).toBe('unknown')
-  })
-})
-
-describe("précision d'attente du salon", () => {
-  const t = (key: string, values?: Record<string, string | number>) => (values ? `${key}:${values.name}` : key)
-  const state = (places: RoomPlace[]) => room('CHALLENGE', places).state
-
-  it("dit que les deux sont là, ou que le joueur se connecte face à l'adversaire déjà là", () => {
-    expect(waitingDetail(state([place('me', true), place('ada', true)]), 'me', 'Ada', t)).toBe('room.bothHere')
-    expect(waitingDetail(state([place('me', false), place('ada', true)]), 'me', 'Ada', t)).toBe('room.connecting')
-  })
-
-  it("nomme l'adversaire attendu, sinon attend un adversaire", () => {
-    expect(waitingDetail(state([place('me', true), place('ada', false)]), 'me', 'Ada', t)).toBe('room.waitingFor:Ada')
-    expect(waitingDetail(state([place('me', true)]), 'me', null, t)).toBe('room.waitingOpponent')
   })
 })

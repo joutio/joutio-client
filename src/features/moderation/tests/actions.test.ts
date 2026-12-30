@@ -6,6 +6,7 @@ import {
   useDecideContentNotice,
   useDeleteStaffMedia,
   useGrantPremium,
+  usePurgeStaffMedia,
   useReinstatePlayer,
   useRevokePremium,
   useSuspendPlayer,
@@ -104,6 +105,16 @@ it("décide d'un contenu notifié", async () => {
   expect(post.mock.calls).toMatchObject([
     ['/api/admin/content-notices/n1/decision', { body: { decision: 'REJECTED', reason: 'Rien' } }],
   ])
+})
+
+describe('purge des images', () => {
+  it('purge, et rend ce qui a été supprimé', async () => {
+    const purged = { deletedObjects: 2, deletedAssets: 3, skippedReferenced: 0 }
+    const post = vi.fn(() => Promise.resolve(purged))
+    const { result } = renderWithJoutio(() => usePurgeStaffMedia(), { http: fakeHttp({ post }) })
+    await expect(result.current.mutateAsync()).resolves.toEqual(purged)
+    expect(post).toHaveBeenCalledExactlyOnceWith('/api/admin/media/purge-orphans', expect.anything())
+  })
 })
 
 describe('suppression d’une image', () => {

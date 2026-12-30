@@ -1,5 +1,5 @@
 /**
- * Règles du pseudonyme (2026-11-12), miroir de `Pseudonym` (joutio-player) : 3 à 20 caractères, lettres ASCII,
+ * Règles du pseudonyme (2026-11-12), miroir de `Pseudonym` (module `player` du serveur) : 3 à 20 caractères, lettres ASCII,
  * chiffres ou tiret bas, commençant par une lettre ; unique sans tenir compte de la casse. Le serveur reste
  * autoritaire (`GET /api/pseudonyms/{pseudonym}/availability`, `urn:joutio:profile:pseudonymInvalid|pseudonymTaken`).
  * Les pseudonymes antérieurs aux règles sont conservés tels quels jusqu'à leur prochain changement.

@@ -53,6 +53,16 @@ export const useStaffMediaScreen = (filters: StaffMediaFilters) =>
 export const useStaffMediaObjectScreen = (key: string) =>
   useScreen('/api/admin/screens/media/object', { query: { key } }, { triggers: ['MODERATION'] })
 
+/**
+ * Les volumes du stockage, et ce que la purge effacerait (`staffMediaPurgeable`). Lus à part de l'entrée de Modération, que la
+ * barre et le Profil lisent aussi : le serveur parcourt tout le stockage.
+ */
+export const useStaffMediaStats = () => useScreen('/api/admin/media/stats', {}, { triggers: ['MODERATION'] })
+
+/** Ce que les envois de chaque joueur occupent, du plus gros au plus petit, en pages. */
+export const useStaffMediaUsageScreen = () =>
+  useScreenPages('/api/admin/screens/media/usage', {}, { triggers: ['MODERATION'], pageOf: (screen) => screen })
+
 /** Les contenus notifiés comme illicites, à traiter ou décidés, en pages ; `topicId` : ceux d'un seul sujet. */
 export const useContentNoticesScreen = (filters: ContentNoticesFilters) =>
   useScreenPages(

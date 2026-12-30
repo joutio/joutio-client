@@ -1,5 +1,5 @@
 /**
- * Date de naissance (`joutio-identity`, `BirthDateRules`) : privée, Joutio est réservé aux 15 ans et plus. Dates au
+ * Date de naissance (module `identity` du serveur) : privée, Joutio est réservé aux 15 ans et plus. Dates au
  * format ISO `AAAA-MM-JJ` ; le jour de référence est un paramètre (pas d'horloge implicite). Le serveur reste
  * autoritaire (`PUT /api/me/account/birth-date`).
  */

@@ -1,4 +1,3 @@
-import type { Translator } from '../../../core/i18n/translate.js'
 import type { RoomPlace, RoomScreen, RoomState } from '../types.js'
 
 /** La place du joueur dans le salon, `null` tant qu'il n'y est pas entré. */
@@ -12,17 +11,6 @@ export const opponentPlaceOf = (state: RoomState, playerId: string): RoomPlace |
 /** Le joueur a ouvert le salon (il peut le fermer). */
 export const isInitiator = (state: RoomState, playerId: string): boolean =>
   placeOf(state, playerId)?.role === 'INITIATOR'
-
-/**
- * Précision sous l'étape « Les joueurs arrivent » : les deux joueurs là, le joueur qui se connecte face à un adversaire
- * déjà là, l'adversaire nommé attendu, ou un adversaire à venir (salon partagé). `opponentName` : son nom affiché.
- */
-export function waitingDetail(state: RoomState, playerId: string, opponentName: string | null, t: Translator): string {
-  const mine = placeOf(state, playerId)
-  const opponent = opponentPlaceOf(state, playerId)
-  if (opponent?.present) return mine?.present ? t('room.bothHere') : t('room.connecting')
-  return opponent && opponentName ? t('room.waitingFor', { name: opponentName }) : t('room.waitingOpponent')
-}
 
 /** Pourquoi la préparation a échoué, pour le texte de l'écran ; `unknown` : le texte générique. */
 export type RoomFailureKind = 'language' | 'topic' | 'unknown'

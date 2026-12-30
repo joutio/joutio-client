@@ -1841,6 +1841,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/screens/media/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffMediaUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/screens/media/objects": {
         parameters: {
             query?: never;
@@ -4010,6 +4026,30 @@ export interface components {
             /** Format: int64 */
             notices: number;
         };
+        SearchResponseStaffMediaUsage: {
+            content: components["schemas"]["StaffMediaUsage"][];
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+            sorts: components["schemas"]["SortResponse"][];
+            first: boolean;
+            last: boolean;
+            empty: boolean;
+        };
+        StaffMediaUsage: {
+            /** Format: uuid */
+            playerId: string;
+            player: components["schemas"]["PlayerCard"] | null;
+            /** Format: int64 */
+            images: number;
+            /** Format: int64 */
+            bytes: number;
+        };
         SearchResponseStaffMediaItem: {
             content: components["schemas"]["StaffMediaItem"][];
             /** Format: int32 */
@@ -4034,9 +4074,15 @@ export interface components {
             sizeBytes: number;
             /** Format: date-time */
             lastModified: string;
-            /** Format: int64 */
-            shown: number;
+            places: components["schemas"]["StaffMediaPlace"][];
+            traces: ("GAME" | "REPORT")[];
             uploaders: components["schemas"]["StaffMediaUploader"][];
+        };
+        StaffMediaPlace: {
+            /** @enum {string} */
+            use: "PROFILE_BANNER" | "TOPIC_BANNER" | "PICTOGRAM" | "QUESTION";
+            player: components["schemas"]["PlayerCard"] | null;
+            topic: components["schemas"]["TopicItem"] | null;
         };
         StaffMediaScreen: {
             media: components["schemas"]["SearchResponseStaffMediaItem"];
@@ -6527,6 +6573,7 @@ export interface operations {
     titles_1: {
         parameters: {
             query?: {
+                q?: string;
                 tier?: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
                 sort?: "RECENT" | "OLDEST";
                 page?: number;
@@ -7344,14 +7391,37 @@ export interface operations {
             };
         };
     };
+    staffMediaUsage: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponseStaffMediaUsage"];
+                };
+            };
+        };
+    };
     staffMedia: {
         parameters: {
             query?: {
                 q?: string;
                 origin?: "UPLOAD" | "SEED";
-                usage?: "SHOWN" | "UNUSED";
-                deletedUploader?: boolean;
-                sort?: "RECENT" | "OLDEST" | "HEAVIEST" | "LIGHTEST";
+                uses?: ("PROFILE_BANNER" | "TOPIC_BANNER" | "PICTOGRAM" | "QUESTION")[];
+                unused?: boolean;
+                sort?: "RECENT" | "OLDEST" | "HEAVIEST";
                 page?: number;
                 size?: number;
             };

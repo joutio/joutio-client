@@ -49,7 +49,7 @@ export const useHistoryScreen = (filters: HistoryFilters) =>
 
 export type TitlesFilters = NonNullable<ApiParams<'get', '/api/screens/titles'>['query']>
 
-/** Tous les titres débloqués, en pages. */
+/** Tous les titres débloqués, en pages ; `q` cherche dans le titre et le nom du sujet. */
 export const useTitlesScreen = (filters: TitlesFilters) =>
   useScreenPages(
     '/api/screens/titles',

@@ -69,6 +69,9 @@ export function useDecideContentNotice(id: string) {
   return (body: DecideContentNoticeValues) => decision.mutateAsync({ path: { id }, body })
 }
 
+/** Purger tout de suite, avec les règles de la purge de chaque nuit. */
+export const usePurgeStaffMedia = () => useAction('post', '/api/admin/media/purge-orphans')
+
 /**
  * Supprimer une image stockée. Encore affichée, le serveur la refuse : la promesse le dit (`referenced`) pour demander un
  * second accord, et l'appel avec `force` l'efface quand même.

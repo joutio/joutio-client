@@ -4,7 +4,7 @@ import { MAX_REPORT_COMMENT } from '../workshop/domain/limits.js'
 import type { MessageKey } from '../../core/i18n/translate.js'
 import { pseudonymIssue, type PseudonymIssue } from './domain/pseudonym.js'
 
-/** Bio du profil, miroir de `PlayerBio` (joutio-player). */
+/** Bio du profil, bornée comme par le module `player` du serveur. */
 export const MAX_BIO = 300
 
 export const PSEUDONYM_ISSUE_KEYS: Record<PseudonymIssue, MessageKey> = {

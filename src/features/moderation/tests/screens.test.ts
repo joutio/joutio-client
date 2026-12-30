@@ -11,6 +11,8 @@ import {
   useModerationQuestionScreen,
   useStaffMediaObjectScreen,
   useStaffMediaScreen,
+  useStaffMediaStats,
+  useStaffMediaUsageScreen,
   useStaffPlayerReportsScreen,
   useStaffPlayerScreen,
 } from '../screens.js'
@@ -43,15 +45,22 @@ it.each([
   ],
   [
     'les médias',
-    () => useStaffMediaScreen({ usage: 'UNUSED' }),
+    () => useStaffMediaScreen({ unused: true }),
     '/api/admin/screens/media/objects',
-    { query: { usage: 'UNUSED', page: 0 } },
+    { query: { unused: true, page: 0 } },
   ],
   [
     'une image',
     () => useStaffMediaObjectScreen('a.png'),
     '/api/admin/screens/media/object',
     { query: { key: 'a.png' } },
+  ],
+  ['les volumes du stockage', () => useStaffMediaStats(), '/api/admin/media/stats', {}],
+  [
+    'le stockage par joueur',
+    () => useStaffMediaUsageScreen(),
+    '/api/admin/screens/media/usage',
+    { query: { page: 0 } },
   ],
   ['un contenu notifié', () => useContentNoticeScreen('n1'), '/api/admin/screens/content-notices/n1', {}],
   ["le dossier d'une question", () => useModerationQuestionScreen('q1'), '/api/admin/screens/questions/q1', {}],

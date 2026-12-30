@@ -23,7 +23,7 @@ export const ANSWER_REVEAL_STAGGER_MS = 120
 export const ANSWER_ENTER_MS = 500
 
 /**
- * Apparition des 4 réponses après la révélation (`GameRules.ANSWERS_APPEAR_MS` de joutio-game, à garder égales) :
+ * Apparition des 4 réponses après la révélation (module `game` du serveur, à garder égales) :
  * les cartes se cliquent dès leur entrée, le chrono de `ROUND_SECONDS` ne part qu'à la fin. Le serveur fixe donc
  * `answerDeadlineAt = revealedAt + ANSWERS_APPEAR_MS + ROUND_SECONDS`.
  */
