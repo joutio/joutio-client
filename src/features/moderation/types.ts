@@ -1,6 +1,7 @@
 import type { Schema } from '../../core/api/types.js'
 
 /** Modération, pour le staff ([administration](docs/api/admin.md#écrans-des-apps)). */
+export type ModerationHomeScreen = Schema<'ModerationHomeScreen'>
 export type StaffQuestionScreen = Schema<'StaffQuestionScreen'>
 export type StaffReportItem = Schema<'StaffReportItem'>
 export type AdminUserRow = Schema<'AdminUserRow'>
