@@ -1,3 +1,9 @@
+## [0.43.0](https://github.com/joutio/joutio-client/compare/v0.42.0...v0.43.0) (2026-12-30)
+
+### Features
+
+* **game:** enter and leave the result of a duel ([5800056](https://github.com/joutio/joutio-client/commit/58000566cb83aee66c9efc144cea506bd8ab7772))
+
 ## [0.42.0](https://github.com/joutio/joutio-client/compare/v0.41.0...v0.42.0) (2026-12-30)
 
 ### Features
