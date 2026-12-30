@@ -1,6 +1,6 @@
 /**
- * Refus que le serveur (`services/joutio-app`, `urn:joutio:*`) peut renvoyer. La liste est tenue ici parce que la CI de
- * la lib n'a pas les sources du serveur : `tests/problems.test.ts` la compare à ces sources quand elles sont là
+ * Refus que le serveur (`services/joutio-server`, `urn:joutio:*`) peut renvoyer. La liste est tenue ici parce que la CI de
+ * la lib n'a pas les sources du serveur : `scripts/server-problems.test.mjs` la compare à ces sources quand elles sont là
  * (workspace). Un refus destiné aux joueurs exige son texte dans les deux langues (le typage l'impose).
  */
 export const PLAYER_PROBLEMS = [
@@ -15,22 +15,22 @@ export const PLAYER_PROBLEMS = [
   'authorization:accountSuspended',
   'authorization:micahLocked',
   'authorization:premiumRequired',
-  'bff:account:invalidDeletionCode',
-  'bff:media:fileMissing',
-  'bff:media:invalidImage',
-  'bff:media:objectNotFound',
-  'bff:media:quotaExceeded',
-  'bff:media:referenced',
-  'bff:media:rightsNotDeclared',
-  'bff:media:storageUnavailable',
-  'bff:media:tooLarge',
-  'bff:media:unknownUrl',
-  'bff:media:unsupportedFormat',
-  'bff:notice:invalid',
-  'bff:notice:notFound',
-  'bff:profile:invalidActivityRange',
-  'bff:request:invalidParameter',
-  'bff:user:reportNotAllowed',
+  'account:invalidDeletionCode',
+  'media:fileMissing',
+  'media:invalidImage',
+  'media:objectNotFound',
+  'media:quotaExceeded',
+  'media:referenced',
+  'media:rightsNotDeclared',
+  'media:storageUnavailable',
+  'media:tooLarge',
+  'media:unknownUrl',
+  'media:unsupportedFormat',
+  'notice:invalid',
+  'notice:notFound',
+  'profile:invalidActivityRange',
+  'request:invalidParameter',
+  'user:reportNotAllowed',
   'challenge:alreadyPending',
   'challenge:invalidRematch',
   'challenge:notAllowed',
@@ -117,7 +117,7 @@ export const PLAYER_PROBLEMS = [
   'topic:unavailable',
   'user:invalidEmailFormat',
   'user:notFound',
-  'bff:user:protectedAccount',
+  'user:protectedAccount',
   'identity:accountAlreadySuspended',
   'identity:premiumAlreadyActive',
   'identity:ownAccountProtected',
@@ -133,9 +133,9 @@ export type PlayerProblem = (typeof PLAYER_PROBLEMS)[number]
 
 /** Refus de l'exploitation (médias, notices) : aucun joueur ne les reçoit dans les apps. */
 export const OPERATOR_PROBLEMS = [
-  'bff:media:invalidAdminRequest',
-  'bff:notice:goodFaithRequired',
-  'bff:notice:tooMany',
-  'bff:userReport:targetDeleted',
+  'media:invalidAdminRequest',
+  'notice:goodFaithRequired',
+  'notice:tooMany',
+  'userReport:targetDeleted',
   'notification:anonymousActor',
 ] as const

@@ -6,9 +6,11 @@ export interface Pushed {
   feed: Schema<'FeedSignal'>
   notifications: Schema<'NotificationItem'>
   games: Schema<'DuelState'>
+  /** Un joueur suivi vient d'arriver en ligne. */
+  presence: Schema<'PlayerRowItem'>
 }
 
-const QUEUES = ['feed', 'notifications', 'games'] as const
+const QUEUES = ['feed', 'notifications', 'games', 'presence'] as const
 
 /** `idle` : fermée ; `connecting` : première tentative ; `reconnecting` : perdue, elle se rétablit seule. */
 export type RealtimeStatus = 'idle' | 'connecting' | 'online' | 'reconnecting'
@@ -50,13 +52,22 @@ export function createRealtime({ url, accessToken, stomp }: RealtimeOptions) {
       client.connectHeaders = { Authorization: `Bearer ${await accessToken()}` }
     },
     onConnect: () => {
+      // En ligne une fois chaque file ouverte chez le courtier : la relecture qui suit ne laisse aucun changement dans l'intervalle.
+      let opening = QUEUES.length
       for (const queue of QUEUES) {
-        client.subscribe(`/user/queue/${queue}`, ({ body }) => {
-          const message = JSON.parse(body) as never
-          listeners.get(queue)?.forEach((listener) => listener(message))
+        client.watchForReceipt(queue, () => {
+          opening -= 1
+          if (opening === 0) change('online')
         })
+        client.subscribe(
+          `/user/queue/${queue}`,
+          ({ body }) => {
+            const message = JSON.parse(body) as never
+            listeners.get(queue)?.forEach((listener) => listener(message))
+          },
+          { receipt: queue },
+        )
       }
-      change('online')
     },
     onWebSocketClose: () => {
       if (client.active) change('reconnecting')

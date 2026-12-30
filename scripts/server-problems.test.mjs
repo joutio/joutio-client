@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import { OPERATOR_PROBLEMS, PLAYER_PROBLEMS } from '../src/core/errors/problems.ts'
 
-const SERVER = fileURLToPath(new URL('../../../services/joutio-app/src/main/java', import.meta.url))
+const SERVER = fileURLToPath(new URL('../../../services/joutio-server/src/main/java', import.meta.url))
 
 /** Les URN écrits dans les sources, dont les codes de salon composés (`refusal(statut, "code", …)`). */
 function serverProblems() {

@@ -49,7 +49,7 @@ export const CONTENT_NOTICE_CATEGORIES: readonly ContentNoticeCategory[] = [
   'OTHER_ILLEGAL',
 ]
 
-/** Description d'un signalement de contenu : 20 à 4 000 caractères (`SubmitContentNoticeRequest` du BFF). */
+/** Description d'un signalement de contenu : 20 à 4 000 caractères (`SubmitContentNoticeRequest` du serveur). */
 export const CONTENT_NOTICE_MIN_DESCRIPTION = 20
 export const MAX_NOTICE_DESCRIPTION = 4000
 

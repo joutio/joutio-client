@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, type UseMutationOptions, type UseMutationR
 import { holdPending } from './hold.js'
 
 /**
- * Une commande hors du contrat du BFF, que l'app exécute elle-même : la connexion par identity (code, Google,
+ * Une commande hors du contrat du serveur, que l'app exécute elle-même : la connexion par identity (code, Google,
  * Facebook, actions demandées avant tout jeton). Comme `useAction`, elle ne touche à aucune lecture du cache ; l'app y
  * lit seulement l'attente et l'erreur.
  *

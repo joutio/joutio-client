@@ -1,6 +1,6 @@
 /**
  * Liens universels de partage (`design/specs/screens/partage.md` § 2) : `go.joutio.com/{p|t|j}/{id}`.
- * Ouverts par l'app installée (Universal Links, App Links), sinon par la page du BFF qui redirige vers le store ou
+ * Ouverts par l'app installée (Universal Links, App Links), sinon par la page du serveur qui redirige vers le store ou
  * le web. Les anciens liens de salon (`joutio.com/join/{id}`, `joutio://join/{id}`) restent reconnus.
  */
 export const SHARE_ORIGIN = 'https://go.joutio.com'

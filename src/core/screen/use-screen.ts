@@ -30,7 +30,7 @@ export function useVisible(scope: ScreenOptions['scope'] = 'route'): boolean {
 }
 
 /**
- * Un écran assemblé par le BFF (`GET /api/screens/…`) : lu à son ouverture, au retour au premier plan, et sur un signal
+ * Un écran assemblé par le serveur (`GET /api/screens/…`) : lu à son ouverture, au retour au premier plan, et sur un signal
  * du fil qui le concerne tant qu'il est visible ; masqué, il ne se relit pas et se relira à son retour. Un changement de
  * paramètres garde l'écran précédent affiché pendant la lecture.
  */

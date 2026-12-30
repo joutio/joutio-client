@@ -1,8 +1,8 @@
-/** Contrats communs de la surface BFF (`docs/api/`), indépendants d'un domaine. */
+/** Contrats communs de la surface du serveur (`docs/api/`), indépendants d'un domaine. */
 
 export type Language = 'fr' | 'en'
 
-/** Erreur HTTP normalisée (ProblemDetail RFC 7807 du BFF). */
+/** Erreur HTTP normalisée (ProblemDetail RFC 7807 du serveur). */
 export interface ApiError {
   message: string
   statusCode?: number
@@ -22,7 +22,7 @@ export interface SortResponse {
   direction: 'ASC' | 'DESC'
 }
 
-/** Page d'une recherche du BFF (`SearchResponse` du SDK) ; `pageNumber` part de zéro. */
+/** Page d'une recherche du serveur (`SearchResponse` du SDK) ; `pageNumber` part de zéro. */
 export interface SearchResponse<T> {
   content: T[]
   pageNumber: number

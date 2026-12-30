@@ -510,6 +510,8 @@ export const fr = {
   'presence.online': 'En ligne',
   'presence.offline': 'Hors ligne',
   'presence.inGame': 'En partie',
+  'presence.inRoom': 'Dans un salon',
+  'presence.arrived': '{name} est en ligne',
   'presence.seen': 'Dernière présence {when}',
   'presence.minutes': 'il y a {count} min',
   'presence.hours': 'il y a {count} h',

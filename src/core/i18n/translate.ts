@@ -3,7 +3,7 @@ import { en } from './en.js'
 import { fr, type Messages } from './fr.js'
 
 /**
- * Textes des apps (web et mobile), en français et en anglais (`MeView.language`). Les textes français sont ceux du lab,
+ * Textes des apps (web et mobile), en français et en anglais (langue de l'écran de session). Les textes français sont ceux du lab,
  * mot pour mot. Pas de bibliothèque : dictionnaires typés (`fr` fait foi, `en` doit avoir les mêmes clés) et
  * interpolation `{nom}`. Les clés propres au mobile portent le préfixe `mobile.` ; le reste est commun (ADR 0002).
  */

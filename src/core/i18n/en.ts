@@ -511,6 +511,8 @@ export const en: Messages = {
   'presence.online': 'Online',
   'presence.offline': 'Offline',
   'presence.inGame': 'In a game',
+  'presence.inRoom': 'In a room',
+  'presence.arrived': '{name} is online',
   'presence.seen': 'Last seen {when}',
   'presence.minutes': '{count} min ago',
   'presence.hours': '{count} h ago',

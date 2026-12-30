@@ -15,7 +15,7 @@ type ActionMethod = 'post' | 'put' | 'delete'
 export type ActionOptions = Pick<UseMutationOptions, 'retry' | 'retryDelay' | 'scope'> & { immediate?: boolean }
 
 /**
- * Une action REST du BFF (`POST`/`PUT`/`DELETE`), sans changement optimiste : le bouton attend la réponse, puis
+ * Une action REST du serveur (`POST`/`PUT`/`DELETE`), sans changement optimiste : le bouton attend la réponse, puis
  * l'écran se relit sur le signal du fil que l'action provoque. Une création renvoie l'identifiant créé. L'attente dure au
  * moins `MIN_PENDING_MS` (`hold.ts`).
  */

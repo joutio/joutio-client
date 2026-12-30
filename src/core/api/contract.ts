@@ -1,4 +1,4 @@
-// Généré par `npm run contract` depuis l'OpenAPI de joutio-app (v0). Ne pas éditer.
+// Généré par `npm run contract` depuis l'OpenAPI de joutio-server (v0). Ne pas éditer.
 
 export interface paths {
     "/api/topics/{topicId}/titles/{language}": {
@@ -2547,7 +2547,7 @@ export interface components {
         PlayerRowItem: {
             player: components["schemas"]["PlayerCard"];
             /** @enum {string} */
-            presence: "ONLINE" | "IN_GAME" | "OFFLINE";
+            presence: "ONLINE" | "IN_ROOM" | "IN_GAME" | "OFFLINE";
         };
         TeamCandidatesScreen: {
             players: components["schemas"]["PlayerRowItem"][];
@@ -3152,7 +3152,7 @@ export interface components {
             country: string | null;
             bio: string | null;
             /** @enum {string} */
-            presence: "ONLINE" | "IN_GAME" | "OFFLINE";
+            presence: "ONLINE" | "IN_ROOM" | "IN_GAME" | "OFFLINE";
             /** Format: date-time */
             lastSeenAt: string | null;
             following: boolean;

@@ -88,7 +88,7 @@ export function useDeleteStaffMedia(key: string) {
     deletion.mutateAsync({ query: { key, force } }).then(
       () => 'deleted' as const,
       (error: unknown) => {
-        if (!force && problemOf(error) === 'bff:media:referenced') return 'referenced' as const
+        if (!force && problemOf(error) === 'media:referenced') return 'referenced' as const
         throw error
       },
     )

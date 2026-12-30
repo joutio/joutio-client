@@ -3,7 +3,7 @@ import type { ApiOptions, ApiPath, ApiResponse, HttpMethod } from './types.js'
 
 type QueryValue = string | number | boolean | readonly (string | number | boolean)[] | null | undefined
 
-/** Une liste s'écrit `a,b`, comme le BFF la lie. */
+/** Une liste s'écrit `a,b`, comme le serveur la lie. */
 function queryOf(query: Record<string, QueryValue> | undefined): HttpQuery | undefined {
   if (!query) return undefined
   return Object.fromEntries(

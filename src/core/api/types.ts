@@ -1,7 +1,7 @@
 import type { AbortSignalLike } from '../http.js'
 import type { components, paths } from './contract.js'
 
-/** Un record du contrat du BFF, par son nom de schéma (`Schema<'HomeScreen'>`). */
+/** Un record du contrat du serveur, par son nom de schéma (`Schema<'HomeScreen'>`). */
 export type Schema<N extends keyof components['schemas']> = components['schemas'][N]
 
 export type HttpMethod = 'get' | 'post' | 'put' | 'delete'

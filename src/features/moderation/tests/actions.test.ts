@@ -118,7 +118,7 @@ describe('purge des images', () => {
 })
 
 describe('suppression d’une image', () => {
-  const referenced = { type: 'urn:joutio:bff:media:referenced', status: 409 }
+  const referenced = { type: 'urn:joutio:media:referenced', status: 409 }
 
   it('dit qu’une image affichée demande un second accord, puis l’efface avec `force`', async () => {
     const remove = vi.fn((_path: string, options?: { query?: unknown }) =>

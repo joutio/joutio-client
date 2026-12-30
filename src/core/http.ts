@@ -12,7 +12,7 @@ export interface AbortSignalLike {
 }
 
 /**
- * Client HTTP du BFF, tel que les deux apps l'implémentent (`lib/api`) : chemin relatif à l'API, réponse JSON typée,
+ * Client HTTP du serveur, tel que les deux apps l'implémentent (`lib/api`) : chemin relatif à l'API, réponse JSON typée,
  * erreur RFC 7807 levée, session gérée par l'app. Les services de la lib ne connaissent que cette interface.
  */
 export interface HttpClient {
