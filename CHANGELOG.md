@@ -1,3 +1,9 @@
+## [0.40.0](https://github.com/joutio/joutio-client/compare/v0.39.0...v0.40.0) (2026-12-30)
+
+### Features
+
+* report a bug, show the last seen time and share the sorts and the country positions ([1c880d9](https://github.com/joutio/joutio-client/commit/1c880d9227bcb5eca48a6e9d1a6b7bc1acd5dfa3))
+
 ## [0.39.0](https://github.com/joutio/joutio-client/compare/v0.38.0...v0.39.0) (2026-12-30)
 
 ### Features
