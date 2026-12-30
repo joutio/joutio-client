@@ -38,6 +38,12 @@ export function useReinstatePlayer(userId: string) {
   return ({ note }: { note: string }) => reinstatement.mutateAsync({ path: { userId }, body: { note: note || null } })
 }
 
+/** Supprimer le compte d'un joueur, sans retour : jamais le sien ni celui d'un autre membre du staff (`actions` du dossier). */
+export function useDeletePlayer(userId: string) {
+  const deletion = useAction('delete', '/api/admin/users/{userId}')
+  return () => deletion.mutateAsync({ path: { userId } })
+}
+
 /** Clore un signalement (`report`), ou tous ceux qui attendent sur ce joueur. */
 export function useClosePlayerReports(userId: string, report?: { threadId: string; reportId: string }) {
   const closure = useReportsClosure()

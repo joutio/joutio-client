@@ -36,7 +36,7 @@ export const useAvatarScreen = () => useScreen('/api/screens/avatar', {}, { trig
 
 export type HistoryFilters = NonNullable<ApiParams<'get', '/api/screens/history'>['query']>
 
-/** Toutes les parties, filtrées, en pages. */
+/** Toutes les parties, filtrées, en pages ; `q` cherche dans le sujet joué et le pseudonyme de l'adversaire. */
 export const useHistoryScreen = (filters: HistoryFilters) =>
   useScreenPages(
     '/api/screens/history',
@@ -73,14 +73,14 @@ export const usePlayerScreen = (playerId: string) =>
 export type SocialTab = NonNullable<NonNullable<ApiParams<'get', '/api/screens/social'>['query']>['tab']>
 export type SocialSort = NonNullable<NonNullable<ApiParams<'get', '/api/screens/social'>['query']>['sort']>
 
-/** Social : un onglet de personnes, trié sur la date de l'abonnement, en pages. */
+/** Social : un onglet de personnes, trié sur la date de l'abonnement, en pages ; `q` : ce que contient leur pseudonyme. */
 export const useSocialScreen = (
   tab: SocialTab,
-  { sort = 'RECENT', enabled = true }: { sort?: SocialSort; enabled?: boolean } = {},
+  { q, sort = 'RECENT', enabled = true }: { q?: string; sort?: SocialSort; enabled?: boolean } = {},
 ) =>
   useScreenPages(
     '/api/screens/social',
-    { query: { tab, sort } },
+    { query: { tab, sort, ...(q && { q }) } },
     { triggers: ['FOLLOWS'], enabled, pageOf: (screen) => screen.players },
   )
 

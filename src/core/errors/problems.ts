@@ -121,6 +121,8 @@ export const PLAYER_PROBLEMS = [
   'bff:user:protectedAccount',
   'identity:accountAlreadySuspended',
   'identity:premiumAlreadyActive',
+  'identity:ownAccountProtected',
+  'identity:staffAccountProtected',
   'identity:systemAccountProtected',
   'moderation:noteEmpty',
   'moderation:noteTooLong',

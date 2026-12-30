@@ -149,6 +149,11 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'bff:user:protectedAccount': ['Compte protégé', 'Le compte de Joutio ne se modère pas.'],
   'identity:accountAlreadySuspended': ['Déjà suspendu', 'Ce joueur est déjà suspendu.'],
   'identity:premiumAlreadyActive': ['Déjà Premium', 'Ce joueur a déjà un droit Premium en cours.'],
+  'identity:ownAccountProtected': [
+    'Ton propre compte',
+    'Tu ne peux ni le suspendre ni le supprimer depuis la modération.',
+  ],
+  'identity:staffAccountProtected': ['Compte protégé', 'Un compte du staff ne se supprime pas depuis la modération.'],
   'identity:systemAccountProtected': ['Compte protégé', 'Le compte de Joutio ne se suspend pas.'],
   'moderation:noteEmpty': ['Note vide', 'Écris la note ou laisse le champ vide.'],
   'moderation:noteTooLong': ['Note trop longue', 'La note est limitée à 500 caractères.'],

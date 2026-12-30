@@ -134,6 +134,8 @@ export const problemsInEnglish: Record<PlayerProblem, readonly [title: string, t
   'bff:user:protectedAccount': ['Protected account', 'The Joutio account cannot be moderated.'],
   'identity:accountAlreadySuspended': ['Already suspended', 'This player is already suspended.'],
   'identity:premiumAlreadyActive': ['Already Premium', 'This player already has active Premium access.'],
+  'identity:ownAccountProtected': ['Your own account', 'You cannot suspend or delete it from moderation.'],
+  'identity:staffAccountProtected': ['Protected account', 'A staff account cannot be deleted from moderation.'],
   'identity:systemAccountProtected': ['Protected account', 'The Joutio account cannot be suspended.'],
   'moderation:noteEmpty': ['Empty note', 'Write the note or leave the field empty.'],
   'moderation:noteTooLong': ['Note too long', 'The note is limited to 500 characters.'],
