@@ -1,3 +1,9 @@
+## [0.41.0](https://github.com/joutio/joutio-client/compare/v0.40.0...v0.41.0) (2026-12-30)
+
+### Features
+
+* count everything that waits in moderation in one place ([f5623c2](https://github.com/joutio/joutio-client/commit/f5623c2b6c0afb8cd2fada568ea9d765803b7d44))
+
 ## [0.40.0](https://github.com/joutio/joutio-client/compare/v0.39.0...v0.40.0) (2026-12-30)
 
 ### Features
