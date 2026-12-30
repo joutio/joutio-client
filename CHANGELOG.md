@@ -1,3 +1,9 @@
+## [0.39.0](https://github.com/joutio/joutio-client/compare/v0.38.0...v0.39.0) (2026-12-30)
+
+### Features
+
+* announce the followed players who come online ([9e5bf75](https://github.com/joutio/joutio-client/commit/9e5bf752c377f29a0eac9179dc4c1b728fbb7e7a))
+
 ## [0.38.0](https://github.com/joutio/joutio-client/compare/v0.37.0...v0.38.0) (2026-12-30)
 
 ### Features
