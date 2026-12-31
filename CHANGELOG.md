@@ -1,3 +1,9 @@
+## [0.49.0](https://github.com/joutio/joutio-client/compare/v0.48.0...v0.49.0) (2026-12-31)
+
+### Features
+
+* **profile:** earn avatar traits and announce the earned cosmetics ([b77dc49](https://github.com/joutio/joutio-client/commit/b77dc499e0cd53c967369ecb49ff1a9aa4dc4537))
+
 ## [0.48.0](https://github.com/joutio/joutio-client/compare/v0.47.0...v0.48.0) (2026-12-31)
 
 ### Features
