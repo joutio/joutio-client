@@ -8,6 +8,15 @@ export const placeOf = (state: RoomState, playerId: string): RoomPlace | null =>
 export const opponentPlaceOf = (state: RoomState, playerId: string): RoomPlace | null =>
   state.places.find((place) => place.playerId !== playerId) ?? null
 
+/**
+ * L'heure annoncée de la partie (epoch ms), les deux joueurs là. `null` tant qu'il en manque un, et pour un salon de bot ou
+ * d'appariement : la partie y part aussitôt, sans temps pour annuler.
+ */
+export const roomStartOf = ({ origin, state }: Pick<RoomScreen, 'origin' | 'state'>): number | null =>
+  state.status !== 'WAITING_PLAYERS' || state.startsAt === null || origin === 'BOT' || origin === 'MATCHMAKING'
+    ? null
+    : Date.parse(state.startsAt)
+
 /** Pourquoi la préparation a échoué, pour le texte de l'écran ; `unknown` : le texte générique. */
 export type RoomFailureKind = 'language' | 'topic' | 'unknown'
 

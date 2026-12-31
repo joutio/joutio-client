@@ -3113,6 +3113,8 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             places: components["schemas"]["RoomStatePlace"][];
+            /** Format: date-time */
+            startsAt: string | null;
             /** Format: uuid */
             gameId: string | null;
             /** @enum {string|null} */

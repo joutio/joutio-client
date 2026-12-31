@@ -36,6 +36,12 @@ export const ANSWERS_APPEAR_MS = 3 * ANSWER_REVEAL_STAGGER_MS + ANSWER_ENTER_MS
 export const VS_DURATION_MS = 4150
 
 /**
+ * Temps laissé pour annuler une fois les deux joueurs dans le salon ; le serveur y ajoute celui de l'arrivée à l'écran
+ * (`RoomRules`).
+ */
+export const ROOM_START_MS = 3000
+
+/**
  * Le temps que le serveur laisse, depuis la création de la partie, pour que les deux joueurs se disent prêts ; au-delà
  * elle est annulée ([parties](docs/api/parties.md#duel)).
  */

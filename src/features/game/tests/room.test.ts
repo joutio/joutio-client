@@ -13,7 +13,7 @@ const place = (playerId: string, present: boolean, remindableAt: string | null =
 
 const room = (origin: RoomScreen['origin'], places: RoomPlace[], status: RoomState['status'] = 'WAITING_PLAYERS') => ({
   origin,
-  state: { status, expiresAt: '2026-11-25T10:00:00Z', places, gameId: null, failureReason: null, version: 1 },
+  state: { status, expiresAt: '2026-11-25T10:00:00Z', places, startsAt: null, gameId: null, failureReason: null, version: 1 },
 })
 
 describe('relance du salon', () => {

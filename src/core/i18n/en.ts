@@ -218,6 +218,8 @@ export const en: Messages = {
   'room.expiresIn': 'Expires in',
   'room.bothHere': 'Both players are here',
   'room.inRoom': 'In the room',
+  'room.leftRoom': 'Left the room',
+  'room.starting': 'The game is about to start',
   'room.connecting': 'Connecting…',
   'room.ready': 'Ready',
   'room.wizz': 'Nudge {name}',

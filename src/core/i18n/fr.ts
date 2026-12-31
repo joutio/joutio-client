@@ -218,6 +218,8 @@ export const fr = {
   'room.expiresIn': 'Expire dans',
   'room.bothHere': 'Les deux joueurs sont là',
   'room.inRoom': 'Dans le salon',
+  'room.leftRoom': 'A quitté le salon',
+  'room.starting': 'La partie va commencer',
   'room.connecting': 'Connexion…',
   'room.ready': 'Prêt',
   'room.wizz': 'Relancer {name}',
