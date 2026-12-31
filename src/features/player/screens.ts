@@ -14,7 +14,7 @@ export const useProfileScreen = () =>
     '/api/screens/profile',
     {},
     {
-      triggers: ['PROFILE', 'LOCKER', 'PROGRESSION', 'FOLLOWS', 'GAMES', 'GAME_REWARD'],
+      triggers: ['PROFILE', 'COLLECTION', 'PROGRESSION', 'FOLLOWS', 'GAMES', 'GAME_GAINS'],
     },
   )
 
@@ -33,10 +33,10 @@ export const useStreakScreen = (window: StreakWindow = {}) =>
 
 /** Le Coffre : les articles possédés, prêtés par Premium ou à débloquer. */
 export const useCollectionScreen = () =>
-  useScreen('/api/screens/profile/collection', {}, { triggers: ['LOCKER', 'PROGRESSION'] })
+  useScreen('/api/screens/profile/collection', {}, { triggers: ['COLLECTION', 'PROGRESSION'] })
 
-/** L'éditeur d'avatar : le casier et les articles qui ouvrent un style. */
-export const useAvatarScreen = () => useScreen('/api/screens/avatar', {}, { triggers: ['LOCKER', 'PROGRESSION'] })
+/** L'éditeur d'avatar : l'équipement et les articles qui ouvrent un style. */
+export const useAvatarScreen = () => useScreen('/api/screens/avatar', {}, { triggers: ['COLLECTION', 'PROGRESSION'] })
 
 export type HistoryFilters = NonNullable<ApiParams<'get', '/api/screens/history'>['query']>
 
@@ -46,7 +46,7 @@ export const useHistoryScreen = (filters: HistoryFilters) =>
     '/api/screens/history',
     { query: filters },
     {
-      triggers: ['GAMES', 'GAME_REWARD'],
+      triggers: ['GAMES', 'GAME_GAINS'],
       pageOf: (screen) => screen.matches,
     },
   )
@@ -59,7 +59,7 @@ export const useTitlesScreen = (filters: TitlesFilters) =>
     '/api/screens/titles',
     { query: filters },
     {
-      triggers: ['LOCKER', 'PROGRESSION'],
+      triggers: ['COLLECTION', 'PROGRESSION'],
       pageOf: (screen) => screen.titles,
     },
   )

@@ -32,7 +32,7 @@ export const useTopicScreen = (topicId: string) =>
     '/api/screens/topics/{topicId}',
     { path: { topicId } },
     {
-      triggers: [{ type: 'FOLLOWED_TOPICS', id: topicId }, 'PROGRESSION', 'LOCKER', 'GAMES', 'GAME_REWARD'],
+      triggers: [{ type: 'FOLLOWED_TOPICS', id: topicId }, 'PROGRESSION', 'COLLECTION', 'GAMES', 'GAME_GAINS'],
     },
   )
 
@@ -48,7 +48,7 @@ export const useLeaderboardScreen = (topicId: string, filters: LeaderboardFilter
     '/api/screens/topics/{topicId}/leaderboard',
     { path: { topicId }, query: filters },
     {
-      triggers: ['GAME_REWARD'],
+      triggers: ['GAME_GAINS'],
       pageOf: (screen) => screen.rows,
     },
   )

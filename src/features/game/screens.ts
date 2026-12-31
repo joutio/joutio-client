@@ -87,7 +87,7 @@ export function useDuelScreen(gameId: string | null) {
 }
 
 /**
- * Le résultat d'une partie, relu quand elle est comptée (`GAME_REWARD`) et quand l'adversaire y entre ou en sort (`GAMES`).
+ * Le résultat d'une partie, relu quand elle est comptée (`GAME_GAINS`) et quand l'adversaire y entre ou en sort (`GAMES`).
  * Le lire n'y fait pas entrer (`useResultPresence`).
  */
 export const useResultScreen = (gameId: string) =>
@@ -97,7 +97,7 @@ export const useResultScreen = (gameId: string) =>
     {
       triggers: [
         { type: 'GAMES', id: gameId },
-        { type: 'GAME_REWARD', id: gameId },
+        { type: 'GAME_GAINS', id: gameId },
       ],
     },
   )

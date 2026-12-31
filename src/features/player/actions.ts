@@ -10,10 +10,10 @@ export const useUpdateBanner = () => useAction('put', '/api/me/profile/banner')
 export const useClearBanner = () => useAction('delete', '/api/me/profile/banner')
 
 /** Casier : porter ou ôter un avatar, un titre. */
-export const useWearAvatar = () => useAction('put', '/api/me/locker/avatar')
-export const useTakeOffAvatar = () => useAction('delete', '/api/me/locker/avatar')
-export const useWearTitle = () => useAction('put', '/api/me/locker/title')
-export const useTakeOffTitle = () => useAction('delete', '/api/me/locker/title')
+export const useWearAvatar = () => useAction('put', '/api/me/loadout/avatar')
+export const useTakeOffAvatar = () => useAction('delete', '/api/me/loadout/avatar')
+export const useWearTitle = () => useAction('put', '/api/me/loadout/title')
+export const useTakeOffTitle = () => useAction('delete', '/api/me/loadout/title')
 
 /** Suivre un joueur, ne plus le suivre ; le bloquer, le débloquer ; le signaler. */
 export const useFollowPlayer = () => useAction('put', '/api/me/following/{playerId}')

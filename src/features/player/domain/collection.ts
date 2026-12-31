@@ -1,20 +1,31 @@
 import { formatDate, formatNumber } from '../../../core/i18n/format.js'
 import type { Translator } from '../../../core/i18n/translate.js'
-import type { ArticleItem, AvatarStyle, BadgeFamily } from '../types.js'
+import type { CosmeticItem, AvatarStyle, BadgeFamily } from '../types.js'
 import { badgeCriterionOf, badgeNameOf } from './badges.js'
 
-export type ArticleCode = ArticleItem['code']
-export type ArticleType = ArticleItem['type']
+export type CosmeticCode = CosmeticItem['code']
+export type CosmeticType = CosmeticItem['type']
+export type EmoteCode = Extract<CosmeticCode, `${string}_EMOTE`>
+type Condition = NonNullable<CosmeticItem['unlocks'][number]['condition']>
 
-export const ARTICLE_TYPES: readonly ArticleType[] = ['AVATAR_STYLE']
+const COSMETIC_TYPES: readonly CosmeticType[] = ['AVATAR_STYLE', 'EMOTE']
+
+/** Les sortes présentes au Coffre, dans leur ordre : celles que propose le filtre. */
+export const cosmeticTypesOf = (cosmetics: readonly CosmeticSummary[]) =>
+  COSMETIC_TYPES.filter((type) => cosmetics.some((cosmetic) => cosmetic.type === type))
+
+const isEmote = (code: CosmeticCode): code is EmoteCode => code.endsWith('_EMOTE')
+
+/** Le style d'avatar que donne un badge : le seul article qui s'essaie aussitôt gagné. */
+export const triableOf = (cosmetics: readonly CosmeticCode[]) => cosmetics.find((code) => !isEmote(code))
 
 /** Articles montrés dans l'onglet Coffre du profil ; les autres ont leur page. */
 export const COLLECTION_PREVIEW = 10
 
-/** Le palier de badge qui donne un article. */
-export interface ArticleBadge {
+/** Le palier de badge qui donne un cosmétique. */
+export interface CosmeticBadge {
   family: BadgeFamily
-  tier: NonNullable<ArticleItem['condition']>['tier']
+  tier: Condition['tier']
   /** « Badge Assidu · Bronze ». */
   name: string
   /** Ce qu'il faut faire : « 7 jours de jeu d'affilée. » */
@@ -26,34 +37,31 @@ export interface ArticleBadge {
 }
 
 /** Un article du Coffre, mis en forme ; le visuel est à chaque app. */
-export interface ArticleSummary {
-  code: ArticleCode
-  type: ArticleType
+export interface CosmeticSummary {
+  code: CosmeticCode
+  type: CosmeticType
   title: string
   /** « Style d'avatar ». */
   kind: string
   /** Le style qu'il ouvre, pour un style d'avatar. */
   avatarStyle: AvatarStyle | null
+  /** L'emote qu'il donne, pour une emote. */
+  emote: EmoteCode | null
   /** Gagné : il lui reste, avec ou sans Premium. */
   earned: boolean
-  /** Date ISO du premier gain. */
+  /** Date ISO du gain. */
   acquiredAt?: string
   /** Possédé, ou prêté par Premium. */
   usable: boolean
-  /** Prêté par Premium, pas encore gagné. */
-  lent: boolean
+  /** Ce que Premium en fait ; absent une fois gagné, ou s'il n'en fait pas partie. */
+  premiumNote?: string
   /** À quoi il sert. */
   use: string
   /** Absent d'un article qu'aucun badge ne donne. */
-  badge?: ArticleBadge
+  badge?: CosmeticBadge
 }
 
-function articleBadgeOf(
-  condition: ArticleItem['condition'],
-  t: Translator,
-  language: string,
-): ArticleBadge | undefined {
-  if (!condition) return undefined
+function cosmeticBadgeOf(condition: Condition, t: Translator, language: string): CosmeticBadge {
   const { family, tier, target, progress } = condition
   return {
     family,
@@ -65,21 +73,29 @@ function articleBadgeOf(
   }
 }
 
-export function articleOf(article: ArticleItem, t: Translator, language: string): ArticleSummary {
-  const { code, type, avatarStyle, acquisitions, condition, usable } = article
-  const earned = acquisitions.length > 0
+function premiumNoteOf({ unlocks, usable }: CosmeticItem, earned: boolean, t: Translator) {
+  if (earned || !unlocks.some(({ type }) => type === 'PREMIUM')) return undefined
+  if (unlocks.length === 1) return t('avatar.rulePremium')
+  return usable ? t('collection.lent') : t('collection.alsoPremium')
+}
+
+export function cosmeticOf(cosmetic: CosmeticItem, t: Translator, language: string): CosmeticSummary {
+  const { code, type, avatarStyle, acquiredAt, unlocks, usable } = cosmetic
+  const condition = unlocks.find(({ type }) => type === 'BADGE')?.condition
+  const earned = acquiredAt !== null
   return {
     code,
     type,
-    title: t(`collection.article.${code}`),
+    title: t(`collection.cosmetic.${code}`),
     kind: t(`collection.kind.${type}`),
     avatarStyle,
+    emote: isEmote(code) ? code : null,
     earned,
-    acquiredAt: acquisitions[0]?.acquiredAt,
+    acquiredAt: acquiredAt ?? undefined,
     usable,
-    lent: usable && !earned,
+    premiumNote: premiumNoteOf(cosmetic, earned, t),
     use: t(`collection.use.${type}`),
-    badge: articleBadgeOf(condition, t, language),
+    badge: condition ? cosmeticBadgeOf(condition, t, language) : undefined,
   }
 }
 
@@ -87,17 +103,17 @@ export function articleOf(article: ArticleItem, t: Translator, language: string)
 export const acquisitionDay = (acquiredAt: string, language: string) =>
   formatDate(new Date(acquiredAt), language, { day: 'numeric', month: 'short' })
 
-export type ArticleState = 'ALL' | 'EARNED' | 'MISSING'
+export type CosmeticState = 'ALL' | 'EARNED' | 'MISSING'
 /** `RECENT` : les gagnés du plus récent au plus ancien, puis les plus proches de l'être ; `CLOSEST` : l'inverse. */
-export type ArticleSort = 'RECENT' | 'CLOSEST'
+export type CosmeticSort = 'RECENT' | 'CLOSEST'
 
 export interface CollectionFilters {
   /** Cherche dans le nom de l'article et de son badge. */
   q?: string
-  state?: ArticleState
+  state?: CosmeticState
   /** Absent : toutes les sortes. */
-  type?: ArticleType
-  sort?: ArticleSort
+  type?: CosmeticType
+  sort?: CosmeticSort
 }
 
 const searchable = (text: string) =>
@@ -108,19 +124,19 @@ const searchable = (text: string) =>
 
 /** Le Coffre trié et filtré : l'écran sert tout le catalogue d'un coup. */
 export function filteredCollection(
-  articles: readonly ArticleSummary[],
+  cosmetics: readonly CosmeticSummary[],
   { q = '', state = 'ALL', type, sort = 'RECENT' }: CollectionFilters = {},
-): ArticleSummary[] {
+): CosmeticSummary[] {
   const term = searchable(q.trim())
-  const found = articles.filter(
-    (article) =>
-      (!type || article.type === type) && searchable(`${article.title} ${article.badge?.name ?? ''}`).includes(term),
+  const found = cosmetics.filter(
+    (cosmetic) =>
+      (!type || cosmetic.type === type) && searchable(`${cosmetic.title} ${cosmetic.badge?.name ?? ''}`).includes(term),
   )
   const earned = found
-    .filter((article) => article.earned)
+    .filter((cosmetic) => cosmetic.earned)
     .sort((a, b) => (b.acquiredAt ?? '').localeCompare(a.acquiredAt ?? ''))
   const missing = found
-    .filter((article) => !article.earned)
+    .filter((cosmetic) => !cosmetic.earned)
     .sort((a, b) => (b.badge?.progress ?? 0) - (a.badge?.progress ?? 0))
   if (state === 'EARNED') return earned
   if (state === 'MISSING') return missing

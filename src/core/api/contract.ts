@@ -449,7 +449,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/locker/title": {
+    "/api/me/loadout/title": {
         parameters: {
             query?: never;
             header?: never;
@@ -465,7 +465,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/locker/avatar": {
+    "/api/me/loadout/avatar": {
         parameters: {
             query?: never;
             header?: never;
@@ -3251,24 +3251,22 @@ export interface components {
             bannerUrl: string | null;
             avatar: components["schemas"]["PlayerAvatar"] | null;
         };
-        ArticleItem: {
+        CollectionScreen: {
+            cosmetics: components["schemas"]["CosmeticItem"][];
+        };
+        CosmeticItem: {
             /** @enum {string} */
-            code: "MICAH_AVATAR";
+            code: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE";
             /** @enum {string} */
-            type: "AVATAR_STYLE";
+            type: "AVATAR_STYLE" | "EMOTE";
             /** @enum {string|null} */
             avatarStyle: "BASE" | "MICAH" | "LORELEI" | "NOTIONISTS" | null;
-            acquisitions: components["schemas"]["ArticleItemAcquisition"][];
-            condition: components["schemas"]["ArticleItemCondition"] | null;
+            /** Format: date-time */
+            acquiredAt: string | null;
+            unlocks: components["schemas"]["CosmeticItemUnlock"][];
             usable: boolean;
         };
-        ArticleItemAcquisition: {
-            /** @enum {string} */
-            origin: "BADGE";
-            /** Format: date-time */
-            acquiredAt: string;
-        };
-        ArticleItemCondition: {
+        CosmeticItemCondition: {
             /** @enum {string} */
             code: "FIRST_WIN" | "LIGHTNING" | "PERFECT" | "STREAK_MASTER" | "DUELIST" | "WINNER" | "MASTER" | "SERIES" | "ASSIDUITY" | "PRECISION" | "SPEED" | "VISION" | "SOCIAL" | "CHALLENGES" | "EXPLORER" | "COLLECTOR";
             /** @enum {string} */
@@ -3284,8 +3282,10 @@ export interface components {
             /** Format: int32 */
             progress: number;
         };
-        CollectionScreen: {
-            articles: components["schemas"]["ArticleItem"][];
+        CosmeticItemUnlock: {
+            /** @enum {string} */
+            type: "FREE" | "BADGE" | "PREMIUM";
+            condition: components["schemas"]["CosmeticItemCondition"] | null;
         };
         HeadToHead: {
             /** Format: int32 */
@@ -3515,7 +3515,7 @@ export interface components {
             /** Format: int32 */
             target: number;
             next: components["schemas"]["NextBadgeItem"] | null;
-            articles: "MICAH_AVATAR"[];
+            cosmetics: ("BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE")[];
         };
         NextBadgeItem: {
             /** @enum {string} */
@@ -3543,7 +3543,7 @@ export interface components {
             /** Format: int32 */
             opponentScore: number;
             tally: components["schemas"]["ResultScreenTally"];
-            reward: components["schemas"]["ResultScreenReward"] | null;
+            gains: components["schemas"]["ResultScreenGains"] | null;
             elo: components["schemas"]["ResultScreenElo"] | null;
             mastery: components["schemas"]["ResultScreenMastery"] | null;
             badges: components["schemas"]["BadgeItem"][];
@@ -3568,6 +3568,12 @@ export interface components {
             opponentRatingChange: number;
             opponentRated: boolean;
         };
+        ResultScreenGains: {
+            /** Format: int32 */
+            xp: number;
+            /** Format: int32 */
+            victoryBonus: number;
+        };
         ResultScreenMastery: {
             /** Format: int32 */
             xp: number;
@@ -3587,12 +3593,6 @@ export interface components {
             /** @enum {string} */
             tier: "FER" | "BRONZE" | "ARGENT" | "OR" | "PLATINE" | "EMERAUDE" | "DIAMANT";
             title: string | null;
-        };
-        ResultScreenReward: {
-            /** Format: int32 */
-            xp: number;
-            /** Format: int32 */
-            victoryBonus: number;
         };
         ResultScreenStreaks: {
             /** Format: int32 */
@@ -3691,27 +3691,27 @@ export interface components {
             empty: boolean;
         };
         AvatarScreen: {
-            locker: components["schemas"]["PlayerLocker"];
-            articles: components["schemas"]["ArticleItem"][];
+            loadout: components["schemas"]["PlayerLoadout"];
+            cosmetics: components["schemas"]["CosmeticItem"][];
+        };
+        AvatarStyleAccess: {
+            /** @enum {string} */
+            style: "BASE" | "MICAH" | "LORELEI" | "NOTIONISTS";
+            /** @enum {string} */
+            state: "AVAILABLE" | "REWARD_LOCKED" | "PREMIUM_LOCKED";
         };
         EquippedTitle: {
             /** Format: uuid */
             topicId: string;
             tier: string;
         };
-        LockerStylesStyleAccess: {
-            /** @enum {string} */
-            style: "BASE" | "MICAH" | "LORELEI" | "NOTIONISTS";
-            /** @enum {string} */
-            state: "AVAILABLE" | "REWARD_LOCKED" | "PREMIUM_LOCKED";
-        };
-        PlayerLocker: {
+        PlayerLoadout: {
             /** Format: uuid */
             playerId: string;
             avatar: components["schemas"]["PlayerAvatar"] | null;
             title: components["schemas"]["EquippedTitle"] | null;
             premium: boolean;
-            styles: components["schemas"]["LockerStylesStyleAccess"][];
+            styles: components["schemas"]["AvatarStyleAccess"][];
             /** Format: int64 */
             version: number;
         };
@@ -4155,7 +4155,7 @@ export interface components {
         };
         FeedSignal: {
             /** @enum {string} */
-            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "LOCKER" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_REWARD" | "WORKSHOP" | "MODERATION";
+            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "COLLECTION" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_GAINS" | "WORKSHOP" | "MODERATION";
             ids: string[];
         };
     };
