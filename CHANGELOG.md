@@ -1,3 +1,9 @@
+## [0.44.0](https://github.com/joutio/joutio-client/compare/v0.43.0...v0.44.0) (2026-12-31)
+
+### Features
+
+* **player:** read the reward locker and format its articles ([3996567](https://github.com/joutio/joutio-client/commit/39965675229287fafa018b3cb728bbd4ee2a64b3))
+
 ## [0.43.0](https://github.com/joutio/joutio-client/compare/v0.42.0...v0.43.0) (2026-12-30)
 
 ### Features
