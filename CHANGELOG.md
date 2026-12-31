@@ -1,3 +1,9 @@
+## [0.48.0](https://github.com/joutio/joutio-client/compare/v0.47.0...v0.48.0) (2026-12-31)
+
+### Features
+
+* **chat:** exchange emotes and quick replies from the room to the result ([152b592](https://github.com/joutio/joutio-client/commit/152b59297c7b7e87964dc1451f056bb4343bec51))
+
 ## [0.47.0](https://github.com/joutio/joutio-client/compare/v0.46.0...v0.47.0) (2026-12-31)
 
 ### Features
