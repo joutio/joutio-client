@@ -2,10 +2,10 @@ import type { NotificationItem, NotificationType } from '../types.js'
 
 /**
  * Ce qu'il faut pour annoncer et ouvrir une notification : une ligne de la boîte, le toast poussé (même record) ou un
- * push mobile, qui ne porte ni acteur, ni sujet, ni état de lecture.
+ * push mobile, qui ne porte ni acteur, ni sujet, ni état de lecture, ni salon.
  */
 export type NotificationLink = Pick<NotificationItem, 'notificationId' | 'type' | 'sourceId' | 'gameId' | 'expiresAt'> &
-  Partial<Pick<NotificationItem, 'actor' | 'topic' | 'read'>>
+  Partial<Pick<NotificationItem, 'actor' | 'topic' | 'read' | 'roomId'>>
 
 /** Onglets de Défis (`defis.md`), Reçus par défaut. */
 export type ChallengesTab = 'received' | 'sent' | 'rooms'
@@ -34,11 +34,15 @@ const INVITATIONS: Partial<Record<NotificationType, ChallengesTab>> = {
   WIZZ: 'received',
 }
 
-/** Elles ne font qu'informer : marquées lues, sans redirection ni chevron. */
-const INFORMATIVE = new Set<NotificationType>(['CHALLENGE_ACCEPTED', 'CHALLENGE_DECLINED'])
+/**
+ * Elle ne fait qu'informer : marquée lue, sans redirection ni chevron. Un défi refusé, ou accepté dont le salon n'attend
+ * plus (`roomId` nul) ; un push ne dit rien du salon, il ouvre donc les Salons.
+ */
+const informative = ({ type, roomId }: Pick<NotificationLink, 'type' | 'roomId'>) =>
+  type === 'CHALLENGE_DECLINED' || (type === 'CHALLENGE_ACCEPTED' && roomId === null)
 
 /** Vrai si toucher la notification ouvre un écran (chevron de la ligne). */
-export const opensScreen = (type: NotificationType) => !INFORMATIVE.has(type)
+export const opensScreen = (notice: Pick<NotificationLink, 'type' | 'roomId'>) => !informative(notice)
 
 const isExpired = (expiresAt: string | null, now: number) => Boolean(expiresAt && Date.parse(expiresAt) <= now)
 
@@ -50,10 +54,11 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
     // Seule une invitation expire : un push porte aussi l'échéance de sa livraison, sans rapport avec sa cible.
     expired: notice.type in INVITATIONS && isExpired(notice.expiresAt, now),
   }
-  if (INFORMATIVE.has(notice.type)) return { kind: 'none' }
+  if (informative(notice)) return { kind: 'none' }
   if (fallback.expired) return fallback
   switch (notice.type) {
     case 'CHALLENGE_ACCEPTED':
+      return { kind: 'challenges', tab: 'rooms' }
     case 'CHALLENGE_DECLINED':
       return { kind: 'none' }
     case 'FOLLOW':

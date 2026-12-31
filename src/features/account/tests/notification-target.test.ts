@@ -61,13 +61,26 @@ describe('notificationTarget', () => {
     })
     expect(notificationTarget(push('PLAYER_REPORTED'), now)).toEqual({ kind: 'player-report', reportId: 's1' })
     expect(notificationTarget(push('CONTENT_NOTICE_RECEIVED'), now)).toEqual({ kind: 'content-notice', noticeId: 's1' })
-    expect(opensScreen('PLAYER_REPORTED')).toBe(true)
+    expect(opensScreen(push('PLAYER_REPORTED'))).toBe(true)
   })
 
-  it("n'ouvre rien pour un défi accepté ou refusé, même avec une partie", () => {
+  it("n'ouvre rien pour un défi refusé", () => {
     expect(notificationTarget(notice({ type: 'CHALLENGE_DECLINED' }), now)).toEqual({ kind: 'none' })
-    expect(notificationTarget(notice({ type: 'CHALLENGE_ACCEPTED', gameId: 'g1' }), now)).toEqual({ kind: 'none' })
-    expect(opensScreen('CHALLENGE_ACCEPTED')).toBe(false)
+    expect(opensScreen(notice({ type: 'CHALLENGE_DECLINED' }))).toBe(false)
+  })
+
+  it('ouvre les Salons pour un défi accepté, tant que son salon attend', () => {
+    const rooms = { kind: 'challenges', tab: 'rooms' }
+    const open = notice({ type: 'CHALLENGE_ACCEPTED', roomId: 'r1' })
+    expect(notificationTarget(open, now)).toEqual(rooms)
+    expect(opensScreen(open)).toBe(true)
+
+    const closed = notice({ type: 'CHALLENGE_ACCEPTED', roomId: null })
+    expect(notificationTarget(closed, now)).toEqual({ kind: 'none' })
+    expect(opensScreen(closed)).toBe(false)
+
+    // Un push ne dit rien du salon.
+    expect(notificationTarget(notice({ type: 'CHALLENGE_ACCEPTED' }), now)).toEqual(rooms)
   })
 
   it('se replie quand la notification a expiré ou que sa cible manque', () => {

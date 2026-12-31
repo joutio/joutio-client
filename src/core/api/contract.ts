@@ -3325,6 +3325,8 @@ export interface components {
             sourceId: string;
             /** Format: uuid */
             gameId: string | null;
+            /** Format: uuid */
+            roomId: string | null;
             /** @enum {string|null} */
             topicUnpublishReason: "NOT_ENOUGH_QUESTIONS" | "ACCOUNT_DELETION" | null;
             /** Format: date-time */
