@@ -1,3 +1,9 @@
+## [0.45.0](https://github.com/joutio/joutio-client/compare/v0.44.0...v0.45.0) (2026-12-31)
+
+### Features
+
+* **player:** read the collection, its emotes and the ways to unlock them ([8b571cf](https://github.com/joutio/joutio-client/commit/8b571cfc1b1d73beecd7cdb58b3b92ef64286784))
+
 ## [0.44.0](https://github.com/joutio/joutio-client/compare/v0.43.0...v0.44.0) (2026-12-31)
 
 ### Features
