@@ -5,7 +5,8 @@ import {
   cosmeticOf,
   cosmeticTypesOf,
   filteredCollection,
-  triableOf,
+  cosmeticLookOf,
+  traitCosmeticOf,
   type CosmeticSummary,
 } from '../domain/collection.js'
 import type { CosmeticItem } from '../types.js'
@@ -17,6 +18,7 @@ const micah: CosmeticItem = {
   code: 'MICAH_AVATAR',
   type: 'AVATAR_STYLE',
   avatarStyle: 'MICAH',
+  avatarTrait: null,
   acquiredAt: null,
   unlocks: [
     {
@@ -69,10 +71,37 @@ describe('emotes', () => {
 
     expect(cosmeticOf(crown, t, 'fr')).toMatchObject({ title: 'La couronne', kind: 'Emote', emote: 'CROWN_EMOTE' })
   })
+})
 
-  it('ne s’essaient pas au résultat', () => {
-    expect(triableOf(['CROWN_EMOTE'])).toBeUndefined()
-    expect(triableOf(['MICAH_AVATAR'])).toBe('MICAH_AVATAR')
+describe('traits d’avatar', () => {
+  const round = { style: 'MICAH', trait: 'glasses', value: 'round' } as const
+  const glasses: CosmeticItem = {
+    ...micah,
+    code: 'MICAH_ROUND_GLASSES_TRAIT',
+    type: 'AVATAR_TRAIT',
+    avatarStyle: null,
+    avatarTrait: round,
+  }
+
+  it('disent le style où ils se portent', () => {
+    expect(cosmeticLookOf(glasses, t)).toEqual({
+      code: 'MICAH_ROUND_GLASSES_TRAIT',
+      type: 'AVATAR_TRAIT',
+      title: 'Lunettes rondes',
+      kind: "Trait d'avatar",
+      use: "Un détail pour ton avatar Micah, à choisir dans l'éditeur.",
+      avatarStyle: null,
+      avatarTrait: round,
+      emote: null,
+    })
+  })
+
+  it('se retrouvent par la valeur qu’ils ouvrent, dans leur style seulement', () => {
+    const articles = [micah, glasses].map((item) => cosmeticOf(item, t, 'fr'))
+
+    expect(traitCosmeticOf(articles, round)?.title).toBe('Lunettes rondes')
+    expect(traitCosmeticOf(articles, { ...round, value: 'none' })).toBeUndefined()
+    expect(traitCosmeticOf(articles, { ...round, style: 'LORELEI' })).toBeUndefined()
   })
 })
 

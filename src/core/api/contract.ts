@@ -2444,7 +2444,7 @@ export interface components {
         };
         SendMessageRequest: {
             /** @enum {string|null} */
-            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
+            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "MICAH_ROUND_GLASSES_TRAIT" | "MICAH_SQUARE_GLASSES_TRAIT" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
             /** @enum {string|null} */
             quickReply: "HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU" | null;
         };
@@ -3170,7 +3170,7 @@ export interface components {
             /** Format: int32 */
             unread: number;
             messages: components["schemas"]["ChatItemMessage"][];
-            emotes: ("BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE")[];
+            emotes: ("BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "MICAH_ROUND_GLASSES_TRAIT" | "MICAH_SQUARE_GLASSES_TRAIT" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE")[];
             quickReplies: ("HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU")[];
         };
         ChatItemMessage: {
@@ -3179,7 +3179,7 @@ export interface components {
             /** Format: uuid */
             authorId: string;
             /** @enum {string|null} */
-            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
+            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "MICAH_ROUND_GLASSES_TRAIT" | "MICAH_SQUARE_GLASSES_TRAIT" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
             /** @enum {string|null} */
             quickReply: "HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU" | null;
             /** Format: date-time */
@@ -3349,16 +3349,23 @@ export interface components {
             bannerUrl: string | null;
             avatar: components["schemas"]["PlayerAvatar"] | null;
         };
+        AvatarTraitItem: {
+            /** @enum {string} */
+            style: "BASE" | "MICAH" | "LORELEI" | "NOTIONISTS";
+            trait: string;
+            value: string;
+        };
         CollectionScreen: {
             cosmetics: components["schemas"]["CosmeticItem"][];
         };
         CosmeticItem: {
             /** @enum {string} */
-            code: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE";
+            code: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "MICAH_ROUND_GLASSES_TRAIT" | "MICAH_SQUARE_GLASSES_TRAIT" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE";
             /** @enum {string} */
-            type: "AVATAR_STYLE" | "EMOTE";
+            type: "AVATAR_STYLE" | "AVATAR_TRAIT" | "EMOTE";
             /** @enum {string|null} */
             avatarStyle: "BASE" | "MICAH" | "LORELEI" | "NOTIONISTS" | null;
+            avatarTrait: components["schemas"]["AvatarTraitItem"] | null;
             /** Format: date-time */
             acquiredAt: string | null;
             unlocks: components["schemas"]["CosmeticItemUnlock"][];
@@ -3428,7 +3435,7 @@ export interface components {
             /** @enum {string|null} */
             topicUnpublishReason: "NOT_ENOUGH_QUESTIONS" | "ACCOUNT_DELETION" | null;
             /** @enum {string|null} */
-            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
+            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "MICAH_ROUND_GLASSES_TRAIT" | "MICAH_SQUARE_GLASSES_TRAIT" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
             /** @enum {string|null} */
             quickReply: "HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU" | null;
             /** Format: date-time */
@@ -3619,7 +3626,16 @@ export interface components {
             /** Format: int32 */
             target: number;
             next: components["schemas"]["NextBadgeItem"] | null;
-            cosmetics: ("BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE")[];
+            cosmetics: components["schemas"]["EarnedCosmeticItem"][];
+        };
+        EarnedCosmeticItem: {
+            /** @enum {string} */
+            code: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "MICAH_ROUND_GLASSES_TRAIT" | "MICAH_SQUARE_GLASSES_TRAIT" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE";
+            /** @enum {string} */
+            type: "AVATAR_STYLE" | "AVATAR_TRAIT" | "EMOTE";
+            /** @enum {string|null} */
+            avatarStyle: "BASE" | "MICAH" | "LORELEI" | "NOTIONISTS" | null;
+            avatarTrait: components["schemas"]["AvatarTraitItem"] | null;
         };
         NextBadgeItem: {
             /** @enum {string} */

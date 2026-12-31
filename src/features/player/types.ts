@@ -13,6 +13,9 @@ export type StreakScreen = Schema<'StreakScreen'>
 export type ActivityDay = Schema<'ActivityDay'>
 export type CollectionScreen = Schema<'CollectionScreen'>
 export type CosmeticItem = Schema<'CosmeticItem'>
+/** Le cosmétique qu'un badge vient de donner. */
+export type EarnedCosmeticItem = Schema<'EarnedCosmeticItem'>
+export type AvatarTrait = Schema<'AvatarTraitItem'>
 export type AvatarScreen = Schema<'AvatarScreen'>
 export type PlayerLoadout = Schema<'PlayerLoadout'>
 export type StyleAccess = Schema<'AvatarStyleAccess'>

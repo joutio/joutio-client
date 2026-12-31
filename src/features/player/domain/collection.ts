@@ -1,6 +1,6 @@
 import { formatDate, formatNumber } from '../../../core/i18n/format.js'
 import type { Translator } from '../../../core/i18n/translate.js'
-import type { CosmeticItem, AvatarStyle, BadgeFamily } from '../types.js'
+import type { AvatarStyle, AvatarTrait, BadgeFamily, CosmeticItem, EarnedCosmeticItem } from '../types.js'
 import { badgeCriterionOf, badgeNameOf } from './badges.js'
 
 export type CosmeticCode = CosmeticItem['code']
@@ -8,16 +8,13 @@ export type CosmeticType = CosmeticItem['type']
 export type EmoteCode = Extract<CosmeticCode, `${string}_EMOTE`>
 type Condition = NonNullable<CosmeticItem['unlocks'][number]['condition']>
 
-const COSMETIC_TYPES: readonly CosmeticType[] = ['AVATAR_STYLE', 'EMOTE']
+const COSMETIC_TYPES: readonly CosmeticType[] = ['AVATAR_STYLE', 'AVATAR_TRAIT', 'EMOTE']
 
 /** Les sortes présentes au Coffre, dans leur ordre : celles que propose le filtre. */
 export const cosmeticTypesOf = (cosmetics: readonly CosmeticSummary[]) =>
   COSMETIC_TYPES.filter((type) => cosmetics.some((cosmetic) => cosmetic.type === type))
 
 const isEmote = (code: CosmeticCode): code is EmoteCode => code.endsWith('_EMOTE')
-
-/** Le style d'avatar que donne un badge : le seul article qui s'essaie aussitôt gagné. */
-export const triableOf = (cosmetics: readonly CosmeticCode[]) => cosmetics.find((code) => !isEmote(code))
 
 /** Articles montrés dans l'onglet Coffre du profil ; les autres ont leur page. */
 export const COLLECTION_PREVIEW = 10
@@ -36,17 +33,25 @@ export interface CosmeticBadge {
   progress: number
 }
 
-/** Un article du Coffre, mis en forme ; le visuel est à chaque app. */
-export interface CosmeticSummary {
+/** Un article, nommé ; le visuel est à chaque app. */
+export interface CosmeticLook {
   code: CosmeticCode
   type: CosmeticType
   title: string
   /** « Style d'avatar ». */
   kind: string
+  /** À quoi il sert. */
+  use: string
   /** Le style qu'il ouvre, pour un style d'avatar. */
   avatarStyle: AvatarStyle | null
+  /** La valeur qu'il ouvre dans un style, pour un trait d'avatar. */
+  avatarTrait: AvatarTrait | null
   /** L'emote qu'il donne, pour une emote. */
   emote: EmoteCode | null
+}
+
+/** Un article du Coffre : comment il s'obtient et où en est le joueur. */
+export interface CosmeticSummary extends CosmeticLook {
   /** Gagné : il lui reste, avec ou sans Premium. */
   earned: boolean
   /** Date ISO du gain. */
@@ -55,8 +60,6 @@ export interface CosmeticSummary {
   usable: boolean
   /** Ce que Premium en fait ; absent une fois gagné, ou s'il n'en fait pas partie. */
   premiumNote?: string
-  /** À quoi il sert. */
-  use: string
   /** Absent d'un article qu'aucun badge ne donne. */
   badge?: CosmeticBadge
 }
@@ -79,22 +82,44 @@ function premiumNoteOf({ unlocks, usable }: CosmeticItem, earned: boolean, t: Tr
   return usable ? t('collection.lent') : t('collection.alsoPremium')
 }
 
-export function cosmeticOf(cosmetic: CosmeticItem, t: Translator, language: string): CosmeticSummary {
-  const { code, type, avatarStyle, acquiredAt, unlocks, usable } = cosmetic
-  const condition = unlocks.find(({ type }) => type === 'BADGE')?.condition
-  const earned = acquiredAt !== null
+/** Un article du Coffre, ou celui qu'un badge vient de donner. */
+export function cosmeticLookOf(
+  { code, type, avatarStyle, avatarTrait }: EarnedCosmeticItem,
+  t: Translator,
+): CosmeticLook {
   return {
     code,
     type,
     title: t(`collection.cosmetic.${code}`),
     kind: t(`collection.kind.${type}`),
+    use: avatarTrait
+      ? t('collection.use.AVATAR_TRAIT', { style: t(`collection.cosmetic.${avatarTrait.style}_AVATAR`) })
+      : t(`collection.use.${type}`),
     avatarStyle,
+    avatarTrait,
     emote: isEmote(code) ? code : null,
+  }
+}
+
+/** L'article qui ouvre cette valeur d'un trait, dans l'éditeur d'avatar ; absent, elle est libre. */
+export const traitCosmeticOf = (
+  cosmetics: readonly CosmeticSummary[],
+  { style, trait, value }: AvatarTrait,
+): CosmeticSummary | undefined =>
+  cosmetics.find(
+    ({ avatarTrait }) => avatarTrait?.style === style && avatarTrait.trait === trait && avatarTrait.value === value,
+  )
+
+export function cosmeticOf(cosmetic: CosmeticItem, t: Translator, language: string): CosmeticSummary {
+  const { acquiredAt, unlocks, usable } = cosmetic
+  const condition = unlocks.find(({ type }) => type === 'BADGE')?.condition
+  const earned = acquiredAt !== null
+  return {
+    ...cosmeticLookOf(cosmetic, t),
     earned,
     acquiredAt: acquiredAt ?? undefined,
     usable,
     premiumNote: premiumNoteOf(cosmetic, earned, t),
-    use: t(`collection.use.${type}`),
     badge: condition ? cosmeticBadgeOf(condition, t, language) : undefined,
   }
 }
