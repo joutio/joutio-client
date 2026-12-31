@@ -1,3 +1,9 @@
+## [0.50.0](https://github.com/joutio/joutio-client/compare/v0.49.0...v0.50.0) (2026-12-31)
+
+### Features
+
+* **player:** name a cosmetic that has just been earned ([7f292d4](https://github.com/joutio/joutio-client/commit/7f292d428291c02813f69d0834f8cf840f1c5efc))
+
 ## [0.49.0](https://github.com/joutio/joutio-client/compare/v0.48.0...v0.49.0) (2026-12-31)
 
 ### Features
