@@ -26,6 +26,10 @@ const notice = (patch: Partial<NotificationLink>): NotificationLink => ({
 
 describe('notificationTarget', () => {
   it("ouvre l'écran qui porte l'action de chaque type", () => {
+    expect(notificationTarget(notice({ type: 'PLAYER_REGISTERED', actor: null, sourceId: 'new' }), now)).toEqual({
+      kind: 'player',
+      id: 'new',
+    })
     expect(notificationTarget(notice({ type: 'FOLLOW' }), now)).toEqual({ kind: 'player', id: 'u2' })
     expect(notificationTarget(notice({ type: 'CHALLENGE_RECEIVED' }), now)).toEqual({
       kind: 'challenges',

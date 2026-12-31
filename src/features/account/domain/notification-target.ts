@@ -67,6 +67,9 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
       return { kind: 'none' }
     case 'FOLLOW':
       return notice.actor ? { kind: 'player', id: notice.actor.playerId } : fallback
+    // `sourceId` est le nouveau joueur : son profil naît en même temps que la notification, le toast peut le précéder.
+    case 'PLAYER_REGISTERED':
+      return { kind: 'player', id: notice.sourceId }
     case 'CHALLENGE_RECEIVED':
       return { kind: 'challenges', tab: 'received' }
     case 'WIZZ':

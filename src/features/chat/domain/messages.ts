@@ -65,3 +65,10 @@ export function chatNotice({ status }: Chat, opponent: string, t: Translator): s
       return t('chat.ended')
   }
 }
+
+/** L'alerte qu'ouvre Interagir quand le joueur ne peut rien envoyer ; `null` s'il le peut. */
+export function chatAlert(chat: Chat, opponent: string, t: Translator): { title: string; message?: string } | null {
+  const notice = chatNotice(chat, opponent, t)
+  if (notice === null) return null
+  return chat.status === 'REPLY_AWAITED' ? { title: t('chat.replyAwaitedTitle'), message: notice } : { title: notice }
+}
