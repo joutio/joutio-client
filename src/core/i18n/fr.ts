@@ -440,7 +440,6 @@ export const fr = {
   'collection.article.MICAH_AVATAR': 'Micah',
   'collection.kind.AVATAR_STYLE': "Style d'avatar",
   'collection.use.AVATAR_STYLE': "Un style pour ton avatar. Choisis-le et règle-le dans l'éditeur.",
-  'collection.lentKind': '{kind} · Premium',
   'collection.lent': 'Inclus dans Premium. Gagne-le pour le garder.',
   'collection.badge': 'Badge {badge}',
   'collection.earnedOn': 'Gagné le {date}',

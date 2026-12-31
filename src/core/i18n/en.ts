@@ -440,7 +440,6 @@ export const en: Messages = {
   'collection.article.MICAH_AVATAR': 'Micah',
   'collection.kind.AVATAR_STYLE': 'Avatar style',
   'collection.use.AVATAR_STYLE': 'A style for your avatar. Pick it and adjust it in the editor.',
-  'collection.lentKind': '{kind} · Premium',
   'collection.lent': 'Included in Premium. Earn it to keep it.',
   'collection.badge': '{badge} badge',
   'collection.earnedOn': 'Earned on {date}',

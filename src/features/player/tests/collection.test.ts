@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { translate } from '../../../core/i18n/translate.js'
-import {
-  articleOf,
-  articleSubtitle,
-  articleValue,
-  filteredCollection,
-  type ArticleSummary,
-} from '../domain/collection.js'
+import { acquisitionDay, articleOf, filteredCollection, type ArticleSummary } from '../domain/collection.js'
 import type { ArticleItem } from '../types.js'
 
 const t = (key: Parameters<typeof translate>[1], values?: Parameters<typeof translate>[2]) =>
@@ -37,9 +31,9 @@ describe('articleOf', () => {
     expect(article.badge).toMatchObject({
       name: 'Badge Assidu · Bronze',
       criterion: "7 jours de jeu d'affilée.",
+      count: '3 / 7',
       progress: 43,
     })
-    expect(articleValue(article, 'fr')).toBe('3 / 7')
   })
 
   it('montre le jour du gain une fois gagné', () => {
@@ -50,15 +44,13 @@ describe('articleOf', () => {
     )
 
     expect(article).toMatchObject({ earned: true, lent: false })
-    expect(articleValue(article, 'fr')).toBe('23 oct.')
+    expect(acquisitionDay(article.acquiredAt!, 'fr')).toBe('23 oct.')
   })
 
   it('distingue un article prêté par Premium d’un article gagné', () => {
     const article = articleOf({ ...micah, usable: true }, t, 'fr')
 
     expect(article).toMatchObject({ earned: false, lent: true })
-    expect(articleSubtitle(article, t)).toBe("Style d'avatar · Premium")
-    expect(articleValue(article, 'fr')).toBe('3 / 7')
   })
 })
 

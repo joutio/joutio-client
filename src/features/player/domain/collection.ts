@@ -87,14 +87,6 @@ export function articleOf(article: ArticleItem, t: Translator, language: string)
 export const acquisitionDay = (acquiredAt: string, language: string) =>
   formatDate(new Date(acquiredAt), language, { day: 'numeric', month: 'short' })
 
-/** Sous le titre d'une ligne : sa sorte, et Premium s'il le prête. */
-export const articleSubtitle = ({ kind, lent }: ArticleSummary, t: Translator) =>
-  lent ? t('collection.lentKind', { kind }) : kind
-
-/** À droite d'une ligne : le jour du gain, sinon l'avancement. */
-export const articleValue = ({ acquiredAt, badge }: ArticleSummary, language: string) =>
-  acquiredAt ? acquisitionDay(acquiredAt, language) : (badge?.count ?? '')
-
 export type ArticleState = 'ALL' | 'EARNED' | 'MISSING'
 /** `RECENT` : les gagnés du plus récent au plus ancien, puis les plus proches de l'être ; `CLOSEST` : l'inverse. */
 export type ArticleSort = 'RECENT' | 'CLOSEST'
