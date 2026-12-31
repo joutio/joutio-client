@@ -1,3 +1,10 @@
+## [0.46.0](https://github.com/joutio/joutio-client/compare/v0.45.0...v0.46.0) (2026-12-31)
+
+### Features
+
+* **account:** open the rooms from an accepted challenge ([9f99a70](https://github.com/joutio/joutio-client/commit/9f99a7038d9d837d677805161f31a3fd2079e3a7))
+* **game:** let both seated players cancel a room ([0115d99](https://github.com/joutio/joutio-client/commit/0115d99eb382cac32443b2883e776d5e12196728))
+
 ## [0.45.0](https://github.com/joutio/joutio-client/compare/v0.44.0...v0.45.0) (2026-12-31)
 
 ### Features
