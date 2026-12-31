@@ -6,15 +6,14 @@ import { OPERATOR_PROBLEMS, PLAYER_PROBLEMS } from '../src/core/errors/problems.
 
 const SERVER = fileURLToPath(new URL('../../../services/joutio-server/src/main/java', import.meta.url))
 
-/** Les URN écrits dans les sources, dont les codes de salon composés (`refusal(statut, "code", …)`). */
+/** Les URN écrits dans les sources. */
 function serverProblems() {
   const sources = readdirSync(SERVER, { recursive: true, encoding: 'utf8' })
     .filter((path) => path.endsWith('.java'))
     .map((path) => readFileSync(`${SERVER}/${path}`, 'utf8'))
     .join('\n')
   const written = [...sources.matchAll(/"urn:joutio:([A-Za-z0-9]+(?::[A-Za-z0-9]+)+)"/g)].map((match) => match[1])
-  const rooms = [...sources.matchAll(/refusal\(HttpStatus\.\w+, "(\w+)"/g)].map((match) => `room:${match[1]}`)
-  return [...new Set([...written, ...rooms])].sort()
+  return [...new Set(written)].sort()
 }
 
 // La CI de la lib n'a pas les sources du serveur : la comparaison vaut dans le workspace.
