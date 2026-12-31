@@ -89,6 +89,7 @@ describe('traits d’avatar', () => {
       type: 'AVATAR_TRAIT',
       title: 'Lunettes rondes',
       kind: "Trait d'avatar",
+      announcement: "Nouveau trait d'avatar",
       use: "Un détail pour ton avatar Micah, à choisir dans l'éditeur.",
       avatarStyle: null,
       avatarTrait: round,

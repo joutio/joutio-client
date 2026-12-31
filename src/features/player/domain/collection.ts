@@ -40,6 +40,8 @@ export interface CosmeticLook {
   title: string
   /** « Style d'avatar ». */
   kind: string
+  /** « Nouveau style d'avatar », quand il vient d'être gagné. */
+  announcement: string
   /** À quoi il sert. */
   use: string
   /** Le style qu'il ouvre, pour un style d'avatar. */
@@ -92,6 +94,7 @@ export function cosmeticLookOf(
     type,
     title: t(`collection.cosmetic.${code}`),
     kind: t(`collection.kind.${type}`),
+    announcement: t(`collection.new.${type}`),
     use: avatarTrait
       ? t('collection.use.AVATAR_TRAIT', { style: t(`collection.cosmetic.${avatarTrait.style}_AVATAR`) })
       : t(`collection.use.${type}`),
