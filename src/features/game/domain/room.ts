@@ -8,10 +8,6 @@ export const placeOf = (state: RoomState, playerId: string): RoomPlace | null =>
 export const opponentPlaceOf = (state: RoomState, playerId: string): RoomPlace | null =>
   state.places.find((place) => place.playerId !== playerId) ?? null
 
-/** Le joueur a ouvert le salon (il peut le fermer). */
-export const isInitiator = (state: RoomState, playerId: string): boolean =>
-  placeOf(state, playerId)?.role === 'INITIATOR'
-
 /** Pourquoi la préparation a échoué, pour le texte de l'écran ; `unknown` : le texte générique. */
 export type RoomFailureKind = 'language' | 'topic' | 'unknown'
 
