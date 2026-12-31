@@ -41,9 +41,18 @@ export function useSentChallenge(challengeId: string | null): ChallengeItem | un
   return screen.data?.pages[0]?.sent.find((challenge) => challenge.challengeId === challengeId)
 }
 
-/** Un salon, relu à chaque changement. Le lire n'y fait pas entrer (`useRoomPresence`). */
+/** Un salon, relu à chaque changement et à chaque message. Le lire n'y fait pas entrer (`useRoomPresence`). */
 export const useRoomScreen = (roomId: string) =>
-  useScreen('/api/screens/rooms/{roomId}', { path: { roomId } }, { triggers: [{ type: 'ROOMS', id: roomId }] })
+  useScreen(
+    '/api/screens/rooms/{roomId}',
+    { path: { roomId } },
+    {
+      triggers: [
+        { type: 'ROOMS', id: roomId },
+        { type: 'CHATS', id: roomId },
+      ],
+    },
+  )
 
 /** Une recherche d'adversaire, relue à chaque changement. Quitter l'écran avant son issue l'annule. */
 export function useMatchmakingScreen(matchmakingId: string) {
@@ -87,7 +96,8 @@ export function useDuelScreen(gameId: string | null) {
 }
 
 /**
- * Le résultat d'une partie, relu quand elle est comptée (`GAME_GAINS`) et quand l'adversaire y entre ou en sort (`GAMES`).
+ * Le résultat d'une partie, relu quand elle est comptée (`GAME_GAINS`), quand l'adversaire y entre ou en sort (`GAMES`)
+ * et à chaque message (`CHATS`).
  * Le lire n'y fait pas entrer (`useResultPresence`).
  */
 export const useResultScreen = (gameId: string) =>
@@ -98,6 +108,7 @@ export const useResultScreen = (gameId: string) =>
       triggers: [
         { type: 'GAMES', id: gameId },
         { type: 'GAME_GAINS', id: gameId },
+        { type: 'CHATS', id: gameId },
       ],
     },
   )

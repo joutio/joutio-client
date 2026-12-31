@@ -29,6 +29,11 @@
       "import": "./dist/features/account/index.js",
       "default": "./dist/features/account/index.js"
     },
+    "./chat": {
+      "types": "./dist/features/chat/index.d.ts",
+      "import": "./dist/features/chat/index.js",
+      "default": "./dist/features/chat/index.js"
+    },
     "./game": {
       "types": "./dist/features/game/index.d.ts",
       "import": "./dist/features/game/index.js",
@@ -137,7 +142,7 @@
     "zustand": "^5.0.0"
   },
   "joutio": {
-    "server": "0.8.0"
+    "server": "0.9.0"
   },
   "overrides": {
     "openapi-typescript": {

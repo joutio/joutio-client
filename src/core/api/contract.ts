@@ -145,6 +145,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rooms/{roomId}/chat/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["readInRoom"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/questions/{questionId}/resubmission": {
         parameters: {
             query?: never;
@@ -625,6 +641,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/games/{gameId}/chat/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["readAfterGame"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/challenges/{challengeId}/refusal": {
         parameters: {
             query?: never;
@@ -897,6 +929,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rooms/{roomId}/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendInRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/questions/{questionId}/reports": {
         parameters: {
             query?: never;
@@ -1019,6 +1067,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["create_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{gameId}/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendAfterGame"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2378,6 +2442,16 @@ export interface components {
             /** Format: uuid */
             roomId: string;
         };
+        SendMessageRequest: {
+            /** @enum {string|null} */
+            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
+            /** @enum {string|null} */
+            quickReply: "HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU" | null;
+        };
+        MessageCreated: {
+            /** Format: uuid */
+            messageId: string;
+        };
         ReportQuestionRequest: {
             /** Format: uuid */
             gameId: string;
@@ -3073,7 +3147,7 @@ export interface components {
             /** @enum {string} */
             language: "fr" | "en";
             autoTrainOnTimeout: boolean;
-            disabledNotificationCategories: ("FOLLOW" | "ROOM" | "REMATCH" | "QUESTION" | "ACCOUNT")[];
+            disabledNotificationCategories: ("FOLLOW" | "ROOM" | "REMATCH" | "MESSAGE" | "QUESTION" | "ACCOUNT")[];
             serverVersion: string;
         };
         BlockedPlayersScreen: {
@@ -3089,6 +3163,27 @@ export interface components {
         SearchScreen: {
             topics: components["schemas"]["TopicItem"][];
             players: components["schemas"]["PlayerRowItem"][];
+        };
+        ChatItem: {
+            /** @enum {string} */
+            status: "OPEN" | "REPLY_AWAITED" | "ENDED";
+            /** Format: int32 */
+            unread: number;
+            messages: components["schemas"]["ChatItemMessage"][];
+            emotes: ("BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE")[];
+            quickReplies: ("HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU")[];
+        };
+        ChatItemMessage: {
+            /** Format: uuid */
+            messageId: string;
+            /** Format: uuid */
+            authorId: string;
+            /** @enum {string|null} */
+            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
+            /** @enum {string|null} */
+            quickReply: "HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU" | null;
+            /** Format: date-time */
+            sentAt: string;
         };
         DuelPlayerCard: {
             player: components["schemas"]["PlayerCard"];
@@ -3106,6 +3201,7 @@ export interface components {
             /** @enum {string|null} */
             botDifficulty: "EASY" | "NORMAL" | "HARD" | null;
             state: components["schemas"]["RoomState"];
+            chat: components["schemas"]["ChatItem"] | null;
         };
         RoomState: {
             /** @enum {string} */
@@ -3320,7 +3416,7 @@ export interface components {
             /** Format: uuid */
             notificationId: string;
             /** @enum {string} */
-            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "TOPIC_MEMBER_ADDED" | "ACCOUNT_SUSPENDED" | "PLAYER_REPORTED" | "CONTENT_NOTICE_RECEIVED";
+            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "TOPIC_MEMBER_ADDED" | "ACCOUNT_SUSPENDED" | "CHAT_MESSAGE" | "PLAYER_REPORTED" | "CONTENT_NOTICE_RECEIVED";
             actor: components["schemas"]["PlayerCard"] | null;
             topic: components["schemas"]["TopicItem"] | null;
             /** Format: uuid */
@@ -3331,6 +3427,10 @@ export interface components {
             roomId: string | null;
             /** @enum {string|null} */
             topicUnpublishReason: "NOT_ENOUGH_QUESTIONS" | "ACCOUNT_DELETION" | null;
+            /** @enum {string|null} */
+            emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
+            /** @enum {string|null} */
+            quickReply: "HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU" | null;
             /** Format: date-time */
             expiresAt: string | null;
             read: boolean;
@@ -3555,6 +3655,7 @@ export interface components {
             /** Format: int32 */
             streakDay: number | null;
             rounds: components["schemas"]["ReviewRound"][];
+            chat: components["schemas"]["ChatItem"] | null;
         };
         ResultScreenElo: {
             /** Format: int32 */
@@ -4159,7 +4260,7 @@ export interface components {
         };
         FeedSignal: {
             /** @enum {string} */
-            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "COLLECTION" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_GAINS" | "WORKSHOP" | "MODERATION";
+            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "CHATS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "COLLECTION" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_GAINS" | "WORKSHOP" | "MODERATION";
             ids: string[];
         };
     };
@@ -4465,6 +4566,26 @@ export interface operations {
         };
     };
     leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readInRoom: {
         parameters: {
             query?: never;
             header?: never;
@@ -5006,7 +5127,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                category: "FOLLOW" | "ROOM" | "REMATCH" | "QUESTION" | "ACCOUNT";
+                category: "FOLLOW" | "ROOM" | "REMATCH" | "MESSAGE" | "QUESTION" | "ACCOUNT";
             };
             cookie?: never;
         };
@@ -5026,7 +5147,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                category: "FOLLOW" | "ROOM" | "REMATCH" | "QUESTION" | "ACCOUNT";
+                category: "FOLLOW" | "ROOM" | "REMATCH" | "MESSAGE" | "QUESTION" | "ACCOUNT";
             };
             cookie?: never;
         };
@@ -5369,6 +5490,26 @@ export interface operations {
         };
     };
     forfeit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    readAfterGame: {
         parameters: {
             query?: never;
             header?: never;
@@ -5821,6 +5962,32 @@ export interface operations {
             };
         };
     };
+    sendInRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageCreated"];
+                };
+            };
+        };
+    };
     report: {
         parameters: {
             query?: never;
@@ -6008,6 +6175,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatchmakingCreated"];
+                };
+            };
+        };
+    };
+    sendAfterGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageCreated"];
                 };
             };
         };

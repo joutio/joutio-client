@@ -83,6 +83,14 @@ describe('notificationTarget', () => {
     expect(notificationTarget(notice({ type: 'CHALLENGE_ACCEPTED' }), now)).toEqual(rooms)
   })
 
+  it('mène un message au salon qui attend, au chat de la partie jouée, ou nulle part', () => {
+    const message = (patch: Partial<NotificationLink>) => notice({ type: 'CHAT_MESSAGE', roomId: null, ...patch })
+    expect(notificationTarget(message({ roomId: 'r1' }), now)).toEqual({ kind: 'room', id: 'r1' })
+    expect(notificationTarget(message({ gameId: 'g1' }), now)).toEqual({ kind: 'chat', gameId: 'g1' })
+    expect(notificationTarget(message({}), now)).toEqual({ kind: 'none' })
+    expect(opensScreen(message({}))).toBe(false)
+  })
+
   it('se replie quand la notification a expiré ou que sa cible manque', () => {
     expect(notificationTarget(notice({ type: 'WIZZ', expiresAt: '2026-11-12T11:00:00Z' }), now)).toEqual({
       kind: 'fallback',

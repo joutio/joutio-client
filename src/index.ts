@@ -1,5 +1,6 @@
 export * from './core/index.js'
 export * from './features/account/index.js'
+export * from './features/chat/index.js'
 export * from './features/game/index.js'
 export * from './features/home/index.js'
 export * from './features/moderation/index.js'

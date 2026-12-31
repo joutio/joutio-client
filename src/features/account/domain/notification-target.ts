@@ -2,7 +2,7 @@ import type { NotificationItem, NotificationType } from '../types.js'
 
 /**
  * Ce qu'il faut pour annoncer et ouvrir une notification : une ligne de la boîte, le toast poussé (même record) ou un
- * push mobile, qui ne porte ni acteur, ni sujet, ni état de lecture, ni salon.
+ * push mobile, qui ne porte ni acteur, ni sujet, ni état de lecture ; il ne nomme un salon que pour un message.
  */
 export type NotificationLink = Pick<NotificationItem, 'notificationId' | 'type' | 'sourceId' | 'gameId' | 'expiresAt'> &
   Partial<Pick<NotificationItem, 'actor' | 'topic' | 'read' | 'roomId'>>
@@ -15,6 +15,8 @@ export type NotificationTarget =
   | { kind: 'player'; id: string }
   | { kind: 'challenges'; tab: ChallengesTab }
   | { kind: 'room'; id: string }
+  /** Le chat d'une partie jouée, ouvert par-dessus son résultat. */
+  | { kind: 'chat'; gameId: string }
   /** Le signalement d'une question, dans l'atelier (`GET /api/screens/workshop/reports/{reportId}`). */
   | { kind: 'question-report'; reportId: string }
   | { kind: 'topic'; topicId: string }
@@ -36,13 +38,15 @@ const INVITATIONS: Partial<Record<NotificationType, ChallengesTab>> = {
 
 /**
  * Elle ne fait qu'informer : marquée lue, sans redirection ni chevron. Un défi refusé, ou accepté dont le salon n'attend
- * plus (`roomId` nul) ; un push ne dit rien du salon, il ouvre donc les Salons.
+ * plus (`roomId` nul) ; un push ne dit rien du salon, il ouvre donc les Salons. Un message dont le salon a fini sans partie.
  */
-const informative = ({ type, roomId }: Pick<NotificationLink, 'type' | 'roomId'>) =>
-  type === 'CHALLENGE_DECLINED' || (type === 'CHALLENGE_ACCEPTED' && roomId === null)
+const informative = ({ type, roomId, gameId }: Pick<NotificationLink, 'type' | 'roomId' | 'gameId'>) =>
+  type === 'CHALLENGE_DECLINED' ||
+  (type === 'CHALLENGE_ACCEPTED' && roomId === null) ||
+  (type === 'CHAT_MESSAGE' && !roomId && !gameId)
 
 /** Vrai si toucher la notification ouvre un écran (chevron de la ligne). */
-export const opensScreen = (notice: Pick<NotificationLink, 'type' | 'roomId'>) => !informative(notice)
+export const opensScreen = (notice: Pick<NotificationLink, 'type' | 'roomId' | 'gameId'>) => !informative(notice)
 
 const isExpired = (expiresAt: string | null, now: number) => Boolean(expiresAt && Date.parse(expiresAt) <= now)
 
@@ -67,6 +71,9 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
       return { kind: 'challenges', tab: 'received' }
     case 'WIZZ':
       return { kind: 'room', id: notice.sourceId }
+    case 'CHAT_MESSAGE':
+      if (notice.gameId) return { kind: 'chat', gameId: notice.gameId }
+      return notice.roomId ? { kind: 'room', id: notice.roomId } : { kind: 'none' }
     case 'QUESTION_REPORTED':
       return { kind: 'question-report', reportId: notice.sourceId }
     case 'PLAYER_REPORTED':
