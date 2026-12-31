@@ -1,3 +1,9 @@
+## [0.47.0](https://github.com/joutio/joutio-client/compare/v0.46.0...v0.47.0) (2026-12-31)
+
+### Features
+
+* **game:** count down to the start of a room ([bcfbb90](https://github.com/joutio/joutio-client/commit/bcfbb909c81746510c39d8e4ec7657d101ad34f4))
+
 ## [0.46.0](https://github.com/joutio/joutio-client/compare/v0.45.0...v0.46.0) (2026-12-31)
 
 ### Features
