@@ -1,3 +1,10 @@
+## [0.54.0](https://github.com/joutio/joutio-client/compare/v0.53.0...v0.54.0) (2027-01-01)
+
+### Features
+
+* **i18n:** add the texts of the seeker card ([4ec8748](https://github.com/joutio/joutio-client/commit/4ec8748de885b96015f7b7f663ebdea12e813930))
+* **topics:** close a ranking with the player ranked further ([b559549](https://github.com/joutio/joutio-client/commit/b559549435700011e12f2894249c1163ba034609))
+
 ## [0.53.0](https://github.com/joutio/joutio-client/compare/v0.52.0...v0.53.0) (2027-01-01)
 
 ### Features
