@@ -7,13 +7,13 @@ import type { NotificationItem, NotificationType } from '../types.js'
 export type NotificationLink = Pick<NotificationItem, 'notificationId' | 'type' | 'sourceId' | 'gameId' | 'expiresAt'> &
   Partial<Pick<NotificationItem, 'actor' | 'topic' | 'read' | 'roomId'>>
 
-/** Onglets de Défis (`defis.md`), Reçus par défaut. */
-export type ChallengesTab = 'received' | 'sent' | 'rooms'
+/** Onglets de Social (`social.md` § 1). */
+export type SocialSection = 'challenges' | 'rooms' | 'players'
 
 /** L'écran qu'ouvre une notification ; chaque app le traduit en route. */
 export type NotificationTarget =
   | { kind: 'player'; id: string }
-  | { kind: 'challenges'; tab: ChallengesTab }
+  | { kind: 'social'; section: SocialSection }
   | { kind: 'room'; id: string }
   /** Le chat d'une partie jouée, ouvert par-dessus son résultat. */
   | { kind: 'chat'; gameId: string }
@@ -27,13 +27,13 @@ export type NotificationTarget =
   | { kind: 'suspended' }
   /** Informative : marquée lue, rien ne s'ouvre. */
   | { kind: 'none' }
-  /** `challenges` : onglet de Défis où retomber, `null` hors invitation. */
-  | { kind: 'fallback'; challenges: ChallengesTab | null; expired: boolean }
+  /** `social` : onglet de Social où retomber, `null` hors invitation. */
+  | { kind: 'fallback'; social: SocialSection | null; expired: boolean }
 
-/** Onglet de Défis d'une invitation (`notifications.md` § 2) : défi reçu ou relance → Reçus. */
-const INVITATIONS: Partial<Record<NotificationType, ChallengesTab>> = {
-  CHALLENGE_RECEIVED: 'received',
-  WIZZ: 'received',
+/** Onglet de Social d'une invitation (`notifications.md` § 2) : défi reçu ou relance → Défis. */
+const INVITATIONS: Partial<Record<NotificationType, SocialSection>> = {
+  CHALLENGE_RECEIVED: 'challenges',
+  WIZZ: 'challenges',
 }
 
 /**
@@ -54,7 +54,7 @@ const isExpired = (expiresAt: string | null, now: number) => Boolean(expiresAt &
 export function notificationTarget(notice: NotificationLink, now: number): NotificationTarget {
   const fallback: NotificationTarget = {
     kind: 'fallback',
-    challenges: INVITATIONS[notice.type] ?? null,
+    social: INVITATIONS[notice.type] ?? null,
     // Seule une invitation expire : un push porte aussi l'échéance de sa livraison, sans rapport avec sa cible.
     expired: notice.type in INVITATIONS && isExpired(notice.expiresAt, now),
   }
@@ -62,7 +62,7 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
   if (fallback.expired) return fallback
   switch (notice.type) {
     case 'CHALLENGE_ACCEPTED':
-      return { kind: 'challenges', tab: 'rooms' }
+      return { kind: 'social', section: 'rooms' }
     case 'CHALLENGE_DECLINED':
       return { kind: 'none' }
     case 'FOLLOW':
@@ -71,7 +71,7 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
     case 'PLAYER_REGISTERED':
       return { kind: 'player', id: notice.sourceId }
     case 'CHALLENGE_RECEIVED':
-      return { kind: 'challenges', tab: 'received' }
+      return { kind: 'social', section: 'challenges' }
     case 'WIZZ':
       return { kind: 'room', id: notice.sourceId }
     case 'CHAT_MESSAGE':

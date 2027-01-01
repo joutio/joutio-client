@@ -15,11 +15,12 @@ export type ChallengeSort = NonNullable<NonNullable<ApiParams<'get', '/api/scree
  */
 export const useChallengesScreen = ({
   sort = 'EXPIRY',
+  size,
   enabled = true,
-}: { sort?: ChallengeSort; enabled?: boolean } = {}) =>
+}: { sort?: ChallengeSort; /** Défis reçus par page, 20 par défaut. */ size?: number; enabled?: boolean } = {}) =>
   useScreenPages(
     '/api/screens/challenges',
-    { query: { sort } },
+    { query: { sort, ...(size && { size }) } },
     { triggers: ['CHALLENGES', 'ROOMS'], enabled, pageOf: (screen) => screen.received },
   )
 

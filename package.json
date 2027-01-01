@@ -142,7 +142,7 @@
     "zustand": "^5.0.0"
   },
   "joutio": {
-    "server": "0.13.0"
+    "server": "0.14.0"
   },
   "overrides": {
     "openapi-typescript": {

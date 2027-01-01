@@ -3086,7 +3086,7 @@ export interface components {
             /** Format: int32 */
             followers: number;
             /** @enum {string} */
-            tab: "FOLLOWING" | "FOLLOWERS";
+            tab: "ALL" | "FOLLOWING" | "FOLLOWERS";
             players: components["schemas"]["SearchResponsePlayerRowItem"];
         };
         ShellScreen: {
@@ -6656,7 +6656,7 @@ export interface operations {
     social: {
         parameters: {
             query?: {
-                tab?: "FOLLOWING" | "FOLLOWERS";
+                tab?: "ALL" | "FOLLOWING" | "FOLLOWERS";
                 q?: string;
                 sort?: "PRESENCE" | "RECENT" | "OLDEST";
                 page?: number;

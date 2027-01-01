@@ -32,8 +32,8 @@ describe('notificationTarget', () => {
     })
     expect(notificationTarget(notice({ type: 'FOLLOW' }), now)).toEqual({ kind: 'player', id: 'u2' })
     expect(notificationTarget(notice({ type: 'CHALLENGE_RECEIVED' }), now)).toEqual({
-      kind: 'challenges',
-      tab: 'received',
+      kind: 'social',
+      section: 'challenges',
     })
     expect(notificationTarget(notice({ type: 'WIZZ' }), now)).toEqual({ kind: 'room', id: 's1' })
     expect(notificationTarget(notice({ type: 'QUESTION_REPORTED', topic: null }), now)).toEqual({
@@ -74,7 +74,7 @@ describe('notificationTarget', () => {
   })
 
   it('ouvre les Salons pour un défi accepté, tant que son salon attend', () => {
-    const rooms = { kind: 'challenges', tab: 'rooms' }
+    const rooms = { kind: 'social', section: 'rooms' }
     const open = notice({ type: 'CHALLENGE_ACCEPTED', roomId: 'r1' })
     expect(notificationTarget(open, now)).toEqual(rooms)
     expect(opensScreen(open)).toBe(true)
@@ -98,12 +98,12 @@ describe('notificationTarget', () => {
   it('se replie quand la notification a expiré ou que sa cible manque', () => {
     expect(notificationTarget(notice({ type: 'WIZZ', expiresAt: '2026-11-12T11:00:00Z' }), now)).toEqual({
       kind: 'fallback',
-      challenges: 'received',
+      social: 'challenges',
       expired: true,
     })
     expect(notificationTarget(notice({ type: 'TOPIC_UNPUBLISHED', topic: null }), now)).toEqual({
       kind: 'fallback',
-      challenges: null,
+      social: null,
       expired: false,
     })
   })
