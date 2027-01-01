@@ -10,6 +10,9 @@ export type RoomState = Schema<'RoomState'>
 export type RoomPlace = Schema<'RoomStatePlace'>
 export type MatchmakingScreen = Schema<'MatchmakingScreen'>
 export type MatchmakingState = Schema<'MatchmakingState'>
+/** Les joueurs qui cherchent un adversaire, et l'un d'eux. */
+export type SearchesScreen = Schema<'SearchesScreen'>
+export type SearchItem = Schema<'SearchesScreenSearchItem'>
 export type DuelScreen = Schema<'DuelScreen'>
 export type DuelState = Schema<'DuelState'>
 export type DuelRound = Schema<'DuelRound'>

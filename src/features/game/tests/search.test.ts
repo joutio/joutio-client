@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { searchSecondsLeftOf, searchSecondsOf } from '../domain/search.js'
 
 describe('searchSecondsOf', () => {
-  const state = { status: 'SEARCHING' as const, opponentId: null, roomId: null }
+  const state = { status: 'SEARCHING', opponentId: null, roomId: null }
 
   it('lit la durée entre le démarrage et l’échéance', () => {
     const started = { ...state, startedAt: '2026-12-27T10:00:00Z', deadlineAt: '2026-12-27T10:00:12Z' }
@@ -18,6 +18,6 @@ describe('searchSecondsOf', () => {
   })
 
   it('n’en a pas tant que la recherche n’est pas démarrée', () => {
-    expect(searchSecondsOf({ ...state, status: 'PREPARING', startedAt: null, deadlineAt: null })).toBeNull()
+    expect(searchSecondsOf({ startedAt: null, deadlineAt: null })).toBeNull()
   })
 })

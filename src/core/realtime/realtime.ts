@@ -1,16 +1,26 @@
 import { Client, ReconnectionTimeMode, type StompConfig } from '@stomp/stompjs'
 import type { Schema } from '../api/types.js'
 
-/** Ce que le serveur pousse au joueur connecté, une file par genre (`/user/queue/<nom>`). */
+/** Ce que le serveur pousse, une file par genre : celles du joueur (`/user/queue/<nom>`), et `searches`, la même pour tous. */
 export interface Pushed {
   feed: Schema<'FeedSignal'>
   notifications: Schema<'NotificationItem'>
   games: Schema<'DuelState'>
   /** Un joueur suivi vient d'arriver en ligne. */
   presence: Schema<'PlayerRowItem'>
+  /** Quelqu'un cherche un adversaire, ou plus personne. */
+  searches: Schema<'SearchesSignal'>
 }
 
-const QUEUES = ['feed', 'notifications', 'games', 'presence'] as const
+const DESTINATIONS = {
+  feed: '/user/queue/feed',
+  notifications: '/user/queue/notifications',
+  games: '/user/queue/games',
+  presence: '/user/queue/presence',
+  searches: '/topic/searches',
+} as const satisfies Record<keyof Pushed, string>
+
+const QUEUES = Object.keys(DESTINATIONS) as (keyof Pushed)[]
 
 /** `idle` : fermée ; `connecting` : première tentative ; `reconnecting` : perdue, elle se rétablit seule. */
 export type RealtimeStatus = 'idle' | 'connecting' | 'online' | 'reconnecting'
@@ -60,7 +70,7 @@ export function createRealtime({ url, accessToken, stomp }: RealtimeOptions) {
           if (opening === 0) change('online')
         })
         client.subscribe(
-          `/user/queue/${queue}`,
+          DESTINATIONS[queue],
           ({ body }) => {
             const message = JSON.parse(body) as never
             listeners.get(queue)?.forEach((listener) => listener(message))

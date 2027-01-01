@@ -2,10 +2,11 @@ import { onlineManager, useQueryClient, type Query, type QueryClient } from '@ta
 import { useEffect } from 'react'
 import { afterPendingShown } from '../action/hold.js'
 import type { Schema } from '../api/types.js'
-import { triggeredBy, triggersOf } from '../feed/signals.js'
+import { SEARCHES, triggeredBy, triggersOf } from '../feed/signals.js'
 import { useJoutio } from '../runtime/context.js'
 import { SCREENS } from '../screen/keys.js'
 import { duelStateKey, newestState } from './duel-state.js'
+import { searchingKey, type SearchesSignal } from './searching.js'
 import { useConnectionStatus } from './use-connection-status.js'
 
 /** Relit des écrans à partir de maintenant : une lecture déjà partie a pu précéder le changement, elle est abandonnée. */
@@ -17,7 +18,7 @@ async function reread(queryClient: QueryClient, concerned?: (query: Query) => bo
 
 /**
  * Le temps réel de l'app connectée, monté une fois. La connexion est ouverte tant que l'app est au premier plan. Un
- * signal relit les écrans qu'il concerne (après la durée minimale d'une action en cours) ; un état de duel est gardé pour l'arène. Le serveur ne rejoue rien : à chaque
+ * signal relit les écrans qu'il concerne (après la durée minimale d'une action en cours) ; un état de duel est gardé pour l'arène, et l'heure jusqu'à laquelle quelqu'un cherche, pour l'éclair. Le serveur ne rejoue rien : à chaque
  * connexion, la première comprise, les écrans affichés se relisent.
  */
 export function useRealtime() {
@@ -52,6 +53,15 @@ export function useRealtime() {
     () =>
       realtime.listen('games', (state) => {
         queryClient.setQueryData<Schema<'DuelState'>>(duelStateKey(state.gameId), (known) => newestState(known, state))
+      }),
+    [queryClient, realtime],
+  )
+
+  useEffect(
+    () =>
+      realtime.listen('searches', (searches) => {
+        queryClient.setQueryData<SearchesSignal>(searchingKey, searches)
+        void reread(queryClient, (query) => triggersOf(query).includes(SEARCHES))
       }),
     [queryClient, realtime],
   )

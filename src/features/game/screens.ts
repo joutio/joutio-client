@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useAction } from '../../core/action/use-action.js'
+import { SEARCHES } from '../../core/feed/signals.js'
 import { duelStateKey, newestState } from '../../core/realtime/duel-state.js'
 import { useScreen } from '../../core/screen/use-screen.js'
 import { useScreenPages } from '../../core/screen/use-screen-pages.js'
@@ -54,6 +55,9 @@ export const useRoomScreen = (roomId: string) =>
       ],
     },
   )
+
+/** Ceux qui cherchent un adversaire, et des sujets à lancer ; relu dès qu'une recherche commence ou se termine. */
+export const useSearchesScreen = () => useScreen('/api/screens/searches', {}, { triggers: [SEARCHES] })
 
 /** Une recherche d'adversaire, relue à chaque changement. Quitter l'écran avant son issue l'annule. */
 export function useMatchmakingScreen(matchmakingId: string) {

@@ -5,11 +5,14 @@ import type { Schema } from '../api/types.js'
 export type FeedSignal = Schema<'FeedSignal'>
 export type FeedType = FeedSignal['type']
 
+/** La file commune `/topic/searches` : une recherche d'adversaire, de n'importe qui, commence ou se termine. */
+export const SEARCHES = 'SEARCHES' as const
+
 /**
  * Ce qui fait relire un écran : un type de signal, quel que soit l'identifiant, ou un type pour un identifiant précis
  * (la salle affichée, le sujet ouvert).
  */
-export type ScreenTrigger = FeedType | { type: FeedType; id: string }
+export type ScreenTrigger = FeedType | typeof SEARCHES | { type: FeedType; id: string }
 
 /** Les déclencheurs d'une lecture d'écran, portés par `meta.triggers`. */
 export const triggersOf = (query: Query): readonly ScreenTrigger[] =>
