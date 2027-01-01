@@ -1,3 +1,9 @@
+## [0.53.0](https://github.com/joutio/joutio-client/compare/v0.52.0...v0.53.0) (2027-01-01)
+
+### Features
+
+* **social:** open social where something waits and lead notifications there ([d8a119f](https://github.com/joutio/joutio-client/commit/d8a119f8240b3cbbb0168e84dcd2981fc6afb6e3))
+
 ## [0.52.0](https://github.com/joutio/joutio-client/compare/v0.51.0...v0.52.0) (2027-01-01)
 
 ### Features
