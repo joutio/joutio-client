@@ -1,3 +1,9 @@
+## [0.55.0](https://github.com/joutio/joutio-client/compare/v0.54.0...v0.55.0) (2027-01-01)
+
+### Features
+
+* **game:** read the searching players, choose one and search on a random topic ([dbc8151](https://github.com/joutio/joutio-client/commit/dbc815182b14d15ddc35a23072955f3a7b8f1221))
+
 ## [0.54.0](https://github.com/joutio/joutio-client/compare/v0.53.0...v0.54.0) (2027-01-01)
 
 ### Features
