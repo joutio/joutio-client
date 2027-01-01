@@ -80,6 +80,10 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'matchmaking:own': ['Action impossible', 'Cette recherche est la tienne.'],
   'matchmaking:notFound': ['Recherche terminée', 'Cette recherche n’existe plus.'],
   'matchmaking:playerNotInMatchmaking': ['Recherche inaccessible', 'Cette recherche appartient à un autre joueur.'],
+  'quickMatch:alreadyJoined': ['Adversaire déjà trouvé', 'Un autre joueur l’a choisi juste avant toi.'],
+  'quickMatch:notFound': ['Joueur indisponible', 'Ce joueur n’attend plus d’adversaire.'],
+  'quickMatch:own': ['Action impossible', 'Tu ne peux pas jouer contre toi-même.'],
+  'quickMatch:unavailable': ['Joueur indisponible', 'Ce joueur n’attend plus d’adversaire.'],
   'notification:invalidPushToken': ['Notifications indisponibles', 'Cet appareil n’a pas pu être enregistré.'],
   'notification:mandatoryCategory': [
     'Catégorie obligatoire',

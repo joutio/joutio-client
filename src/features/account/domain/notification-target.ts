@@ -15,6 +15,8 @@ export type NotificationTarget =
   | { kind: 'player'; id: string }
   | { kind: 'social'; section: SocialSection }
   | { kind: 'room'; id: string }
+  /** Jouer : ceux qui attendent un adversaire. */
+  | { kind: 'quick-match' }
   /** Le chat d'une partie jouée, ouvert par-dessus son résultat. */
   | { kind: 'chat'; gameId: string }
   /** Le signalement d'une question, dans l'atelier (`GET /api/screens/workshop/reports/{reportId}`). */
@@ -74,6 +76,8 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
       return { kind: 'social', section: 'challenges' }
     case 'WIZZ':
       return { kind: 'room', id: notice.sourceId }
+    case 'OPPONENT_WAITING':
+      return { kind: 'quick-match' }
     case 'CHAT_MESSAGE':
       if (notice.gameId) return { kind: 'chat', gameId: notice.gameId }
       return notice.roomId ? { kind: 'room', id: notice.roomId } : { kind: 'none' }

@@ -321,6 +321,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/quick-match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["open"];
+        post?: never;
+        delete: operations["close_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/quick-match/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["become"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/push-devices/{installationId}": {
         parameters: {
             query?: never;
@@ -697,7 +729,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["close_1"];
+        put: operations["close_2"];
         post?: never;
         delete?: never;
         options?: never;
@@ -793,7 +825,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["close_2"];
+        put: operations["close_3"];
         post?: never;
         delete: operations["reopen"];
         options?: never;
@@ -923,6 +955,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["sendInRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quick-matches/{quickMatchId}/room": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["join"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1178,7 +1226,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["close_3"];
+        post: operations["close_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1537,6 +1585,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/screens/quick-matches/{quickMatchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["read_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/screens/profile": {
         parameters: {
             query?: never;
@@ -1656,7 +1720,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["read_2"];
+        get: operations["read_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1720,7 +1784,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["read_3"];
+        get: operations["read_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1768,7 +1832,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["read_4"];
+        get: operations["read_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2295,6 +2359,18 @@ export interface components {
             /** @enum {string} */
             language: "fr" | "en";
         };
+        OpenQuickMatchRequest: {
+            /** Format: uuid */
+            topicId: string | null;
+        };
+        QuickMatchOpen: {
+            /** Format: uuid */
+            quickMatchId: string;
+        };
+        AvailabilityRequest: {
+            /** @enum {string} */
+            availability: "PRESENT" | "BUSY" | "AWAY";
+        };
         RegisterPushDeviceRequest: {
             token: string;
             /** @enum {string} */
@@ -2464,6 +2540,10 @@ export interface components {
         MessageCreated: {
             /** Format: uuid */
             messageId: string;
+        };
+        QuickMatchRoomOpened: {
+            /** Format: uuid */
+            roomId: string;
         };
         ReportQuestionRequest: {
             /** Format: uuid */
@@ -3125,6 +3205,22 @@ export interface components {
             tab: "ALL" | "FOLLOWING" | "FOLLOWERS";
             players: components["schemas"]["SearchResponsePlayerRowItem"];
         };
+        DuelPlayerCard: {
+            player: components["schemas"]["PlayerCard"];
+            /** Format: int32 */
+            rating: number | null;
+            country: string | null;
+        };
+        SeekerCard: {
+            player: components["schemas"]["DuelPlayerCard"];
+            title: components["schemas"]["EquippedTitleItem"] | null;
+            /** Format: int32 */
+            wins: number;
+            /** Format: int32 */
+            duels: number;
+            /** Format: int32 */
+            ratingToWin: number;
+        };
         ShellScreen: {
             /** Format: int32 */
             unreadNotifications: number;
@@ -3134,8 +3230,9 @@ export interface components {
             moderationBadge: number;
             incomingRematch: components["schemas"]["ShellScreenIncomingRematch"] | null;
             activeGames: components["schemas"]["ShellScreenActiveGame"][];
-            /** Format: date-time */
-            searchingUntil: string | null;
+            /** Format: int32 */
+            waitingPlayers: number;
+            quickMatch: components["schemas"]["ShellScreenOwnQuickMatch"];
         };
         ShellScreenActiveGame: {
             /** Format: uuid */
@@ -3152,6 +3249,14 @@ export interface components {
             topic: components["schemas"]["TopicItem"];
             /** Format: date-time */
             expiresAt: string;
+        };
+        ShellScreenOwnQuickMatch: {
+            card: components["schemas"]["SeekerCard"] | null;
+            /** Format: uuid */
+            quickMatchId: string | null;
+            topic: components["schemas"]["TopicItem"] | null;
+            /** @enum {string|null} */
+            availability: "PRESENT" | "BUSY" | "AWAY" | null;
         };
         PremiumItem: {
             /** Format: date-time */
@@ -3178,28 +3283,21 @@ export interface components {
             premium: components["schemas"]["PremiumItem"] | null;
             staff: boolean;
         };
-        DuelPlayerCard: {
-            player: components["schemas"]["PlayerCard"];
-            /** Format: int32 */
-            rating: number | null;
-            country: string | null;
-        };
         SearchesScreen: {
             searches: components["schemas"]["SearchesScreenSearchItem"][];
-            topics: components["schemas"]["TopicItem"][];
+            quickMatches: components["schemas"]["SearchesScreenQuickMatchItem"][];
+        };
+        SearchesScreenQuickMatchItem: {
+            /** Format: uuid */
+            quickMatchId: string;
+            seeker: components["schemas"]["SeekerCard"];
+            topic: components["schemas"]["TopicItem"] | null;
         };
         SearchesScreenSearchItem: {
             /** Format: uuid */
             matchmakingId: string;
-            player: components["schemas"]["DuelPlayerCard"];
-            title: components["schemas"]["EquippedTitleItem"] | null;
+            seeker: components["schemas"]["SeekerCard"];
             topic: components["schemas"]["TopicItem"] | null;
-            /** Format: int32 */
-            wins: number;
-            /** Format: int32 */
-            duels: number;
-            /** Format: int32 */
-            ratingToWin: number;
             /** Format: date-time */
             startedAt: string;
             /** Format: date-time */
@@ -3263,6 +3361,14 @@ export interface components {
             present: boolean;
             /** Format: date-time */
             remindableAt: string | null;
+        };
+        QuickMatchScreen: {
+            /** Format: uuid */
+            quickMatchId: string;
+            topic: components["schemas"]["TopicItem"] | null;
+            opponent: components["schemas"]["DuelPlayerCard"] | null;
+            /** Format: uuid */
+            roomId: string | null;
         };
         BadgeCollection: {
             /** Format: int32 */
@@ -3462,7 +3568,7 @@ export interface components {
             /** Format: uuid */
             notificationId: string;
             /** @enum {string} */
-            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "TOPIC_MEMBER_ADDED" | "ACCOUNT_SUSPENDED" | "CHAT_MESSAGE" | "PLAYER_REPORTED" | "CONTENT_NOTICE_RECEIVED" | "PLAYER_REGISTERED";
+            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "OPPONENT_WAITING" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "TOPIC_MEMBER_ADDED" | "ACCOUNT_SUSPENDED" | "CHAT_MESSAGE" | "PLAYER_REPORTED" | "CONTENT_NOTICE_RECEIVED" | "PLAYER_REGISTERED";
             actor: components["schemas"]["PlayerCard"] | null;
             topic: components["schemas"]["TopicItem"] | null;
             /** Format: uuid */
@@ -4315,12 +4421,12 @@ export interface components {
         };
         FeedSignal: {
             /** @enum {string} */
-            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "ROOMS" | "CHATS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "COLLECTION" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_GAINS" | "WORKSHOP" | "MODERATION";
+            type: "ACCOUNT" | "CHALLENGES" | "MATCHMAKINGS" | "QUICK_MATCHES" | "ROOMS" | "CHATS" | "NOTIFICATIONS" | "PROFILE" | "SETTINGS" | "PROGRESSION" | "COLLECTION" | "FOLLOWS" | "BLOCKS" | "FOLLOWED_TOPICS" | "GAMES" | "GAME_GAINS" | "WORKSHOP" | "MODERATION";
             ids: string[];
         };
         SearchesSignal: {
-            /** Format: date-time */
-            searchingUntil: string | null;
+            /** Format: int32 */
+            waitingPlayers: number;
         };
     };
     responses: never;
@@ -4923,6 +5029,70 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdatePlayerLanguageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenQuickMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickMatchOpen"];
+                };
+            };
+        };
+    };
+    close_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    become: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityRequest"];
             };
         };
         responses: {
@@ -5630,7 +5800,7 @@ export interface operations {
             };
         };
     };
-    close_1: {
+    close_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5791,7 +5961,7 @@ export interface operations {
             };
         };
     };
-    close_2: {
+    close_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -6021,6 +6191,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MessageCreated"];
+                };
+            };
+        };
+    };
+    join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quickMatchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickMatchRoomOpened"];
                 };
             };
         };
@@ -6378,7 +6570,7 @@ export interface operations {
             };
         };
     };
-    close_3: {
+    close_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -6911,6 +7103,28 @@ export interface operations {
             };
         };
     };
+    read_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quickMatchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickMatchScreen"];
+                };
+            };
+        };
+    };
     profile: {
         parameters: {
             query?: never;
@@ -7062,7 +7276,7 @@ export interface operations {
             };
         };
     };
-    read_2: {
+    read_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -7157,7 +7371,7 @@ export interface operations {
             };
         };
     };
-    read_3: {
+    read_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -7225,7 +7439,7 @@ export interface operations {
             };
         };
     };
-    read_4: {
+    read_5: {
         parameters: {
             query?: never;
             header?: never;

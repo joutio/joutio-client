@@ -36,6 +36,7 @@ describe('notificationTarget', () => {
       section: 'challenges',
     })
     expect(notificationTarget(notice({ type: 'WIZZ' }), now)).toEqual({ kind: 'room', id: 's1' })
+    expect(notificationTarget(notice({ type: 'OPPONENT_WAITING' }), now)).toEqual({ kind: 'quick-match' })
     expect(notificationTarget(notice({ type: 'QUESTION_REPORTED', topic: null }), now)).toEqual({
       kind: 'question-report',
       reportId: 's1',

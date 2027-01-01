@@ -17,21 +17,26 @@ async function reread(queryClient: QueryClient, concerned?: (query: Query) => bo
 }
 
 /**
- * Le temps réel de l'app connectée, monté une fois. La connexion est ouverte tant que l'app est au premier plan. Un
- * signal relit les écrans qu'il concerne (après la durée minimale d'une action en cours) ; un état de duel est gardé pour l'arène, et l'heure jusqu'à laquelle quelqu'un cherche, pour l'éclair. Le serveur ne rejoue rien : à chaque
+ * Le temps réel de l'app connectée, monté une fois. La connexion est ouverte tant que l'app est au premier plan, ou en arrière-plan avec `background`. Un
+ * signal relit les écrans qu'il concerne (après la durée minimale d'une action en cours) ; un état de duel est gardé pour l'arène, et le nombre de joueurs qui attendent, pour l'éclair. Le serveur ne rejoue rien : à chaque
  * connexion, la première comprise, les écrans affichés se relisent.
  */
-export function useRealtime() {
+export function useRealtime({
+  background = false,
+}: {
+  /** La garder ouverte app cachée : le web n'a que cette connexion pour prévenir le joueur. */ background?: boolean
+} = {}) {
   const { realtime, useAppVisible } = useJoutio()
   const queryClient = useQueryClient()
   const visible = useAppVisible()
   const status = useConnectionStatus()
+  const connected = visible || background
 
   useEffect(() => {
-    if (!visible) return
+    if (!connected) return
     realtime.open()
     return realtime.close
-  }, [realtime, visible])
+  }, [connected, realtime])
 
   useEffect(() => onlineManager.subscribe((online) => online && realtime.restart()), [realtime])
 

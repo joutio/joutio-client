@@ -5,7 +5,7 @@ import type { Schema } from '../api/types.js'
 export type FeedSignal = Schema<'FeedSignal'>
 export type FeedType = FeedSignal['type']
 
-/** La file commune `/topic/searches` : une recherche d'adversaire, de n'importe qui, commence ou se termine. */
+/** La file commune `/topic/searches` : un joueur, n'importe lequel, attend un adversaire ou ne l'attend plus. */
 export const SEARCHES = 'SEARCHES' as const
 
 /**

@@ -2,20 +2,24 @@
 import { act, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeHttp, renderWithJoutio } from '../../../testing/joutio.js'
-import { searchRefusalOf, winRateOf } from '../domain/search.js'
+import { searchRefusalOf, waitingPlayersOf, winRateOf, type WaitingPlayer } from '../domain/search.js'
 import { useSeekerDeck } from '../seeker-deck.js'
-import type { SearchItem } from '../types.js'
+import type { SearchesScreen } from '../types.js'
 
 const NOW = Date.parse('2026-11-24T10:00:00Z')
-const search = (matchmakingId: string, seconds = 50) =>
+const search = (key: string, seconds = 50) =>
   ({
-    matchmakingId,
+    key,
+    quickMatch: false,
     startedAt: new Date(NOW + (seconds - 60) * 1000).toISOString(),
     deadlineAt: new Date(NOW + seconds * 1000).toISOString(),
-  }) as SearchItem
+  }) as WaitingPlayer
+
+/** Une partie rapide : sans échéance. */
+const quickMatch = (key: string) => ({ key, quickMatch: true, startedAt: null, deadlineAt: null }) as WaitingPlayer
 
 describe('useSeekerDeck', () => {
-  const render = (initial: SearchItem[], post: () => unknown = () => ({ roomId: 'r1' })) => {
+  const render = (initial: WaitingPlayer[], post: () => unknown = () => ({ roomId: 'r1' })) => {
     let searches = initial
     const http = fakeHttp({ post })
     const onFound = vi.fn()
@@ -27,8 +31,8 @@ describe('useSeekerDeck', () => {
       onFound,
       onRefused,
       deck,
-      ids: () => deck().cards.map((card) => card.search.matchmakingId),
-      serve: (next: SearchItem[]) => {
+      ids: () => deck().cards.map((card) => card.player.key),
+      serve: (next: WaitingPlayer[]) => {
         searches = next
         view.rerender()
       },
@@ -55,12 +59,18 @@ describe('useSeekerDeck', () => {
     expect(deck().exit).toBeUndefined()
   })
 
+  it('garde une partie rapide, sans décompte', () => {
+    const { deck, ids } = render([quickMatch('a'), search('b')])
+    expect(ids()).toEqual(['a', 'b'])
+    expect(deck().cards[0]?.secondsLeft).toBeNull()
+  })
+
   it('une carte passée ne revient que si on la redemande', () => {
     const { deck, ids, swipe } = render([search('a'), search('b')])
     swipe('left')
     swipe('left')
     expect(ids()).toEqual([])
-    expect(deck().searching).toHaveLength(2)
+    expect(deck().waiting).toHaveLength(2)
     act(() => deck().review('b'))
     expect(ids()).toEqual(['b'])
     act(() => deck().review())
@@ -70,8 +80,15 @@ describe('useSeekerDeck', () => {
   it('choisir une carte ouvre le salon', async () => {
     const { http, onFound, swipe } = render([search('a')])
     swipe('right')
-    await waitFor(() => expect(onFound).toHaveBeenCalledWith('r1', expect.objectContaining({ matchmakingId: 'a' })))
+    await waitFor(() => expect(onFound).toHaveBeenCalledWith('r1', expect.objectContaining({ key: 'a' })))
     expect(http.post.mock.calls[0]?.[0]).toBe('/api/matchmakings/a/room')
+  })
+
+  it('choisir une partie rapide la rejoint', async () => {
+    const { http, onFound, swipe } = render([quickMatch('q')])
+    swipe('right')
+    await waitFor(() => expect(onFound).toHaveBeenCalledWith('r1', expect.objectContaining({ key: 'q' })))
+    expect(http.post.mock.calls[0]?.[0]).toBe('/api/quick-matches/q/room')
   })
 
   it('un joueur déjà pris quitte la pile, une panne rend sa carte', async () => {
@@ -86,11 +103,22 @@ describe('useSeekerDeck', () => {
     swipe('right')
     await waitFor(() => expect(onRefused).toHaveBeenCalledTimes(2))
     await waitFor(() => expect(ids()).toEqual(['b']))
-    expect(deck().searching.map((card) => card.search.matchmakingId)).toEqual(['b'])
+    expect(deck().waiting.map((card) => card.player.key)).toEqual(['b'])
   })
 })
 
 describe('recherches', () => {
+  it('met d’abord ceux dont le temps est compté', () => {
+    const screen = {
+      searches: [{ matchmakingId: 'm' }],
+      quickMatches: [{ quickMatchId: 'q' }],
+    } as unknown as SearchesScreen
+    expect(waitingPlayersOf(screen).map(({ key, quickMatch }) => [key, quickMatch])).toEqual([
+      ['m', false],
+      ['q', true],
+    ])
+  })
+
   it('compte la part de duels gagnés', () => {
     expect(winRateOf({ wins: 3, duels: 4 })).toBe(0.75)
     expect(winRateOf({ wins: 0, duels: 0 })).toBeNull()
@@ -99,6 +127,8 @@ describe('recherches', () => {
   it('distingue un joueur déjà pris, une recherche finie et une panne', () => {
     expect(searchRefusalOf('urn:joutio:matchmaking:opponentAlreadyFound')).toBe('TAKEN')
     expect(searchRefusalOf('urn:joutio:matchmaking:ended')).toBe('OVER')
+    expect(searchRefusalOf('urn:joutio:quickMatch:alreadyJoined')).toBe('TAKEN')
+    expect(searchRefusalOf('urn:joutio:quickMatch:unavailable')).toBe('OVER')
     expect(searchRefusalOf(undefined)).toBeNull()
   })
 })

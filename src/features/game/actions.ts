@@ -21,6 +21,8 @@ export const useCreateMatchmaking = () => useAction('post', '/api/matchmakings')
 
 /** Jouer contre le joueur d'une recherche (`201` : `{ roomId }`, leur salon). `searchRefusalOf` dit pourquoi c'est refusé. */
 export const useChooseSearch = () => useAction('post', '/api/matchmakings/{matchmakingId}/room', { immediate: true })
+/** Jouer contre le joueur d'une partie rapide, de la même façon. */
+export const useJoinQuickMatch = () => useAction('post', '/api/quick-matches/{quickMatchId}/room', { immediate: true })
 
 /** Délai entre deux envois d'une réponse tant que la manche est ouverte ([parties](docs/api/parties.md)). */
 export const ANSWER_RETRY_DELAY_MS = 2_500

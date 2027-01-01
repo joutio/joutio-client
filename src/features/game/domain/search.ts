@@ -1,6 +1,28 @@
-import type { MatchmakingState, SearchItem } from '../types.js'
+import type { MatchmakingState, SearchesScreen, SeekerCard, SearchItem } from '../types.js'
 
 type SearchState = Pick<MatchmakingState, 'startedAt' | 'deadlineAt'>
+
+/** Un joueur à choisir : il cherche, jusqu'à `deadlineAt`, ou il a ouvert une partie rapide, sans échéance. */
+export interface WaitingPlayer extends SearchState {
+  /** L'identifiant de sa recherche ou de sa partie rapide. */
+  key: string
+  quickMatch: boolean
+  seeker: SeekerCard
+  topic: SearchItem['topic']
+}
+
+/** Ceux dont le temps est compté d'abord, puis les parties rapides ; chacun dans l'ordre du serveur. */
+export const waitingPlayersOf = ({ searches, quickMatches }: SearchesScreen): WaitingPlayer[] => [
+  ...searches.map(({ matchmakingId, ...search }) => ({ ...search, key: matchmakingId, quickMatch: false })),
+  ...quickMatches.map(({ quickMatchId, seeker, topic }) => ({
+    key: quickMatchId,
+    quickMatch: true,
+    seeker,
+    topic,
+    startedAt: null,
+    deadlineAt: null,
+  })),
+]
 
 /** Durée de la recherche, telle que le serveur l'a démarrée ; `null` tant qu'elle est en préparation. */
 export function searchSecondsOf(state: SearchState): number | null {
@@ -16,12 +38,18 @@ export function searchSecondsLeftOf(state: SearchState, now: number): number | n
 }
 
 /** Part de duels gagnés, de 0 à 1 ; `null` sans aucun duel. */
-export const winRateOf = ({ wins, duels }: Pick<SearchItem, 'wins' | 'duels'>): number | null =>
+export const winRateOf = ({ wins, duels }: Pick<SeekerCard, 'wins' | 'duels'>): number | null =>
   duels === 0 ? null : wins / duels
 
-/** Pourquoi une recherche ne peut plus être choisie : `TAKEN`, un autre l'a eue ; `OVER`, ce joueur ne cherche plus. `null` : un autre échec. */
-export function searchRefusalOf(problemType: string | undefined): 'TAKEN' | 'OVER' | null {
-  if (problemType === 'urn:joutio:matchmaking:opponentAlreadyFound') return 'TAKEN'
-  if (problemType === 'urn:joutio:matchmaking:ended' || problemType === 'urn:joutio:matchmaking:notFound') return 'OVER'
-  return null
+const REFUSALS: Readonly<Record<string, 'TAKEN' | 'OVER'>> = {
+  'urn:joutio:matchmaking:opponentAlreadyFound': 'TAKEN',
+  'urn:joutio:quickMatch:alreadyJoined': 'TAKEN',
+  'urn:joutio:matchmaking:ended': 'OVER',
+  'urn:joutio:matchmaking:notFound': 'OVER',
+  'urn:joutio:quickMatch:unavailable': 'OVER',
+  'urn:joutio:quickMatch:notFound': 'OVER',
 }
+
+/** Pourquoi un joueur ne peut plus être choisi : `TAKEN`, un autre l'a eu ; `OVER`, il n'attend plus. `null` : un autre échec. */
+export const searchRefusalOf = (problemType: string | undefined): 'TAKEN' | 'OVER' | null =>
+  REFUSALS[problemType ?? ''] ?? null
