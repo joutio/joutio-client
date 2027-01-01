@@ -1,3 +1,9 @@
+## [0.52.0](https://github.com/joutio/joutio-client/compare/v0.51.0...v0.52.0) (2027-01-01)
+
+### Features
+
+* **matchmaking:** stop a search before a training and drop the automatic one ([d138e91](https://github.com/joutio/joutio-client/commit/d138e91c7763e3919a9610f8048ceec9229ad986))
+
 ## [0.51.0](https://github.com/joutio/joutio-client/compare/v0.50.0...v0.51.0) (2026-12-31)
 
 ### Features
