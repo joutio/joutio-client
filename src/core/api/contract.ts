@@ -321,22 +321,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/settings/auto-train": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["autoTrain"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/me/push-devices/{installationId}": {
         parameters: {
             query?: never;
@@ -2279,9 +2263,6 @@ export interface components {
             /** @enum {string} */
             language: "fr" | "en";
         };
-        UpdatePlayerAutoTrainRequest: {
-            enabled: boolean;
-        };
         RegisterPushDeviceRequest: {
             token: string;
             /** @enum {string} */
@@ -3146,7 +3127,6 @@ export interface components {
             premium: components["schemas"]["PremiumItem"] | null;
             /** @enum {string} */
             language: "fr" | "en";
-            autoTrainOnTimeout: boolean;
             disabledNotificationCategories: ("FOLLOW" | "ROOM" | "REMATCH" | "MESSAGE" | "QUESTION" | "ACCOUNT")[];
             serverVersion: string;
         };
@@ -4880,28 +4860,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdatePlayerLanguageRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    autoTrain: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePlayerAutoTrainRequest"];
             };
         };
         responses: {

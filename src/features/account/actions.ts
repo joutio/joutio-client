@@ -1,8 +1,7 @@
 import { useAction } from '../../core/action/use-action.js'
 
-/** Réglages : langue, entraînement automatique. */
+/** Réglages : la langue. */
 export const useUpdateLanguage = () => useAction('put', '/api/me/settings/language')
-export const useUpdateAutoTrain = () => useAction('put', '/api/me/settings/auto-train')
 
 /** Compte : date de naissance, code puis suppression. */
 export const useUpdateBirthDate = () => useAction('put', '/api/me/account/birth-date')
