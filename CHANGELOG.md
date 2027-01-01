@@ -1,3 +1,9 @@
+## [0.56.0](https://github.com/joutio/joutio-client/compare/v0.55.0...v0.56.0) (2027-01-01)
+
+### Features
+
+* **home:** open a quick match, follow it across the app and join the waiting players ([b144daa](https://github.com/joutio/joutio-client/commit/b144daa9741fc1f604832b3a403615cafe9c6b53))
+
 ## [0.55.0](https://github.com/joutio/joutio-client/compare/v0.54.0...v0.55.0) (2027-01-01)
 
 ### Features
