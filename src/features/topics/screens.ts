@@ -42,11 +42,14 @@ export type LeaderboardPeriod = NonNullable<LeaderboardFilters['period']>
 /** Portée d'un classement (`WORLD` par défaut côté serveur). */
 export type LeaderboardScope = NonNullable<LeaderboardFilters['scope']>
 
+/** Joueurs par page, podium compris : assez peu pour que la ligne du joueur, en fin de liste, reste proche. */
+const LEADERBOARD_PAGE_SIZE = 10
+
 /** Tous les classements d'un sujet, en pages. */
 export const useLeaderboardScreen = (topicId: string, filters: LeaderboardFilters) =>
   useScreenPages(
     '/api/screens/topics/{topicId}/leaderboard',
-    { path: { topicId }, query: filters },
+    { path: { topicId }, query: { size: LEADERBOARD_PAGE_SIZE, ...filters } },
     {
       triggers: ['GAME_GAINS'],
       pageOf: (screen) => screen.rows,
