@@ -1,3 +1,9 @@
+## [0.57.0](https://github.com/joutio/joutio-client/compare/v0.56.0...v0.57.0) (2027-01-02)
+
+### Features
+
+* **home:** meet players in Play, ask to be told who is searching and play without an account ([dacd33b](https://github.com/joutio/joutio-client/commit/dacd33ba7bddf5a20c805203e8f0d27a944d113c))
+
 ## [0.56.0](https://github.com/joutio/joutio-client/compare/v0.55.0...v0.56.0) (2027-01-01)
 
 ### Features
