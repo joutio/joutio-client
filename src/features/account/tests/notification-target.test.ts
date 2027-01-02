@@ -9,7 +9,7 @@ import {
 
 const now = Date.parse('2026-11-12T12:00:00Z')
 
-const player = { playerId: 'u2', pseudonym: 'Ada', avatar: null, premium: false, suspended: false }
+const player = { playerId: 'u2', pseudonym: 'Ada', avatar: null, premium: false, suspended: false, guest: false }
 const topic = { topicId: 't1' } as NonNullable<NotificationLink['topic']>
 
 const notice = (patch: Partial<NotificationLink>): NotificationLink => ({
@@ -36,7 +36,7 @@ describe('notificationTarget', () => {
       section: 'challenges',
     })
     expect(notificationTarget(notice({ type: 'WIZZ' }), now)).toEqual({ kind: 'room', id: 's1' })
-    expect(notificationTarget(notice({ type: 'OPPONENT_WAITING' }), now)).toEqual({ kind: 'quick-match' })
+    expect(notificationTarget(notice({ type: 'PLAYER_SEEKING' }), now)).toEqual({ kind: 'quick-match' })
     expect(notificationTarget(notice({ type: 'QUESTION_REPORTED', topic: null }), now)).toEqual({
       kind: 'question-report',
       reportId: 's1',

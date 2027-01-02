@@ -67,6 +67,15 @@ export const contentNoticeSchema = z.object({
   goodFaith: z.boolean().refine((value) => value, key('form.required')),
 })
 
+/** Le nom de qui signale sans compte (`SubmitContentNoticeRequest` du serveur). */
+export const MAX_NOTICE_NAME = 160
+
+/** Le même signalement par un invité : il donne son nom et l'adresse où lui répondre. */
+export const guestContentNoticeSchema = contentNoticeSchema.extend({
+  name: z.string().trim().max(MAX_NOTICE_NAME, key('form.tooLong')).min(1, key('form.required')),
+  email: loginSchema.shape.email,
+})
+
 /** Description d'un bug : 10 à 2 000 caractères (`BugDescription` du serveur). */
 export const BUG_MIN_DESCRIPTION = 10
 export const MAX_BUG_DESCRIPTION = 2000

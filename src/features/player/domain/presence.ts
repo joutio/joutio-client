@@ -21,6 +21,10 @@ export function presenceDot(presence: Presence): 'online' | 'ingame' | 'offline'
   return presence === 'OFFLINE' ? 'offline' : 'online'
 }
 
+/** Les `count` premiers joueurs libres de jouer tout de suite : en ligne, ni en partie ni dans un salon. */
+export const onlinePlayers = (players: readonly PlayerRowItem[], count: number) =>
+  players.filter(({ presence }) => presence === 'ONLINE').slice(0, count)
+
 type Seen = Pick<PlayerRowItem, 'presence' | 'lastSeenAt'>
 
 function line({ presence, lastSeenAt }: Seen, seen: (when: string) => string, t: Translator, now?: number): string {

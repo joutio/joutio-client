@@ -21,10 +21,11 @@ const quickMatch = (key: string) => ({ key, quickMatch: true, startedAt: null, d
 describe('useSeekerDeck', () => {
   const render = (initial: WaitingPlayer[], post: () => unknown = () => ({ roomId: 'r1' })) => {
     let searches = initial
+    let present = true
     const http = fakeHttp({ post })
     const onFound = vi.fn()
     const onRefused = vi.fn()
-    const view = renderWithJoutio(() => useSeekerDeck(searches, { onFound, onRefused }), { http })
+    const view = renderWithJoutio(() => useSeekerDeck(searches, { present, onFound, onRefused }), { http })
     const deck = () => view.result.current
     return {
       http,
@@ -34,6 +35,10 @@ describe('useSeekerDeck', () => {
       ids: () => deck().cards.map((card) => card.player.key),
       serve: (next: WaitingPlayer[]) => {
         searches = next
+        view.rerender()
+      },
+      show: (next: boolean) => {
+        present = next
         view.rerender()
       },
       swipe: (direction: 'left' | 'right') => {
@@ -57,6 +62,18 @@ describe('useSeekerDeck', () => {
     act(() => deck().onExited(deck().exit!))
     expect(ids()).toEqual(['c'])
     expect(deck().exit).toBeUndefined()
+  })
+
+  it("ne garde, au retour à l'écran, ni la carte d'un joueur parti ni un départ inachevé", () => {
+    const { deck, ids, serve, show } = render([quickMatch('a')])
+    act(() => deck().leave('right'))
+    show(false)
+    serve([])
+    show(true)
+    expect(ids()).toEqual([])
+    expect(deck().exit).toBeUndefined()
+    serve([quickMatch('b')])
+    expect(ids()).toEqual(['b'])
   })
 
   it('garde une partie rapide, sans décompte', () => {

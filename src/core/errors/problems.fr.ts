@@ -67,11 +67,13 @@ export const problemsInFrench: Record<PlayerProblem, readonly [title: string, te
   'identity:accountSuspended': ['Compte suspendu', 'Ton compte est suspendu.'],
   'identity:invalidBirthDate': ['Date de naissance invalide', 'Vérifie la date saisie.'],
   'identity:invalidTermsVersion': ['Conditions invalides', 'Cette version des conditions n’est pas valable.'],
+  'identity:registrationRequired': ['Compte nécessaire', 'Crée ton compte pour continuer.'],
   'identity:signInNotFound': ['Connexion expirée', 'Recommence la connexion.'],
   'identity:termsVersionOutdated': [
     'Conditions mises à jour',
     'De nouvelles conditions sont en vigueur. Recommence pour les lire.',
   ],
+  'identity:tooManyGuests': ['Trop de parties sans compte', 'Réessaie plus tard, ou crée ton compte.'],
   'identity:underage': ['Âge insuffisant', 'Joutio est réservé aux joueurs de {minAge} ans et plus.'],
   'identity:userDeleted': ['Compte supprimé', 'Ce compte a été supprimé.'],
   'language:unsupported': ['Langue non prise en charge', 'Cette langue n’est pas disponible.'],

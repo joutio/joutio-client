@@ -321,6 +321,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/seeker-alert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["start"];
+        post?: never;
+        delete: operations["stop"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/quick-match": {
         parameters: {
             query?: never;
@@ -337,7 +353,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/quick-match/availability": {
+    "/api/me/quick-match/preferences": {
         parameters: {
             query?: never;
             header?: never;
@@ -345,7 +361,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["become"];
+        put: operations["change"];
         post?: never;
         delete?: never;
         options?: never;
@@ -585,7 +601,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["start"];
+        put: operations["start_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2359,17 +2375,18 @@ export interface components {
             /** @enum {string} */
             language: "fr" | "en";
         };
-        OpenQuickMatchRequest: {
-            /** Format: uuid */
-            topicId: string | null;
+        StartSeekerAlertRequest: {
+            /** @enum {string} */
+            duration: "HALF_HOUR" | "ONE_HOUR" | "TWO_HOURS";
         };
         QuickMatchOpen: {
             /** Format: uuid */
-            quickMatchId: string;
+            quickMatchId: string | null;
         };
-        AvailabilityRequest: {
-            /** @enum {string} */
-            availability: "PRESENT" | "BUSY" | "AWAY";
+        QuickMatchPreferencesRequest: {
+            visible: boolean;
+            /** Format: uuid */
+            topicId: string | null;
         };
         RegisterPushDeviceRequest: {
             token: string;
@@ -2548,7 +2565,7 @@ export interface components {
         ReportQuestionRequest: {
             /** Format: uuid */
             gameId: string;
-            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
+            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "IMAGE_RIGHTS")[];
             comment: string | null;
             /** @enum {string} */
             language: "fr" | "en";
@@ -2771,6 +2788,7 @@ export interface components {
             avatar: components["schemas"]["PlayerAvatar"] | null;
             premium: boolean;
             suspended: boolean;
+            guest: boolean;
         };
         QuestionCountItem: {
             /** Format: int64 */
@@ -2924,7 +2942,7 @@ export interface components {
         OpenReportItem: {
             /** Format: uuid */
             reportId: string;
-            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
+            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "IMAGE_RIGHTS")[];
             comment: string | null;
             /** @enum {string} */
             language: "fr" | "en";
@@ -2947,7 +2965,7 @@ export interface components {
         };
         ReasonCountItem: {
             /** @enum {string} */
-            reason: "QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT";
+            reason: "QUESTION" | "IMAGE" | "ANSWERS" | "IMAGE_RIGHTS";
             /** Format: int32 */
             count: number;
         };
@@ -3068,6 +3086,7 @@ export interface components {
             opponentType: "BOT" | "HUMAN";
             /** @enum {string|null} */
             botDifficulty: "EASY" | "NORMAL" | "HARD" | null;
+            friendly: boolean;
             /** @enum {string} */
             outcome: "WIN" | "LOSS" | "DRAW" | "IN_PROGRESS" | "CANCELLED";
             /** Format: int32 */
@@ -3106,6 +3125,8 @@ export interface components {
             leaderboard: components["schemas"]["LeaderboardRowItem"][];
             me: components["schemas"]["LeaderboardRowItem"] | null;
             recentGames: components["schemas"]["MatchItem"][];
+            /** Format: int32 */
+            totalGames: number;
             titles: components["schemas"]["TopicTitleItem"][];
         };
         TopicTitleItem: {
@@ -3252,11 +3273,17 @@ export interface components {
         };
         ShellScreenOwnQuickMatch: {
             card: components["schemas"]["SeekerCard"] | null;
+            visible: boolean;
+            topic: components["schemas"]["TopicItem"] | null;
             /** Format: uuid */
             quickMatchId: string | null;
-            topic: components["schemas"]["TopicItem"] | null;
-            /** @enum {string|null} */
-            availability: "PRESENT" | "BUSY" | "AWAY" | null;
+            alert: components["schemas"]["ShellScreenOwnSeekerAlert"];
+        };
+        ShellScreenOwnSeekerAlert: {
+            /** @enum {string} */
+            duration: "HALF_HOUR" | "ONE_HOUR" | "TWO_HOURS";
+            /** Format: date-time */
+            until: string | null;
         };
         PremiumItem: {
             /** Format: date-time */
@@ -3282,6 +3309,7 @@ export interface components {
             language: "fr" | "en";
             premium: components["schemas"]["PremiumItem"] | null;
             staff: boolean;
+            guest: boolean;
         };
         SearchesScreen: {
             searches: components["schemas"]["SearchesScreenSearchItem"][];
@@ -3417,7 +3445,11 @@ export interface components {
             statistics: components["schemas"]["ProfileScreenStatistics"];
             badges: components["schemas"]["BadgeCollection"];
             recentTitles: components["schemas"]["TitleItem"][];
+            /** Format: int32 */
+            totalTitles: number;
             recentGames: components["schemas"]["MatchItem"][];
+            /** Format: int32 */
+            totalGames: number;
         };
         ProfileScreenStatistics: {
             /** Format: int32 */
@@ -3568,7 +3600,7 @@ export interface components {
             /** Format: uuid */
             notificationId: string;
             /** @enum {string} */
-            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "OPPONENT_WAITING" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "TOPIC_MEMBER_ADDED" | "ACCOUNT_SUSPENDED" | "CHAT_MESSAGE" | "PLAYER_REPORTED" | "CONTENT_NOTICE_RECEIVED" | "PLAYER_REGISTERED";
+            type: "FOLLOW" | "CHALLENGE_RECEIVED" | "CHALLENGE_DECLINED" | "CHALLENGE_ACCEPTED" | "WIZZ" | "PLAYER_SEEKING" | "QUESTION_REPORTED" | "TOPIC_UNPUBLISHED" | "TOPIC_MEMBER_ADDED" | "ACCOUNT_SUSPENDED" | "CHAT_MESSAGE" | "PLAYER_REPORTED" | "CONTENT_NOTICE_RECEIVED" | "PLAYER_REGISTERED";
             actor: components["schemas"]["PlayerCard"] | null;
             topic: components["schemas"]["TopicItem"] | null;
             /** Format: uuid */
@@ -3583,11 +3615,16 @@ export interface components {
             emote: "BASE_AVATAR" | "MICAH_AVATAR" | "LORELEI_AVATAR" | "NOTIONISTS_AVATAR" | "MICAH_ROUND_GLASSES_TRAIT" | "MICAH_SQUARE_GLASSES_TRAIT" | "CLAP_EMOTE" | "FIRE_EMOTE" | "LAUGH_EMOTE" | "OUCH_EMOTE" | "GG_EMOTE" | "WAVE_EMOTE" | "READY_EMOTE" | "COOL_EMOTE" | "HEART_EMOTE" | "WINK_EMOTE" | "STAR_EMOTE" | "ROCKET_EMOTE" | "SKULL_EMOTE" | "CROWN_EMOTE" | null;
             /** @enum {string|null} */
             quickReply: "HELLO" | "ARE_YOU_READY" | "COMING" | "TWO_MINUTES" | "GOOD_LUCK" | "WELL_PLAYED" | "GOOD_GAME" | "THANKS" | "UNLUCKY" | "PLAY_AGAIN" | "SEE_YOU" | null;
+            seekers: components["schemas"]["NotificationItemSeekerLine"][];
             /** Format: date-time */
             expiresAt: string | null;
             read: boolean;
             /** Format: date-time */
             createdAt: string;
+        };
+        NotificationItemSeekerLine: {
+            player: components["schemas"]["PlayerCard"];
+            topic: components["schemas"]["TopicItem"] | null;
         };
         NotificationsScreen: {
             /** Format: int32 */
@@ -3803,6 +3840,7 @@ export interface components {
             opponentPresent: boolean;
             /** @enum {string|null} */
             botDifficulty: "EASY" | "NORMAL" | "HARD" | null;
+            friendly: boolean;
             /** Format: int32 */
             myScore: number;
             /** Format: int32 */
@@ -4152,7 +4190,7 @@ export interface components {
             /** Format: uuid */
             reportId: string;
             reporter: components["schemas"]["PlayerCard"] | null;
-            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "COPYRIGHT")[];
+            reasons: ("QUESTION" | "IMAGE" | "ANSWERS" | "IMAGE_RIGHTS")[];
             comment: string | null;
             /** @enum {string} */
             language: "fr" | "en";
@@ -5041,7 +5079,7 @@ export interface operations {
             };
         };
     };
-    open: {
+    start: {
         parameters: {
             query?: never;
             header?: never;
@@ -5050,9 +5088,45 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OpenQuickMatchRequest"];
+                "application/json": components["schemas"]["StartSeekerAlertRequest"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    stop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -5083,7 +5157,7 @@ export interface operations {
             };
         };
     };
-    become: {
+    change: {
         parameters: {
             query?: never;
             header?: never;
@@ -5092,7 +5166,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AvailabilityRequest"];
+                "application/json": components["schemas"]["QuickMatchPreferencesRequest"];
             };
         };
         responses: {
@@ -5591,7 +5665,7 @@ export interface operations {
             };
         };
     };
-    start: {
+    start_1: {
         parameters: {
             query?: never;
             header?: never;

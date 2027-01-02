@@ -21,6 +21,8 @@ export interface SeekerCardState {
 }
 
 export interface SeekerDeckOptions {
+  /** La pile est à l'écran ; faux pendant qu'un adversaire trouvé l'occupe. */
+  present?: boolean
   /** Le salon ouvert avec le joueur choisi. */
   onFound: (roomId: string, player: WaitingPlayer) => void
   /** Le choix a échoué ; `searchRefusalOf` dit si le joueur était pris ou n'attendait plus. */
@@ -31,9 +33,13 @@ const without = (ids: ReadonlySet<string>, id: string) => new Set([...ids].filte
 
 /**
  * La pile des joueurs qui attendent un adversaire (`waitingPlayersOf`). La carte du dessus ne change jamais sous les yeux du joueur : une recherche plus proche
- * arrive dessous, et une recherche finie s'efface sur place ; celles de dessous quittent la pile sans qu'on les ait vues.
+ * arrive dessous, et une recherche finie s'efface sur place ; celles de dessous quittent la pile sans qu'on les ait vues. Hors de l'écran, aucune carte n'est posée :
+ * un départ qu'aucune animation ne finirait bloquerait la pile au retour.
  */
-export function useSeekerDeck(players: readonly WaitingPlayer[], { onFound, onRefused }: SeekerDeckOptions) {
+export function useSeekerDeck(
+  players: readonly WaitingPlayer[],
+  { present = true, onFound, onRefused }: SeekerDeckOptions,
+) {
   const { clock } = useJoutio()
   const search = useChooseSearch()
   const quickMatch = useJoinQuickMatch()
@@ -54,8 +60,9 @@ export function useSeekerDeck(players: readonly WaitingPlayer[], { onFound, onRe
   const secondsLeft = (player: WaitingPlayer) => searchSecondsLeftOf(player, now)
   const open = players.filter((player) => !chosen.has(player.key) && secondsLeft(player) !== 0)
   const waiting = open.filter(({ key }) => !passed.has(key) && key !== shown?.key)
-  const top = shown ?? waiting[0] ?? null
+  const top = present ? (shown ?? waiting[0] ?? null) : null
   if (top !== shown) setShown(top)
+  if (!present && exit) setExit(undefined)
 
   const over = top !== null && !open.some(({ key }) => key === top.key)
   if (over && !exit) setExit({ key: top.key, direction: 'expired' })

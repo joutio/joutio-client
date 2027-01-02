@@ -76,7 +76,7 @@ export function notificationTarget(notice: NotificationLink, now: number): Notif
       return { kind: 'social', section: 'challenges' }
     case 'WIZZ':
       return { kind: 'room', id: notice.sourceId }
-    case 'OPPONENT_WAITING':
+    case 'PLAYER_SEEKING':
       return { kind: 'quick-match' }
     case 'CHAT_MESSAGE':
       if (notice.gameId) return { kind: 'chat', gameId: notice.gameId }

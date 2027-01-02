@@ -2,7 +2,7 @@ import type { MatchmakingState, SearchesScreen, SeekerCard, SearchItem } from '.
 
 type SearchState = Pick<MatchmakingState, 'startedAt' | 'deadlineAt'>
 
-/** Un joueur à choisir : il cherche, jusqu'à `deadlineAt`, ou il a ouvert une partie rapide, sans échéance. */
+/** Un joueur à choisir : il cherche, jusqu'à `deadlineAt`, ou il est dans Jouer, sans échéance. */
 export interface WaitingPlayer extends SearchState {
   /** L'identifiant de sa recherche ou de sa partie rapide. */
   key: string

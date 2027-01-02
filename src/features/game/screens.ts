@@ -56,7 +56,7 @@ export const useRoomScreen = (roomId: string) =>
     },
   )
 
-/** Ceux qui cherchent un adversaire ou sont partants ; relu dès que l'un d'eux arrive ou s'en va. */
+/** Ceux qui cherchent un adversaire ou sont dans Jouer ; relu dès que l'un d'eux arrive ou s'en va. */
 export const useSearchesScreen = () => useScreen('/api/screens/searches', {}, { triggers: [SEARCHES] })
 
 /** Une recherche d'adversaire, relue à chaque changement. Quitter l'écran avant son issue l'annule. */

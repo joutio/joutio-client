@@ -1,4 +1,5 @@
 export * from './types.js'
 export * from './screens.js'
+export * from './domain/quick-play.js'
 export * from './quick-match.js'
-export * from './quick-match-host.js'
+export * from './quick-match-presence.js'

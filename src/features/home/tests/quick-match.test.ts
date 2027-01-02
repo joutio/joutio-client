@@ -5,10 +5,15 @@ import { useRealtime } from '../../../core/realtime/use-realtime.js'
 import { fakeHttp, fakeRealtime, fakeVisibility, renderWithJoutio } from '../../../testing/joutio.js'
 import { useSearchesScreen } from '../../game/screens.js'
 import { useQuickMatch } from '../quick-match.js'
-import { QUICK_MATCH_IDLE_MS, useQuickMatchHost, type QuickMatchFound } from '../quick-match-host.js'
+import { QUICK_MATCH_IDLE_MS, useQuickMatchPresence, type QuickMatchFound } from '../quick-match-presence.js'
 
-const none = { card: null, quickMatchId: null, topic: null, availability: null as string | null }
-const open = { ...none, quickMatchId: 'q1', availability: 'PRESENT' as string | null }
+const away = {
+  card: null,
+  visible: true,
+  topic: null,
+  quickMatchId: null as string | null,
+  alert: { duration: 'HALF_HOUR', until: null as string | null },
+}
 
 describe('useQuickMatch', () => {
   const render = (shell: unknown) => {
@@ -25,31 +30,38 @@ describe('useQuickMatch', () => {
   }
 
   it('compte les autres, puis suit ce qui est poussé à tous, sans relire la coque', async () => {
-    const { result, push, http } = render({ waitingPlayers: 3, quickMatch: open })
-    await waitFor(() => expect(result.current).toMatchObject({ ready: true, waiting: 2 }))
+    const { result, push, http } = render({ waitingPlayers: 3, quickMatch: { ...away, quickMatchId: 'q1' } })
+    await waitFor(() => expect(result.current?.waiting).toBe(2))
     const reads = http.get.mock.calls.length
     act(() => push('searches', { waitingPlayers: 1 }))
     await waitFor(() => expect(result.current?.waiting).toBe(0))
     expect(http.get).toHaveBeenCalledTimes(reads)
   })
 
-  it("ne se retire pas du compte quand il n'y est pas", async () => {
-    const { result } = render({ waitingPlayers: 3, quickMatch: { ...open, availability: 'BUSY' } })
-    await waitFor(() => expect(result.current?.waiting).toBe(3))
+  it("ne se retire pas du compte hors de Jouer, et dit s'il est prévenu", async () => {
+    const alert = { duration: 'ONE_HOUR', until: '2026-11-24T11:00:00Z' }
+    const { result } = render({ waitingPlayers: 3, quickMatch: { ...away, alert } })
+    await waitFor(() =>
+      expect(result.current).toMatchObject({ waiting: 3, alerted: true, alertDuration: 'ONE_HOUR', visible: true }),
+    )
   })
 })
 
-describe('useQuickMatchHost', () => {
+describe('useQuickMatchPresence', () => {
   beforeEach(() => void vi.useFakeTimers({ shouldAdvanceTime: true }))
   afterEach(() => void vi.useRealTimers())
 
-  const render = (quickMatch = open) => {
-    const served = {
-      quickMatch,
-      screen: { quickMatchId: 'q1', topic: null, opponent: null as unknown, roomId: null as string | null },
-    }
+  const render = () => {
+    const served = { quickMatchId: 'q1', topic: null, opponent: null as unknown, roomId: null as string | null }
+    const mine = { ...away }
+    const calls: string[] = []
     const http = fakeHttp({
-      get: (path) => (path.includes('shell') ? { waitingPlayers: 1, quickMatch: served.quickMatch } : served.screen),
+      get: (path) => (path.includes('shell') ? { waitingPlayers: 1, quickMatch: { ...mine } } : { ...served }),
+      put: () => {
+        calls.push('enter')
+        return { quickMatchId: 'q1' }
+      },
+      delete: () => void calls.push('leave'),
     })
     const fake = fakeRealtime()
     const visibility = fakeVisibility()
@@ -59,85 +71,91 @@ describe('useQuickMatchHost', () => {
       touches.add(listener)
       return () => void touches.delete(listener)
     }
-    const props = { busy: false }
+    const props = { present: true }
     const view = renderWithJoutio(
       () => {
         useRealtime()
-        useQuickMatchHost({ opened: null, busy: props.busy, onTouch, onFound })
-        return useQuickMatch()
+        useQuickMatchPresence({ present: props.present, onTouch, onFound })
       },
       { http, realtime: fake.realtime, visibility },
     )
     return {
       ...fake,
-      http,
+      ...view,
       served,
+      mine,
+      calls,
       visibility,
       onFound,
       touch: () => act(() => touches.forEach((listener) => listener())),
-      busy: (next: boolean) => {
-        props.busy = next
+      present: (next: boolean) => {
+        props.present = next
         view.rerender()
       },
-      /** Ce que le serveur croit, appris par la coque. */
-      serve: (availability: string) => {
-        served.quickMatch = { ...served.quickMatch, availability }
-        act(() => fake.push('feed', { type: 'QUICK_MATCHES', ids: ['q1'] }))
-        return waitFor(() => expect(view.result.current?.availability).toBe(availability))
-      },
-      told: () =>
-        http.put.mock.calls.map(([, options]) => (options as { body: { availability: string } }).body.availability),
-      known: () => waitFor(() => expect(view.result.current).toBeDefined()),
+      entered: () => waitFor(() => expect(calls).toEqual(['enter'])),
     }
   }
 
-  it('dit occupé puis présent, et rien tant que rien ne change', async () => {
-    const { busy, known, told } = render()
-    await known()
-    expect(told()).toEqual([])
-    busy(true)
-    await waitFor(() => expect(told()).toEqual(['BUSY']))
-    busy(false)
+  it("entre avec l'écran et sort avec lui", async () => {
+    const { calls, entered, unmount } = render()
+    await entered()
+    unmount()
+    await waitFor(() => expect(calls).toEqual(['enter', 'leave']))
   })
 
-  it("devient absent quand l'app est quittée, sans fermer la partie rapide", async () => {
-    const { http, visibility, known, told } = render()
-    await known()
+  it("sort quand l'écran est masqué ou occupé par un adversaire, et revient ensuite", async () => {
+    const { calls, entered, visibility, present } = render()
+    await entered()
     act(() => visibility.set(false))
-    await waitFor(() => expect(told()).toEqual(['AWAY']))
-    expect(http.delete).not.toHaveBeenCalled()
+    await waitFor(() => expect(calls).toEqual(['enter', 'leave']))
+    act(() => visibility.set(true))
+    await waitFor(() => expect(calls).toEqual(['enter', 'leave', 'enter']))
+    present(false)
+    await waitFor(() => expect(calls).toEqual(['enter', 'leave', 'enter', 'leave']))
   })
 
-  it('devient absent après deux minutes sans un geste, et présent au suivant', async () => {
-    const { touch, known, told, serve } = render()
-    await known()
+  it('sort après deux minutes sans un geste, et revient au suivant', async () => {
+    const { calls, entered, touch } = render()
+    await entered()
     await act(() => vi.advanceTimersByTimeAsync(QUICK_MATCH_IDLE_MS - 5_000))
     touch()
     await act(() => vi.advanceTimersByTimeAsync(QUICK_MATCH_IDLE_MS - 5_000))
-    expect(told()).toEqual([])
+    expect(calls).toEqual(['enter'])
     await act(() => vi.advanceTimersByTimeAsync(6_000))
-    expect(told()).toEqual(['AWAY'])
-    await serve('AWAY')
+    expect(calls).toEqual(['enter', 'leave'])
     touch()
-    await waitFor(() => expect(told()).toEqual(['AWAY', 'PRESENT']))
+    await waitFor(() => expect(calls).toEqual(['enter', 'leave', 'enter']))
   })
 
-  it('se redit présent quand le serveur le croit absent, mais laisse un autre appareil le dire occupé', async () => {
-    const { serve, known, told } = render()
-    await known()
-    await serve('BUSY')
-    expect(told()).toEqual([])
-    await serve('AWAY')
-    await waitFor(() => expect(told()).toEqual(['PRESENT']))
+  it('se redit présent à chaque reconnexion', async () => {
+    const { calls, entered, lose, reconnect } = render()
+    await entered()
+    act(lose)
+    act(reconnect)
+    await waitFor(() => expect(calls).toEqual(['enter', 'enter']))
   })
 
-  it("annonce une fois l'adversaire qui l'a rejoint", async () => {
-    const { served, push, onFound, http, known } = render()
-    await known()
+  it('revient quand le joueur se rend de nouveau visible', async () => {
+    const { calls, entered, mine, push } = render()
+    await entered()
+    const seen = (visible: boolean) => {
+      mine.visible = visible
+      act(() => push('feed', { type: 'QUICK_MATCHES', ids: [] }))
+    }
+    seen(false)
+    await act(() => vi.advanceTimersByTimeAsync(500))
+    expect(calls).toEqual(['enter'])
+    seen(true)
+    await waitFor(() => expect(calls).toEqual(['enter', 'enter']))
+  })
+
+  it("annonce une fois l'adversaire qui l'a choisi", async () => {
+    const { served, push, onFound, http, entered } = render()
+    await entered()
     await waitFor(() => expect(http.get.mock.calls.some(([path]) => path.includes('q1'))).toBe(true))
     expect(onFound).not.toHaveBeenCalled()
     const opponent = { player: { pseudonym: 'Lina' } }
-    served.screen = { ...served.screen, opponent, roomId: 'r1' }
+    Object.assign(served, { opponent, roomId: 'r1' })
     act(() => push('feed', { type: 'QUICK_MATCHES', ids: ['q1'] }))
     await waitFor(() => expect(onFound).toHaveBeenCalledWith({ roomId: 'r1', topic: null, opponent }))
     act(() => push('feed', { type: 'QUICK_MATCHES', ids: ['q1'] }))
